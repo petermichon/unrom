@@ -120,23 +120,6 @@ test("the hero search offers the full result list", async ({ page }) => {
   await page.waitForURL("**/devices?q=pixel");
 });
 
-test("an example opens the search dialog already searching", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await page
-    .getByRole("button", { name: "Search for Redmi Note 10 Pro" })
-    .click();
-
-  const field = page
-    .getByRole("dialog")
-    .getByPlaceholder("Devices, brands, ROMs");
-  await expect(field).toHaveValue("Redmi Note 10 Pro");
-  await expect(
-    page.getByRole("option", { name: /Redmi Note 10 Pro/ }).first(),
-  ).toBeVisible();
-});
-
 test.describe("without scripts", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -226,21 +209,6 @@ test.describe("one search on a phone", () => {
       y: fromHero?.y,
       width: fromHero?.width,
     });
-  });
-
-  test("a hero example opens the dialog already searching", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page
-      .getByRole("button", { name: "Search for Redmi Note 10 Pro" })
-      .tap();
-
-    const input = page
-      .getByRole("dialog")
-      .getByPlaceholder("Devices, brands, ROMs");
-    await expect(input).toHaveValue("Redmi Note 10 Pro");
-    await expect(page.getByRole("option").first()).toBeVisible();
   });
 
   test("closing returns to the page where it was left", async ({ page }) => {

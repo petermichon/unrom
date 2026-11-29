@@ -21,8 +21,8 @@ test("the device finder is the first block after the hero", async ({
   expect(finder.y).toBeGreaterThan(hero.y + hero.height);
   expect(supported.y).toBeGreaterThan(finder.y);
   await expect(
-    page.getByRole("link", { name: /All [\d,]+ devices/ }).first(),
-  ).toHaveAttribute("href", "/devices");
+    page.getByRole("link", { name: /All [\d,]+ brands/ }).first(),
+  ).toHaveAttribute("href", "/brands");
 });
 
 test("recent builds list devices with a build date", async ({ page }) => {

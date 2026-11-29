@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import {
   Command,
@@ -9,18 +9,14 @@ import {
 } from "@/components/ui/command";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { DialogClose } from "@/components/ui/dialog";
 import { SEARCH_PLACEHOLDER, tokenize } from "@/lib/search";
 import { useSearch } from "@/lib/use-search";
-import { formatNumber } from "@/lib/utils";
 import type { Suggestions } from "@/components/CommandPalette";
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   suggestions: Suggestions | null;
-  /** Query to start with, for a caller that already knows what was asked. */
-  initialQuery?: string;
 }
 
 /** A message in the list body, so the dialog never grows an empty state. */
@@ -42,26 +38,23 @@ function Notice({
   );
 }
 
-/** One row: a name on the left, its type and scale on the right. */
+/** One result: the name, which opens its page. */
 function Row({
   value,
   label,
-  meta,
   onSelect,
 }: {
   value: string;
   label: string;
-  meta: string;
   onSelect: () => void;
 }) {
   return (
     <CommandItem
       value={value}
       onSelect={onSelect}
-      className="flex items-center justify-between gap-3 px-2.5 py-[9px]"
+      className="flex items-center gap-3 px-2.5 py-[9px]"
     >
       <span className="truncate">{label}</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>
     </CommandItem>
   );
 }
@@ -71,9 +64,9 @@ export default function CommandPaletteDialog({
   open,
   onOpenChange,
   suggestions,
-  initialQuery = "",
 }: Props) {
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const { data, loading, error } = useSearch(query);
   const terms = tokenize(query);
   const navigate = useNavigate();
@@ -146,19 +139,25 @@ export default function CommandPaletteDialog({
           placeholder={SEARCH_PLACEHOLDER}
           value={query}
           onValueChange={setQuery}
+          inputRef={inputRef}
           trailing={
-            <DialogClose
-              render={
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Close search"
-                  className="size-[30px] shrink-0 rounded-full text-muted-foreground hover:bg-card hover:text-foreground dark:hover:bg-card"
-                />
-              }
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={query ? "Clear search" : "Close search"}
+              onClick={() => {
+                if (query) {
+                  setQuery("");
+                  inputRef.current?.focus();
+                  return;
+                }
+                onOpenChange(false);
+              }}
+              className="size-[30px] shrink-0 rounded-full text-muted-foreground hover:bg-card hover:text-foreground dark:hover:bg-card"
             >
               <X className="size-4" />
-            </DialogClose>
+            </Button>
           }
         />
         <div role="status" aria-live="polite" className="sr-only">
@@ -189,7 +188,6 @@ export default function CommandPaletteDialog({
                     key={`suggest-${device.vendor}-${device.codename}`}
                     value={`suggest-${device.vendor}-${device.codename}`}
                     label={device.name ?? device.codename}
-                    meta={`${device.vendorName} · ${device.codename}`}
                     onSelect={() =>
                       go(`/devices/${device.vendor}/${device.codename}`)
                     }
@@ -203,13 +201,6 @@ export default function CommandPaletteDialog({
                     key={`suggest-${rom.id}`}
                     value={`suggest-${rom.name}`}
                     label={rom.name}
-                    meta={
-                      rom.deviceCount === 0
-                        ? "No device data"
-                        : `${formatNumber(rom.deviceCount)} ${
-                            rom.deviceCount === 1 ? "device" : "devices"
-                          }`
-                    }
                     onSelect={() => go(`/roms/${rom.id}`)}
                   />
                 ))
@@ -225,9 +216,6 @@ export default function CommandPaletteDialog({
                     key={`brand-${brand.vendor}`}
                     value={`brand-${brand.vendor}`}
                     label={brand.vendorName}
-                    meta={`${formatNumber(brand.deviceCount)} ${
-                      brand.deviceCount === 1 ? "device" : "devices"
-                    }`}
                     onSelect={() => go(`/devices/${brand.vendor}`)}
                   />
                 ))
@@ -239,7 +227,6 @@ export default function CommandPaletteDialog({
                     key={`${device.vendor}-${device.codename}`}
                     value={`${device.vendor}-${device.codename}`}
                     label={device.name ?? device.codename}
-                    meta={`${device.vendorName} · ${device.codename}`}
                     onSelect={() =>
                       go(`/devices/${device.vendor}/${device.codename}`)
                     }
@@ -253,13 +240,6 @@ export default function CommandPaletteDialog({
                     key={rom.id}
                     value={rom.name}
                     label={rom.name}
-                    meta={
-                      rom.deviceCount === 0
-                        ? "No device data"
-                        : `${formatNumber(rom.deviceCount)} ${
-                            rom.deviceCount === 1 ? "device" : "devices"
-                          }`
-                    }
                     onSelect={() => go(`/roms/${rom.id}`)}
                   />
                 ))
@@ -272,7 +252,6 @@ export default function CommandPaletteDialog({
               <Row
                 value="all-devices"
                 label={`Every device matching “${query.trim()}”`}
-                meta={formatNumber(data.totals.devices)}
                 onSelect={() =>
                   go(`/devices?q=${encodeURIComponent(query.trim())}`)
                 }

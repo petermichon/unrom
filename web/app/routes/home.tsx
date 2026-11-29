@@ -145,8 +145,6 @@ export async function clientLoader() {
   return load();
 }
 
-const EXAMPLES = ["Pixel 7", "Redmi Note 10 Pro", "LineageOS"];
-
 // The three facts behind the catalogue, in the order a reader needs them:
 // where a mapping comes from, how sure it is, and how fresh the build is.
 const PROVENANCE = [
@@ -182,7 +180,7 @@ export default function Home() {
     <section className="flex flex-col gap-10 lg:gap-14">
       <div
         data-motion
-        className="hero-panel relative overflow-hidden rounded-3xl bg-panel p-[clamp(24px,4vw,52px)] text-panel-foreground ring-1 ring-black/[0.03] transition-colors sm:rounded-4xl lg:flex lg:min-h-[430px] lg:items-center dark:ring-white/[0.08]"
+        className="hero-panel relative overflow-hidden rounded-3xl bg-panel p-[clamp(24px,4vw,52px)] text-panel-foreground ring-1 ring-black/[0.03] transition-colors sm:rounded-4xl lg:flex lg:min-h-[400px] lg:items-center dark:ring-white/[0.08]"
       >
         <div className="flex w-full min-w-0 max-w-[590px] flex-col gap-6">
           <h1 className="max-sm:order-1 text-balance font-heading text-[clamp(2.2rem,4.4vw,3.35rem)] leading-[0.98] font-extrabold tracking-[-0.045em]">
@@ -196,7 +194,7 @@ export default function Home() {
               paragraph pushed it to the bottom of the first screen. From 640px
               up the copy reads in its natural order, headline then search. */}
           <div className="max-sm:order-2 max-w-[540px]">
-            <DeviceSearch examples={EXAMPLES} />
+            <DeviceSearch />
           </div>
         </div>
 
@@ -219,36 +217,23 @@ export default function Home() {
       {/* The first step after the promise: a brand grid catches the visitor
           who cannot recall the name or codename the search wants. */}
       {featuredBrands.length > 0 && (
-        <section aria-labelledby="find-device" className="flex flex-col gap-5">
-          <SectionHeader
-            id="find-device"
-            title="Find your device"
-            description={
-              <>
-                <span className="font-mono text-[12.5px] text-foreground">
-                  {formatNumber(counts.devices)}
-                </span>{" "}
-                devices across{" "}
-                <span className="font-mono text-[12.5px] text-foreground">
-                  {formatNumber(counts.brands)}
-                </span>{" "}
-                brands. Pick yours, or search by name above.
-              </>
-            }
-            action={
-              <>
-                <SectionLink
-                  to="/brands"
-                  label={`All ${formatNumber(counts.brands)} brands`}
-                />
-                <SectionLink
-                  to="/devices"
-                  label={`All ${formatNumber(counts.devices)} devices`}
-                />
-              </>
-            }
-          />
-          <ul className="flex flex-wrap gap-2">
+        <section
+          aria-labelledby="find-device"
+          className="rounded-2xl border border-border bg-card p-5 sm:p-6"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+            <h2
+              id="find-device"
+              className="font-heading text-[1.25rem] leading-[1.3] font-bold tracking-[-0.02em]"
+            >
+              Find your device
+            </h2>
+            <SectionLink
+              to="/brands"
+              label={`All ${formatNumber(counts.brands)} brands`}
+            />
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-2">
             {featuredBrands.map((brand) => (
               <li key={brand.vendor}>
                 <Link
@@ -637,7 +622,7 @@ function HeroIllustration({
   onSelect: (position: number) => void;
 }) {
   return (
-    <div className="pointer-events-auto absolute top-11 right-12 hidden lg:block xl:right-16">
+    <div className="pointer-events-auto absolute top-5 right-12 hidden lg:block xl:right-16">
       <div className="relative w-[15.625rem]">
         <RomPhone
           slides={slides}

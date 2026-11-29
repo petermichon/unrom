@@ -16,8 +16,8 @@ export interface Suggestions {
 }
 
 interface SearchDialog {
-  /** Opens the one search surface, optionally already searching for something. */
-  openSearch: (query?: string) => void;
+  /** Opens the one search surface. */
+  openSearch: () => void;
 }
 
 const SearchContext = createContext<SearchDialog | null>(null);
@@ -36,11 +36,9 @@ export function useSearchDialog(): SearchDialog {
  */
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [initialQuery, setInitialQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
 
-  const openSearch = (query?: string) => {
-    setInitialQuery(query ?? "");
+  const openSearch = () => {
     setOpen(true);
   };
 
@@ -90,7 +88,6 @@ export function SearchProvider({ children }: { children: ReactNode }) {
           open={open}
           onOpenChange={setOpen}
           suggestions={suggestions}
-          initialQuery={initialQuery}
         />
       )}
     </SearchContext.Provider>

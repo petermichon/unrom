@@ -74,6 +74,7 @@ function CommandInput({
   wrapperClassName,
   fieldClassName,
   iconClassName = "size-4",
+  inputRef,
   seamless = false,
   status,
   trailing,
@@ -86,6 +87,8 @@ function CommandInput({
   /** The field itself: height, radius, fill and focus treatment. */
   fieldClassName?: string;
   iconClassName?: string;
+  /** The field element, for callers that clear or refocus it. */
+  inputRef?: React.Ref<HTMLInputElement>;
   /**
    * Transient state ("Searching…") rendered inside the field, so a search never
    * adds or removes a row of its own.
@@ -108,6 +111,7 @@ function CommandInput({
         )}
       >
         <CommandPrimitive.Input
+          ref={inputRef}
           data-slot="command-input"
           className={cn(
             "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
