@@ -205,7 +205,11 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
             id="content"
             tabIndex={-1}
             aria-busy={navigation.state !== "idle"}
-            className="flex-1 py-6"
+            // The skip link focuses this wrapper. A browser outline around the
+            // whole page is not a useful focus cue, and a click followed by a
+            // keypress was drawing one; the scroll-margin keeps the content
+            // clear of the sticky header when the skip link is used.
+            className="flex-1 scroll-mt-16 py-6 outline-none"
           >
             <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
               {children}
