@@ -572,6 +572,34 @@ const romSummarySchema = {
   },
 };
 
+const recentBuildSchema = {
+  type: "object",
+  required: [
+    "romId",
+    "romName",
+    "vendor",
+    "vendorName",
+    "codename",
+    "deviceName",
+    "buildDate",
+    "securityPatch",
+  ],
+  properties: {
+    romId: { type: "string" },
+    romName: { type: "string" },
+    vendor: { type: "string" },
+    vendorName: { type: "string" },
+    codename: { type: "string" },
+    deviceName: { ...nullableString, description: "Primary marketing name." },
+    buildDate: {
+      type: "string",
+      format: "date",
+      description: "Newest build the project reports for the device.",
+    },
+    securityPatch: { ...nullableString, format: "date" },
+  },
+};
+
 const summarySchema = {
   type: "object",
   required: [
@@ -617,6 +645,15 @@ const searchResponseSchema = {
         brands: { type: "integer", minimum: 0 },
         roms: { type: "integer", minimum: 0 },
       },
+    },
+  },
+};
+
+const badRequest = {
+  description: "A query parameter is invalid.",
+  content: {
+    "application/json": {
+      schema: { $ref: "#/components/schemas/Error" },
     },
   },
 };
@@ -859,6 +896,31 @@ export const openapi = {
         },
       },
     },
+    "/api/builds/recent": {
+      get: {
+        tags: ["devices"],
+        summary: "Newest builds across the catalogue",
+        description:
+          "One row per device, carrying the newest build date any project " +
+          "reports for it, newest first. `limit` defaults to 6 (max 50).",
+        operationId: "listRecentBuilds",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 6 },
+          },
+        ],
+        responses: {
+          200: jsonResponse({
+            type: "array",
+            items: { $ref: "#/components/schemas/RecentBuild" },
+          }),
+          400: badRequest,
+        },
+      },
+    },
     "/api/registry": {
       get: {
         tags: ["registry"],
@@ -989,6 +1051,7 @@ export const openapi = {
       BrandSummary: brandSummarySchema,
       RomSummary: romSummarySchema,
       Summary: summarySchema,
+      RecentBuild: recentBuildSchema,
       SearchResponse: searchResponseSchema,
       DeviceDetail: deviceDetailSchema,
       BootloaderPolicy: bootloaderPolicySchema,

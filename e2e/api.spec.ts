@@ -10,6 +10,7 @@ const CACHED_PATHS = [
   "/api/devices?limit=1",
   "/api/bootloader-policies",
   "/api/roms/summary",
+  "/api/builds/recent",
 ];
 
 test("dataset endpoints carry cache validators", async ({ request }) => {
@@ -83,4 +84,29 @@ test("sort=roms orders devices by ROM count", async ({ request }) => {
   ).json()) as Device[];
   const counts = devices.map((device) => device.roms.length);
   expect(counts).toEqual([...counts].sort((a, b) => b - a));
+});
+
+test("recent builds are one per device, newest first", async ({ request }) => {
+  type Build = {
+    vendor: string;
+    codename: string;
+    romId: string;
+    buildDate: string;
+  };
+  const response = await request.get("/api/builds/recent?limit=10");
+  expect(response.ok()).toBe(true);
+  const builds = (await response.json()) as Build[];
+  expect(builds.length).toBeGreaterThan(0);
+
+  const devices = builds.map((build) => `${build.vendor}/${build.codename}`);
+  expect(new Set(devices).size).toBe(devices.length);
+
+  const dates = builds.map((build) => build.buildDate);
+  expect(dates).toEqual([...dates].sort().reverse());
+  for (const build of builds) {
+    expect(build.romId).toBeTruthy();
+    expect(build.buildDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  }
+
+  expect((await request.get("/api/builds/recent?limit=0")).status()).toBe(400);
 });

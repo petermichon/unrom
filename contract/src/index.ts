@@ -177,6 +177,24 @@ export interface Summary {
   topDevices: BrowseDevice[];
 }
 
+/**
+ * One device's newest build, for the home page's freshness list. One row per
+ * device: when several projects report the same newest date, the first ROM by
+ * name carries it.
+ */
+export interface RecentBuild {
+  romId: string;
+  romName: string;
+  vendor: string;
+  vendorName: string;
+  codename: string;
+  deviceName: string | null;
+  /** `YYYY-MM-DD`; the newest build the source lists for the device. */
+  buildDate: string;
+  /** Security patch level that build reports, `YYYY-MM-DD`. */
+  securityPatch: string | null;
+}
+
 export interface BrandSummary {
   vendor: string;
   vendorName: string;

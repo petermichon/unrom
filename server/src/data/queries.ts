@@ -1,5 +1,5 @@
 import Database from "better-sqlite3";
-import { and, asc, desc, eq, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import type {
   BootloaderPolicy,
@@ -14,6 +14,7 @@ import type {
   DeviceMatch,
   Mapping,
   Meta,
+  RecentBuild,
   RelockInfo,
   RegistryEntry,
   RomChip,
@@ -1135,6 +1136,81 @@ export function createApi(dbPath: string) {
       }));
   }
 
+  /**
+   * One row per device with the newest build date any project reports for it.
+   * The home page uses it as the freshness signal: a static support list cannot
+   * answer "is this still maintained?".
+   */
+  function listRecentBuilds(limit = 6): RecentBuild[] {
+    const cap = Math.min(Math.max(1, Math.trunc(limit)), 50);
+    const newest = db
+      .select({
+        vendor: romDevices.vendor,
+        codename: romDevices.codename,
+        buildDate: sql<string>`max(${romDevices.buildDate})`.as(
+          "newest_build_date",
+        ),
+      })
+      .from(romDevices)
+      .where(isNotNull(romDevices.buildDate))
+      .groupBy(romDevices.vendor, romDevices.codename)
+      .as("newest_builds");
+
+    const rows = db
+      .select({
+        romId: romDevices.romId,
+        romName: roms.name,
+        vendor: romDevices.vendor,
+        codename: romDevices.codename,
+        deviceName: devices.name,
+        buildDate: romDevices.buildDate,
+        securityPatch: romDevices.securityPatch,
+      })
+      .from(romDevices)
+      .innerJoin(
+        newest,
+        and(
+          eq(romDevices.vendor, newest.vendor),
+          eq(romDevices.codename, newest.codename),
+          eq(romDevices.buildDate, newest.buildDate),
+        ),
+      )
+      .innerJoin(roms, eq(roms.id, romDevices.romId))
+      .innerJoin(
+        devices,
+        and(
+          eq(devices.vendor, romDevices.vendor),
+          eq(devices.codename, romDevices.codename),
+        ),
+      )
+      .orderBy(desc(romDevices.buildDate), asc(roms.name))
+      // Ties on the newest date can put several ROMs on one device; keep room
+      // to dedupe by device before taking the requested count.
+      .limit(cap * 4)
+      .all();
+
+    const seen = new Set<string>();
+    const recent: RecentBuild[] = [];
+    for (const row of rows) {
+      if (row.buildDate === null) continue;
+      const key = `${row.vendor}/${row.codename}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      recent.push({
+        romId: row.romId,
+        romName: row.romName,
+        vendor: row.vendor,
+        vendorName: vendorName(row.vendor),
+        codename: row.codename,
+        deviceName: row.deviceName,
+        buildDate: row.buildDate,
+        securityPatch: row.securityPatch,
+      });
+      if (recent.length === cap) break;
+    }
+    return recent;
+  }
+
   function getSummary(): Summary {
     const brands = listBrands();
     const romCount = Number(
@@ -1204,6 +1280,7 @@ export function createApi(dbPath: string) {
     listRoms,
     getRom,
     getSummary,
+    listRecentBuilds,
     search,
     listMappings,
     listVariants,

@@ -78,6 +78,7 @@ for (const path of [
   "/api/search",
   "/api/devices",
   "/api/devices/*",
+  "/api/builds/recent",
   "/api/bootloader-policies",
   "/api/bootloader-policies/*",
   "/api/registry",
@@ -122,6 +123,7 @@ app.get("/api", (c) =>
       "GET /api/summary",
       "GET /api/devices?q=&vendor=&letter=&limit=&offset=&all=",
       "GET /api/devices/letters",
+      "GET /api/builds/recent?limit=",
       "GET /api/brands",
       "GET /api/bootloader-policies",
       "GET /api/bootloader-policies/:vendor",
@@ -156,6 +158,16 @@ app.get("/api/meta", (c) => c.json(api.getMeta()));
 app.get("/api/summary", (c) => c.json(api.getSummary()));
 
 app.get("/api/devices/letters", (c) => c.json(api.letterCounts()));
+
+// The home page's freshness list: one row per device, newest build first.
+app.get("/api/builds/recent", (c) => {
+  const raw = c.req.query("limit");
+  const limit = raw === undefined ? 6 : Number(raw);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    return c.json({ error: `invalid limit: ${raw}` }, 400);
+  }
+  return c.json(api.listRecentBuilds(limit));
+});
 
 app.get("/api/brands", (c) => c.json(api.listBrands()));
 

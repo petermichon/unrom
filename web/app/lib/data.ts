@@ -5,6 +5,7 @@ import type {
   DeviceDetail,
   LetterSummary,
   Meta,
+  RecentBuild,
   RomDetail,
   RomSummary,
   SearchResponse,
@@ -95,6 +96,11 @@ export function fetchSearch(q: string): Promise<SearchResponse> {
 
 export function fetchSummary(): Promise<Summary> {
   return get<Summary>("/api/summary");
+}
+
+/** One row per device, newest build first (the home page's freshness list). */
+export function fetchRecentBuilds(limit = 6): Promise<RecentBuild[]> {
+  return get<RecentBuild[]>(`/api/builds/recent?limit=${limit}`);
 }
 
 /** The API's own index, used by the data page to list endpoints. */
