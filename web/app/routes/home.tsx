@@ -3,14 +3,14 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import DeviceDirectoryList from "@/components/DeviceDirectoryList";
 import DeviceSearch from "@/components/DeviceSearch";
-import { RomGlyph } from "@/components/RomMark";
-import { hasRomMenuMark, RomMenuMark } from "@/components/RomMenuMark";
-import { RomPhone, ROM_BOLD_MARKS, ROM_LOGOS } from "@/components/RomPhone";
+import { RomLogo } from "@/components/RomLogo";
+import { RomPhone, ROM_LOGOS } from "@/components/RomPhone";
 import { MENU_ROMS } from "@/lib/nav";
 import { StatusPill } from "@/components/StatusPill";
 import {
   fetchBrands,
   fetchDevice,
+  fetchRecentBuilds,
   fetchRomSummaries,
   fetchSummary,
 } from "@/lib/data";
@@ -21,17 +21,23 @@ import {
   pageMeta,
   updatedAtFromMatches,
 } from "@/lib/seo";
+import { formatDate } from "@/lib/dates";
 import { referenceLabel } from "@/lib/sort";
-import { useRomPalette } from "@/lib/use-rom-palette";
 import { formatNumber } from "@/lib/utils";
-import type { BrandSummary, DeviceDetail, RomSummary } from "@/lib/types";
+import type {
+  BrandSummary,
+  DeviceDetail,
+  RecentBuild,
+  RomSummary,
+} from "@/lib/types";
 import type { Route } from "./+types/home";
 
 async function load() {
-  const [summary, roms, brands] = await Promise.all([
+  const [summary, roms, brands, recentBuilds] = await Promise.all([
     fetchSummary(),
     fetchRomSummaries().catch(() => [] as RomSummary[]),
     fetchBrands().catch(() => [] as BrandSummary[]),
+    fetchRecentBuilds(5).catch(() => [] as RecentBuild[]),
   ]);
 
   const rankedRoms = [...roms].sort((a, b) => b.deviceCount - a.deviceCount);
@@ -110,6 +116,7 @@ async function load() {
     slides,
     roms: browseRoms,
     featuredBrands,
+    recentBuilds,
   };
 }
 
@@ -144,17 +151,14 @@ const EXAMPLES = ["Pixel 7", "Redmi Note 10 Pro", "LineageOS"];
 // where a mapping comes from, how sure it is, and how fresh the build is.
 const PROVENANCE = [
   {
-    step: "01",
     title: "Each mapping links its source",
     body: "Every device–ROM pair points at the page that reports it. Links built from a codename are checked before they are published.",
   },
   {
-    step: "02",
     title: "Confidence is labelled",
     body: "Curated device names carry a confidence: verified, inferred, manual or unverified, shown on the device page with the ROMs that back it.",
   },
   {
-    step: "03",
     title: "Rebuilt from the sources",
     body: "The catalogue is rebuilt from each project's snapshots, and the last build date is in the footer.",
   },
@@ -169,59 +173,31 @@ export default function Home() {
     slides,
     roms,
     featuredBrands,
+    recentBuilds,
   } = useLoaderData<typeof loader>();
 
   const [slideIndex, setSlideIndex] = useState(0);
 
-  // One accent for the whole page, borrowed from CalyxOS. The phone still
-  // steps through ROMs by hand, but the page palette never moves with it.
-  useRomPalette("calyxos");
-
   return (
-    <section
-      data-rom="calyxos"
-      data-panel="theme"
-      className="rom-page flex flex-col gap-12 lg:gap-16"
-    >
+    <section className="flex flex-col gap-10 lg:gap-14">
       <div
         data-motion
-        className="hero-panel relative overflow-hidden rounded-4xl bg-panel px-6 py-10 text-panel-foreground ring-1 ring-black/[0.03] transition-colors sm:px-10 sm:py-12 lg:px-12 lg:py-14 dark:ring-white/[0.08]"
+        className="hero-panel relative overflow-hidden rounded-3xl bg-panel p-[clamp(24px,4vw,52px)] text-panel-foreground ring-1 ring-black/[0.03] transition-colors sm:rounded-4xl lg:flex lg:min-h-[430px] lg:items-center dark:ring-white/[0.08]"
       >
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-center xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="flex min-w-0 max-w-2xl flex-col gap-6">
-            <h1 className="max-lg:order-1 text-balance font-heading text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.045em] sm:text-5xl lg:text-[3.4rem]">
-              Find the ROMs your device can run
-            </h1>
-            <p className="max-lg:order-3 max-w-[46ch] text-lg leading-relaxed text-panel-foreground/75">
-              Device-to-ROM mappings taken from each project's own build pages,
-              with the source behind every one.
-            </p>
-            {/* Below `lg` the field follows the headline: at 320px wide the
-                lead paragraph pushed it to the bottom of the first screen. */}
-            <div className="max-lg:order-2 max-w-xl">
-              <DeviceSearch examples={EXAMPLES} />
-            </div>
-            <p className="max-lg:order-4 max-w-[52ch] text-sm leading-relaxed text-panel-foreground/70 tabular-nums">
-              <span className="font-mono text-panel-foreground">
-                {formatNumber(counts.devices)}
-              </span>{" "}
-              devices ·{" "}
-              <span className="font-mono text-panel-foreground">
-                {formatNumber(counts.brands)}
-              </span>{" "}
-              brands ·{" "}
-              <span className="font-mono text-panel-foreground">
-                {formatNumber(counts.coveredRoms)}
-              </span>{" "}
-              of{" "}
-              <span className="font-mono text-panel-foreground">
-                {formatNumber(counts.roms)}
-              </span>{" "}
-              ROMs with device data
-            </p>
+        <div className="flex w-full min-w-0 max-w-[590px] flex-col gap-6">
+          <h1 className="max-sm:order-1 text-balance font-heading text-[clamp(2.2rem,4.4vw,3.35rem)] leading-[0.98] font-extrabold tracking-[-0.045em]">
+            Find the ROMs your device can run
+          </h1>
+          <p className="max-sm:order-3 max-w-[44ch] text-[15.5px] leading-relaxed text-panel-foreground/75 sm:text-[1.06rem]">
+            Device-to-ROM mappings taken from each project's own build pages,
+            with the source behind every one.
+          </p>
+          {/* On phones the field follows the headline: at 320px wide the lead
+              paragraph pushed it to the bottom of the first screen. From 640px
+              up the copy reads in its natural order, headline then search. */}
+          <div className="max-sm:order-2 max-w-[540px]">
+            <DeviceSearch examples={EXAMPLES} />
           </div>
-
-          <div className="hidden lg:block" aria-hidden="true" />
         </div>
 
         {slides.length > 0 && (
@@ -240,109 +216,57 @@ export default function Home() {
         )}
       </div>
 
-      {/* The one real mapping, directly under the promise it proves. */}
-      {example && <ExampleMapping device={example} roms={exampleRoms} />}
-
-      {(featuredBrands.length > 0 || roms.length > 0) && (
-        <section aria-labelledby="browse" className="flex flex-col gap-5">
+      {/* The first step after the promise: a brand grid catches the visitor
+          who cannot recall the name or codename the search wants. */}
+      {featuredBrands.length > 0 && (
+        <section aria-labelledby="find-device" className="flex flex-col gap-5">
           <SectionHeader
-            id="browse"
-            title="Browse the catalogue"
-            description="Brands and projects, with the number of devices each covers."
+            id="find-device"
+            title="Find your device"
+            description={
+              <>
+                <span className="font-mono text-[12.5px] text-foreground">
+                  {formatNumber(counts.devices)}
+                </span>{" "}
+                devices across{" "}
+                <span className="font-mono text-[12.5px] text-foreground">
+                  {formatNumber(counts.brands)}
+                </span>{" "}
+                brands. Pick yours, or search by name above.
+              </>
+            }
+            action={
+              <>
+                <SectionLink
+                  to="/brands"
+                  label={`All ${formatNumber(counts.brands)} brands`}
+                />
+                <SectionLink
+                  to="/devices"
+                  label={`All ${formatNumber(counts.devices)} devices`}
+                />
+              </>
+            }
           />
-
-          <div className="flex flex-col gap-8">
-            {featuredBrands.length > 0 && (
-              <div className="flex flex-col gap-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                  <h3 className="font-heading text-lg font-bold tracking-tight">
-                    Brands
-                  </h3>
-                  <SectionLink
-                    to="/brands"
-                    label={`All ${formatNumber(counts.brands)} brands`}
-                  />
-                </div>
-                <ul className="flex flex-wrap gap-2">
-                  {featuredBrands.map((brand) => (
-                    <li key={brand.vendor}>
-                      <Link
-                        to={`/devices/${brand.vendor}`}
-                        prefetch="intent"
-                        className="group flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
-                      >
-                        <span className="font-semibold group-hover:underline">
-                          {brand.vendorName}
-                        </span>
-                        <span className="text-xs text-muted-foreground tabular-nums">
-                          {formatNumber(brand.deviceCount)}
-                          <span className="sr-only"> devices</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {roms.length > 0 && (
-              <div className="flex flex-col gap-4">
-                <h3 className="font-heading text-lg font-bold tracking-tight">
-                  Custom ROMs
-                </h3>
-                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {roms.map((rom) => (
-                    <li key={rom.id}>
-                      <Link
-                        to={`/roms/${rom.id}`}
-                        prefetch="intent"
-                        className="group flex h-full flex-col gap-4 rounded-2xl border border-border bg-card p-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
-                      >
-                        <span className="flex items-start justify-between gap-2">
-                          <RomIcon rom={rom} />
-                          {rom.status !== "active" && (
-                            <StatusPill status={rom.status} />
-                          )}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="line-clamp-2 font-semibold group-hover:underline">
-                            {rom.name}
-                          </span>
-                          <span className="mt-0.5 block text-xs text-muted-foreground tabular-nums">
-                            {formatNumber(rom.deviceCount)} devices
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                  {/* The sixth tile fills the grid and is the section's link to
-                      the full index, so the list does not end in half a row. */}
-                  <li>
-                    <Link
-                      to="/roms"
-                      prefetch="intent"
-                      className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-card p-4 outline-none transition-colors hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="flex size-10 items-center justify-center rounded-xl bg-muted text-foreground/70"
-                      >
-                        <ArrowRight className="size-4" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-semibold group-hover:underline">
-                          All {formatNumber(counts.roms)} ROMs
-                        </span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">
-                          Every project in the catalogue
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-            )}
-          </div>
+          <ul className="flex flex-wrap gap-2">
+            {featuredBrands.map((brand) => (
+              <li key={brand.vendor}>
+                <Link
+                  to={`/devices/${brand.vendor}`}
+                  prefetch="intent"
+                  className="group flex min-h-[42px] items-center gap-[7px] rounded-full border border-border bg-card px-[15px] outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <span className="text-[13.5px] font-[650] group-hover:underline">
+                    {brand.vendorName}
+                  </span>
+                  <span className="font-mono text-[11px] font-medium text-muted-foreground tabular-nums">
+                    {formatNumber(brand.deviceCount)}
+                    <span className="sr-only"> devices</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
@@ -368,6 +292,140 @@ export default function Home() {
         <DeviceDirectoryList devices={topDevices} />
       </section>
 
+      {recentBuilds.length > 0 && (
+        <section
+          aria-labelledby="recently-updated"
+          className="flex flex-col gap-5"
+        >
+          <SectionHeader
+            id="recently-updated"
+            title="Recently updated"
+            description="The newest build each project reports for a device, newest first."
+            action={
+              <SectionLink
+                to="/device-groups/recently-updated"
+                label="Updated in the last 90 days"
+              />
+            }
+          />
+          <div className="index-frame">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-4 bg-secondary/45 px-5 py-3 text-[10.5px] font-[650] tracking-[0.1em] text-muted-foreground uppercase">
+              <span>Device · ROM</span>
+              <span className="text-right">Build</span>
+            </div>
+            <ul className="divide-y divide-border">
+              {recentBuilds.map((build) => (
+                <li
+                  key={`${build.vendor}/${build.codename}`}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-3"
+                >
+                  <div className="flex min-w-0 flex-col">
+                    <Link
+                      to={`/devices/${build.vendor}/${build.codename}`}
+                      prefetch="intent"
+                      className="truncate text-[14.5px] font-[650] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      {build.deviceName ?? build.codename}
+                    </Link>
+                    <span className="truncate text-xs text-muted-foreground">
+                      <Link
+                        to={`/roms/${build.romId}`}
+                        prefetch="intent"
+                        className="outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        {build.romName}
+                      </Link>{" "}
+                      · {build.vendorName}{" "}
+                      <span className="font-mono">({build.codename})</span>
+                    </span>
+                  </div>
+                  <time
+                    dateTime={build.buildDate}
+                    className="font-mono text-[12.5px] text-muted-foreground"
+                  >
+                    {formatDate(build.buildDate)}
+                  </time>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* The one real mapping, kept as proof once there are paths to act on. */}
+      {example && <ExampleMapping device={example} roms={exampleRoms} />}
+
+      {roms.length > 0 && (
+        <section aria-labelledby="browse-roms" className="flex flex-col gap-5">
+          <SectionHeader
+            id="browse-roms"
+            title="Custom ROMs"
+            description={
+              <>
+                <span className="font-mono text-[12.5px] text-foreground">
+                  {formatNumber(counts.coveredRoms)}
+                </span>{" "}
+                of{" "}
+                <span className="font-mono text-[12.5px] text-foreground">
+                  {formatNumber(counts.roms)}
+                </span>{" "}
+                ROMs have device data.
+              </>
+            }
+          />
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {roms.map((rom) => (
+              <li key={rom.id}>
+                <Link
+                  to={`/roms/${rom.id}`}
+                  prefetch="intent"
+                  className="group flex h-full min-h-0 flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[124px]"
+                >
+                  <span className="flex items-start justify-between gap-2">
+                    <RomIcon rom={rom} />
+                    {rom.status !== "active" && (
+                      <StatusPill status={rom.status} />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 text-base leading-[1.3] font-[650] group-hover:underline">
+                      {rom.name}
+                    </span>
+                    <span className="mt-0.5 block text-[12.5px] text-muted-foreground tabular-nums">
+                      {formatNumber(rom.deviceCount)} devices
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+            {/* The sixth tile fills the grid and is the section's link to the
+                full index, so the list does not end in half a row. */}
+            <li>
+              <Link
+                to="/roms"
+                prefetch="intent"
+                className="group flex h-full min-h-0 flex-col justify-between gap-3.5 rounded-2xl border border-border bg-card p-[18px] outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[124px]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex size-[42px] items-center justify-center rounded-full bg-accent text-accent-foreground"
+                >
+                  <ArrowRight className="size-4" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-base leading-[1.3] font-[650] group-hover:underline">
+                    All {formatNumber(counts.roms)} ROMs
+                  </span>
+                  <span className="mt-0.5 block text-[12.5px] text-muted-foreground">
+                    Every project in the catalogue
+                  </span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="provenance" className="flex flex-col gap-5">
         <SectionHeader
           id="provenance"
@@ -376,15 +434,9 @@ export default function Home() {
         />
         <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           {PROVENANCE.map((item) => (
-            <div key={item.step} className="flex flex-col gap-1.5 p-5">
-              <span
-                aria-hidden="true"
-                className="font-mono text-xs text-muted-foreground"
-              >
-                {item.step}
-              </span>
-              <h3 className="font-semibold">{item.title}</h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
+            <div key={item.title} className="flex flex-col gap-1.5 p-6">
+              <h3 className="text-[14.5px] font-bold">{item.title}</h3>
+              <p className="text-[13.5px] leading-relaxed text-muted-foreground">
                 {item.body}
               </p>
             </div>
@@ -392,20 +444,20 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="rounded-3xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-10">
+      <section className="rounded-3xl border border-brand/20 bg-accent px-6 py-8 sm:px-[38px] sm:py-[34px]">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="max-w-[52ch]">
-            <h2 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 className="font-heading text-[1.8rem] font-extrabold tracking-[-0.03em]">
               The dataset is open
             </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-1 text-[13.5px] text-muted-foreground">
               The whole catalogue downloads as JSON or SQLite.
             </p>
           </div>
           <Link
             to="/data"
             prefetch="intent"
-            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground outline-none hover:bg-brand/90 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-brand px-5 text-[13.5px] font-[650] text-brand-foreground outline-none hover:bg-brand/90 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Get the data
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -434,7 +486,7 @@ function SectionHeader({
         <div className="flex min-w-0 flex-col gap-1">
           <h2
             id={id}
-            className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl"
+            className="font-heading text-[1.6rem] leading-[1.1] font-extrabold tracking-[-0.035em] sm:text-[1.95rem]"
           >
             {title}
           </h2>
@@ -457,7 +509,7 @@ function SectionLink({ to, label }: { to: string; label: string }) {
     <Link
       to={to}
       prefetch="intent"
-      className="-my-1 inline-flex items-center gap-1 py-1 text-sm font-semibold text-foreground hover:underline"
+      className="-my-1 inline-flex items-center gap-1 py-1 text-[13.5px] font-[650] text-foreground hover:underline"
     >
       {label}
       <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -467,16 +519,13 @@ function SectionLink({ to, label }: { to: string; label: string }) {
 
 /** The mark for a ROM card, inline where possible. */
 function RomIcon({ rom }: { rom: RomSummary }) {
-  const src = ROM_BOLD_MARKS[rom.id] ?? ROM_LOGOS[rom.id];
   return (
     <span
       aria-hidden="true"
-      className="flex size-10 items-center justify-center rounded-xl bg-muted text-foreground/80"
+      className="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-secondary ring-1 ring-border ring-inset"
     >
-      {hasRomMenuMark(rom.id) ? (
-        <RomMenuMark id={rom.id} />
-      ) : src ? (
-        <RomGlyph id={rom.id} src={src} className="size-5" />
+      {ROM_LOGOS[rom.id] ? (
+        <RomLogo id={rom.id} className="size-[21px]" />
       ) : (
         <span className="text-sm font-bold">{rom.name.charAt(0)}</span>
       )}
@@ -500,18 +549,18 @@ function ExampleMapping({
 
   return (
     <section aria-labelledby="example-device">
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:gap-10">
-          <div className="flex min-w-0 flex-col items-start">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+          <div className="flex min-w-0 flex-col items-start p-6 sm:p-[30px] sm:px-8">
             <h2 id="example-device" className="mt-1">
               <span className="block text-[0.7rem] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                 Example mapping
               </span>
-              <span className="font-heading text-2xl font-bold tracking-tight">
+              <span className="font-heading text-[1.8rem] leading-[1.1] font-extrabold tracking-[-0.035em]">
                 {deviceName(device)}
               </span>
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-[13.5px] text-muted-foreground">
               {device.vendorName} ·{" "}
               <span className="font-mono">{device.codename}</span> ·{" "}
               {formatNumber(total)} {total === 1 ? "ROM" : "ROMs"}
@@ -519,20 +568,23 @@ function ExampleMapping({
             <Link
               to={`/devices/${device.vendor}/${device.codename}`}
               prefetch="intent"
-              className="mt-2 inline-flex items-center gap-1 py-1 text-sm font-semibold text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="mt-2 inline-flex items-center gap-1 py-1 text-[13.5px] font-[650] text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               See all {formatNumber(total)} {total === 1 ? "ROM" : "ROMs"}
               <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
           </div>
 
-          <ul className="flex min-w-0 flex-col divide-y divide-border border-t border-border md:border-t-0 md:border-l md:pl-8">
+          <ul className="flex min-w-0 flex-col divide-y divide-border border-t border-border md:border-t-0 md:border-l">
             {roms.map((rom) => (
-              <li key={rom.id} className="flex min-w-0 flex-col gap-1 py-2.5">
+              <li
+                key={rom.id}
+                className="flex min-w-0 flex-col gap-1 px-6 py-4 transition-colors hover:bg-secondary/60 sm:px-8"
+              >
                 <Link
                   to={`/roms/${rom.id}`}
                   prefetch="intent"
-                  className="w-fit max-w-full truncate font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="w-fit max-w-full truncate text-base font-[650] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   {rom.name}
                 </Link>
@@ -542,7 +594,7 @@ function ExampleMapping({
                     target="_blank"
                     rel="noopener"
                     title={rom.referenceUrl}
-                    className="inline-flex max-w-full items-center gap-1 py-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                    className="inline-flex max-w-full items-center gap-1 py-1 font-mono text-[11.5px] text-muted-foreground underline underline-offset-4 hover:text-foreground"
                   >
                     <span className="truncate">
                       {referenceLabel(rom.referenceUrl)}
@@ -554,7 +606,7 @@ function ExampleMapping({
                     <span className="sr-only"> (opens in a new tab)</span>
                   </a>
                 ) : (
-                  <span className="text-xs text-muted-foreground">
+                  <span className="font-mono text-[11.5px] text-muted-foreground">
                     No reference
                   </span>
                 )}
@@ -585,7 +637,7 @@ function HeroIllustration({
   onSelect: (position: number) => void;
 }) {
   return (
-    <div className="pointer-events-auto absolute top-11 right-8 hidden lg:block xl:right-12">
+    <div className="pointer-events-auto absolute top-11 right-12 hidden lg:block xl:right-16">
       <div className="relative w-[15.625rem]">
         <RomPhone
           slides={slides}
