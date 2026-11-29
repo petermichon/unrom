@@ -102,6 +102,25 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The mega menu is the one surface that moves: a short entrance, not a hover
+   effect. Everything else stays still. */
+@keyframes mega-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.mega-panel {
+  animation: mega-panel-in 150ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mega-panel {
+    animation: none;
+  }
+}
+
 /* Warm off-white page, white cards, near-black type, indigo accent, and one
    pale periwinkle panel for the opening statement.
 
@@ -151,7 +170,7 @@
   color-scheme: dark;
   /* Same structure as the light theme, lifted and tinted: a warm-neutral page,
      surfaces that step up in lightness rather than by shadow (shadows vanish
-     on a dark ground), and one indigo family for text, selection and panels. */
+     on a dark ground), and one green family for text, selection and panels. */
   --background: #131316;
   --foreground: #e4e4ea;
   --card: #26262c;
@@ -164,18 +183,18 @@
   --secondary-foreground: #e4e4ea;
   --muted: #30303a;
   --muted-foreground: #a9a9b4;
-  /* A wash, not a slab: selected surfaces stay in the indigo family and sit
+  /* A wash, not a slab: selected surfaces stay in the green family and sit
      clearly above the card, so "selected" does not read as "pressed". */
-  --accent: #2e3559;
-  --accent-foreground: #e4e8ff;
+  --accent: #26392c;
+  --accent-foreground: #a9d8ba;
   --destructive: #f08074;
   --border: #3f3f4a;
   --input: #43434f;
-  --ring: #93a1ff;
-  --brand: #b3bfff;
-  --brand-foreground: #131316;
-  --panel: #1c1f2a;
-  --panel-foreground: #e4e4ea;
+  --ring: #8fd3a6;
+  --brand: #7fc49a;
+  --brand-foreground: #0f1f15;
+  --panel: #22301f;
+  --panel-foreground: #eaf2e5;
   --chart-1: #c7d2fe;
   --chart-2: #818cf8;
   --chart-3: #4f46e5;
@@ -292,6 +311,15 @@
   --brand: oklch(0.8 calc(var(--rom-chroma) * 3) var(--rom-hue));
   --accent: var(--panel);
   --accent-foreground: var(--panel-foreground);
+}
+
+/* The home hero wears the theme's dark panel, not CalyxOS's desaturated tint:
+   it is the page that introduces the site, so the dark accent belongs there. */
+.dark .rom-page[data-rom][data-panel="theme"] {
+  --panel: #22301f;
+  --panel-foreground: #eaf2e5;
+  --accent: #26392c;
+  --accent-foreground: #a9d8ba;
 }
 
 .rom-page[data-rom="lineageos"],

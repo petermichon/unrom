@@ -184,7 +184,7 @@ function MegaPanel({
   onNavigate: () => void;
 }) {
   return (
-    <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-6">
+    <div className="mega-panel max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-6">
       {active === "devices" && <DevicesPanel onNavigate={onNavigate} />}
       {active === "brands" && <BrandsPanel onNavigate={onNavigate} />}
       {active === "roms" && <RomsPanel onNavigate={onNavigate} />}

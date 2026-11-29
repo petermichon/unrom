@@ -180,6 +180,7 @@ export default function Home() {
   return (
     <section
       data-rom="calyxos"
+      data-panel="theme"
       className="rom-page flex flex-col gap-12 lg:gap-16"
     >
       <div
@@ -391,20 +392,20 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="rounded-3xl bg-foreground px-6 py-8 text-background sm:px-10 sm:py-10 dark:border dark:border-border dark:bg-card dark:text-foreground">
+      <section className="rounded-3xl border border-border bg-card px-6 py-8 sm:px-10 sm:py-10">
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="max-w-[52ch]">
             <h2 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
               The dataset is open
             </h2>
-            <p className="mt-1.5 text-sm text-background/70 dark:text-muted-foreground">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               The whole catalogue downloads as JSON or SQLite.
             </p>
           </div>
           <Link
             to="/data"
             prefetch="intent"
-            className="inline-flex items-center gap-2 rounded-full bg-background px-5 py-2.5 text-sm font-semibold text-foreground outline-none hover:bg-background/90 focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-foreground dark:text-background dark:hover:bg-foreground/90"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground outline-none hover:bg-brand/90 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             Get the data
             <ArrowRight className="size-4" aria-hidden="true" />
@@ -584,8 +585,8 @@ function HeroIllustration({
   onSelect: (position: number) => void;
 }) {
   return (
-    <div className="pointer-events-auto absolute right-8 -bottom-12 hidden lg:block xl:right-12">
-      <div className="relative w-[14.5rem]">
+    <div className="pointer-events-auto absolute top-11 right-8 hidden lg:block xl:right-12">
+      <div className="relative w-[15.625rem]">
         <RomPhone
           slides={slides}
           index={index}
@@ -596,7 +597,7 @@ function HeroIllustration({
           <div
             role="group"
             aria-label="Slideshow controls"
-            className="absolute bottom-24 left-1/2 flex -translate-x-1/2 items-center"
+            className="absolute bottom-[5.375rem] left-1/2 flex -translate-x-1/2 items-center"
           >
             <SlideDots
               slides={slides}
@@ -674,7 +675,7 @@ function SlideDots({
   const active = tone === "screen" ? "bg-white/90" : "bg-panel-foreground/90";
   const idle =
     tone === "screen"
-      ? "bg-white/50 hover:bg-white/70"
+      ? "bg-white/30 hover:bg-white/50"
       : "bg-panel-foreground/60 hover:bg-panel-foreground/80";
 
   return (
@@ -690,8 +691,8 @@ function SlideDots({
         >
           <span
             data-motion
-            className={`h-2 rounded-full transition-all ${
-              position === index ? `w-4 ${active}` : `w-2 ${idle}`
+            className={`h-1.5 rounded-full transition-all ${
+              position === index ? `w-4 ${active}` : `w-1.5 ${idle}`
             }`}
           />
         </button>

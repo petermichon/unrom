@@ -58,21 +58,15 @@ export function RomPhone({
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className="relative w-[14.5rem] shrink-0 select-none"
+      className="relative w-[15.625rem] shrink-0 select-none"
     >
-      <span className="absolute -bottom-5 left-1/2 h-10 w-[82%] -translate-x-1/2 rounded-full bg-black/20 blur-xl dark:bg-black/40" />
-
-      <div className="relative flex h-[30rem] w-full flex-col overflow-hidden rounded-4xl bg-[#101318] p-[6px] shadow-[0_28px_50px_-28px_rgba(13,16,36,0.55)] ring-1 ring-black/15 dark:bg-[#1a1d25] dark:ring-white/20">
-        <span className="absolute top-20 -left-px h-8 w-[2px] rounded-l-full bg-white/25" />
-        <span className="absolute top-32 -left-px h-12 w-[2px] rounded-l-full bg-white/25" />
-        <span className="absolute top-24 -right-px h-14 w-[2px] rounded-r-full bg-white/25" />
-
-        <div className="relative h-full overflow-hidden rounded-3xl bg-[#06080e] text-white">
+      <div className="relative flex h-[28.4375rem] w-full flex-col overflow-hidden rounded-[2.75rem] bg-[#101318] p-[7px] shadow-[0_34px_60px_-30px_rgba(8,10,16,0.75)] ring-1 ring-black/30">
+        <div className="relative h-full overflow-hidden rounded-[2.3125rem] bg-[#07090e] text-white">
           {slides.map((rom, position) => (
             <div
               key={rom.id}
               data-motion
-              className={`absolute inset-0 flex flex-col items-center justify-center gap-6 pb-12 transition-opacity ${
+              className={`absolute inset-0 flex flex-col items-center justify-center gap-[22px] transition-opacity ${
                 position === index ? "opacity-100" : "opacity-0"
               }`}
             >
@@ -83,12 +77,16 @@ export function RomPhone({
                   <RomGlyph
                     id={rom.id}
                     src={ROM_LOGOS[rom.id]}
-                    className="size-10"
+                    className="size-[38px]"
                   />
                 ) : (
-                  <img src={ROM_LOGOS[rom.id]} alt="" className="h-10 w-auto" />
+                  <img
+                    src={ROM_LOGOS[rom.id]}
+                    alt=""
+                    className="h-[38px] w-auto"
+                  />
                 ))}
-              <span className="max-w-[85%] text-center font-heading text-[26px] leading-[1.05] font-bold tracking-[-0.03em]">
+              <span className="max-w-[85%] text-center font-heading text-[21px] leading-[1.1] font-bold tracking-[-0.025em]">
                 {rom.name}
               </span>
             </div>
