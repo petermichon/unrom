@@ -121,6 +121,14 @@
   }
 }
 
+/* Chromium draws its own clear button inside type=search. It is unstyled and
+   duplicates the explicit close control, so remove it. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 /* Warm off-white page, white cards, near-black type, indigo accent, and one
    pale periwinkle panel for the opening statement.
 
