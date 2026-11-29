@@ -7,6 +7,7 @@ import { parseAxpOs } from "./axp-os.ts";
 import { parseAxionOs } from "./axionos.ts";
 import { parseBlackIron } from "./blackiron.ts";
 import { parseCalyxOS } from "./calyxos.ts";
+import { parseCandyRoms } from "./candyroms.ts";
 import { parseCarbonRom } from "./carbon.ts";
 import { parseCipheros } from "./cipheros.ts";
 import { parseArrowOS } from "./arrowos.ts";
@@ -116,17 +117,6 @@ const configs: DeviceSource[] = [
     brand: ["brand"],
     referenceUrl: ["supported_versions[].support_thread"],
     referencePage: "https://blissroms.org/downloads/{codename}",
-  },
-  {
-    id: "candyroms",
-    romName: "CandyRoms",
-    file: "candyroms.json",
-    select: selectors.array,
-    name: ["device_name"],
-    referenceUrl: ["xda_thread"],
-    referencePage:
-      "https://github.com/CandyRoms/official_devices/blob/c11/devices.json",
-    buildDate: ["datetime"],
   },
   {
     id: "cherishos",
@@ -489,6 +479,12 @@ const specialSources: SourceAdapter[] = [
     parse: parsePixelOS,
   },
   { id: "aicp", romName: "AICP", file: "aicp.txt", parse: parseAICP },
+  {
+    id: "candyroms",
+    romName: "CandyRoms",
+    file: "candyroms.json",
+    parse: parseCandyRoms,
+  },
   {
     id: "axp-os",
     romName: "AXP.OS",
