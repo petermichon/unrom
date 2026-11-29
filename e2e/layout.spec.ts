@@ -10,22 +10,25 @@ test.describe("phone below the copy", () => {
 
     const hero = page.locator(".hero-panel");
     const phone = hero.locator('img[src="/brand/lineageos.png"]').first();
-    const stats = await hero.locator("p.tabular-nums").boundingBox();
+    const field = await hero
+      .getByRole("link", { name: "Search devices, brands, and ROMs" })
+      .boundingBox();
     const phoneBox = await phone.boundingBox();
 
     await expect(phone).toBeVisible();
-    expect(stats).not.toBeNull();
+    expect(field).not.toBeNull();
     expect(phoneBox).not.toBeNull();
-    if (!stats || !phoneBox) return;
-    expect(phoneBox.y).toBeGreaterThan(stats.y);
+    if (!field || !phoneBox) return;
+    expect(phoneBox.y).toBeGreaterThan(field.y);
 
     await hero.getByRole("button", { name: "Show GrapheneOS" }).click();
 
     await expect(
       hero.getByRole("button", { name: "Show GrapheneOS" }),
     ).toHaveAttribute("aria-current", "true");
-    // The page keeps one palette; stepping the phone does not re-theme it.
-    await expect(page.locator("html")).toHaveAttribute("data-rom", "calyxos");
+    // The home page wears the global theme; stepping the phone never re-themes
+    // it, so no per-ROM palette is applied to the document.
+    await expect(page.locator("html")).not.toHaveAttribute("data-rom", /.*/);
   });
 });
 
@@ -44,29 +47,22 @@ test("the smallest screens show the copy without the decorative phone", async ({
   ).toBeVisible();
 });
 
-test("opening a menu does not lock page scroll", async ({ page }) => {
+test("the theme button switches light and dark", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Toggle theme" }).click();
+  await page.getByRole("button", { name: "Switch to dark theme" }).click();
 
+  await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(
-    page.getByRole("menuitemradio", { name: "Light" }),
+    page.getByRole("button", { name: "Switch to light theme" }),
   ).toBeVisible();
 
+  // A theme change is a paint change, not a modal: the page still scrolls.
   expect(
     await page.evaluate(
       () => getComputedStyle(document.documentElement).overflowY,
     ),
   ).not.toBe("hidden");
-});
 
-test("menu options use a pointer cursor", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Toggle theme" }).click();
-
-  const option = page.getByRole("menuitemradio", { name: "Light" });
-  await expect(option).toBeVisible();
-  expect(await option.evaluate((el) => getComputedStyle(el).cursor)).toBe(
-    "pointer",
-  );
+  await page.getByRole("button", { name: "Switch to light theme" }).click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
 });

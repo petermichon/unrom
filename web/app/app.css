@@ -93,17 +93,19 @@
   --color-brand-foreground: var(--brand-foreground);
   --color-panel: var(--panel);
   --color-panel-foreground: var(--panel-foreground);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --radius-4xl: 2.75rem;
 }
 
-/* The mega menu is the one surface that moves: a short entrance, not a hover
-   effect. Everything else stays still. */
+/* The mega menu is the one surface that moves: a short entrance and exit, not
+   a hover effect. Everything else stays still. The duration needs `!important`
+   to survive the global animation reset below; the class out-ranks the
+   universal selector. */
 @keyframes mega-panel-in {
   from {
     opacity: 0;
@@ -111,13 +113,27 @@
   }
 }
 
+@keyframes mega-panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 .mega-panel {
   animation: mega-panel-in 150ms ease-out;
+  animation-duration: 150ms !important;
+}
+
+.mega-panel.is-closing {
+  animation: mega-panel-out 150ms ease-in forwards;
+  animation-duration: 150ms !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mega-panel {
-    animation: none;
+  .mega-panel,
+  .mega-panel.is-closing {
+    animation: none !important;
   }
 }
 
@@ -129,37 +145,38 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
-/* Warm off-white page, white cards, near-black type, indigo accent, and one
-   pale periwinkle panel for the opening statement.
+/* Warm paper page, white cards, near-black type, one green accent, and a pale
+   sage panel for the opening statement.
 
-   Shape rule: every radius comes from the scale below, never from a bracket
-   value. Controls (buttons, inputs) are `md`; rows and small surfaces are
-   `xl`; cards and popovers are `2xl`; the opening panel is `4xl`, the one
-   deliberately soft surface. A new surface picks a step from this list. */
+   Shape rule: every radius comes from the fixed scale below, never from a
+   bracket value. Controls (buttons, inputs) and pills are full-round; rows and
+   small surfaces are `xl`; cards and popovers are `2xl`; the opening panel is
+   `4xl`, the one deliberately soft surface. A new surface picks a step from
+   this list. */
 :root {
-  --background: #f4f4f2;
-  --foreground: #0d0d0f;
+  --background: #f7f5f0;
+  --foreground: #171815;
   --card: #ffffff;
-  --card-foreground: #0d0d0f;
+  --card-foreground: #171815;
   --popover: #ffffff;
-  --popover-foreground: #0d0d0f;
-  --primary: #151515;
+  --popover-foreground: #171815;
+  --primary: #171815;
   --primary-foreground: #ffffff;
-  --secondary: #ececea;
-  --secondary-foreground: #151515;
-  --muted: #ececea;
-  --muted-foreground: #626269;
-  --accent: #e8ecfc;
-  --accent-foreground: #1d2b6b;
+  --secondary: #f1efe7;
+  --secondary-foreground: #171815;
+  --muted: #f1efe7;
+  --muted-foreground: #6b6b62;
+  --accent: #e4f0e7;
+  --accent-foreground: #24543a;
   --destructive: #c0392b;
-  --border: #e5e5e2;
-  --input: #dcdcd8;
-  --ring: #4a5cf0;
-  --brand: #3049e0;
+  --border: #e8e4d9;
+  --input: #dcd8cc;
+  --ring: #2f6b4a;
+  --brand: #2f6b4a;
   --brand-foreground: #ffffff;
   --hero-accent: var(--brand);
-  --panel: #dde4fb;
-  --panel-foreground: #0d1024;
+  --panel: #dce9d6;
+  --panel-foreground: #18251b;
   --chart-1: #c7d2fe;
   --chart-2: #818cf8;
   --chart-3: #4f46e5;
@@ -167,11 +184,11 @@ input[type="search"]::-webkit-search-decoration {
   --chart-5: #1e1b4b;
   --radius: 0.75rem;
   --sidebar: #ffffff;
-  --sidebar-foreground: #0d0d0f;
-  --sidebar-accent: #ececea;
-  --sidebar-accent-foreground: #151515;
-  --sidebar-border: #e5e5e2;
-  --sidebar-ring: #6b6b70;
+  --sidebar-foreground: #171815;
+  --sidebar-accent: #f1efe7;
+  --sidebar-accent-foreground: #171815;
+  --sidebar-border: #e8e4d9;
+  --sidebar-ring: #6b6b62;
 }
 
 .dark {
@@ -179,26 +196,26 @@ input[type="search"]::-webkit-search-decoration {
   /* Same structure as the light theme, lifted and tinted: a warm-neutral page,
      surfaces that step up in lightness rather than by shadow (shadows vanish
      on a dark ground), and one green family for text, selection and panels. */
-  --background: #131316;
-  --foreground: #e4e4ea;
-  --card: #26262c;
-  --card-foreground: #e4e4ea;
-  --popover: #2b2b33;
-  --popover-foreground: #e4e4ea;
-  --primary: #e4e4ea;
-  --primary-foreground: #131316;
-  --secondary: #30303a;
-  --secondary-foreground: #e4e4ea;
-  --muted: #30303a;
-  --muted-foreground: #a9a9b4;
+  --background: #121310;
+  --foreground: #f1efe6;
+  --card: #1b1c18;
+  --card-foreground: #f1efe6;
+  --popover: #1f201b;
+  --popover-foreground: #f1efe6;
+  --primary: #f1efe6;
+  --primary-foreground: #121310;
+  --secondary: #25261f;
+  --secondary-foreground: #f1efe6;
+  --muted: #25261f;
+  --muted-foreground: #a4a59a;
   /* A wash, not a slab: selected surfaces stay in the green family and sit
      clearly above the card, so "selected" does not read as "pressed". */
   --accent: #26392c;
   --accent-foreground: #a9d8ba;
   --destructive: #f08074;
-  --border: #3f3f4a;
-  --input: #43434f;
-  --ring: #8fd3a6;
+  --border: #2d2e26;
+  --input: #3a3b31;
+  --ring: #7fc49a;
   --brand: #7fc49a;
   --brand-foreground: #0f1f15;
   --panel: #22301f;
@@ -208,17 +225,17 @@ input[type="search"]::-webkit-search-decoration {
   --chart-3: #4f46e5;
   --chart-4: #3730a3;
   --chart-5: #1e1b4b;
-  --sidebar: #17171b;
-  --sidebar-foreground: #e4e4ea;
-  --sidebar-accent: #30303a;
-  --sidebar-accent-foreground: #f0f0f0;
-  --sidebar-border: #343434;
-  --sidebar-ring: #a3a3a3;
+  --sidebar: #17181a;
+  --sidebar-foreground: #f1efe6;
+  --sidebar-accent: #25261f;
+  --sidebar-accent-foreground: #f1efe6;
+  --sidebar-border: #2d2e26;
+  --sidebar-ring: #a4a59a;
 }
 
 @layer components {
   .device-row {
-    @apply flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 outline-none transition-colors hover:bg-muted/70 focus-visible:ring-3 focus-visible:ring-ring/50;
+    @apply flex items-center justify-between gap-3 rounded-xl px-5 py-3.5 outline-none transition-colors hover:bg-muted/70 focus-visible:ring-3 focus-visible:ring-ring/50;
   }
   .directory-row {
     @apply flex items-baseline justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3.5 outline-none transition-colors hover:border-brand/40 focus-visible:ring-3 focus-visible:ring-ring/50;
@@ -274,22 +291,6 @@ input[type="search"]::-webkit-search-decoration {
   }
 }
 
-/* Manrope's 700–800 looks heavier on a dark ground than the same weight on
-   white, because light strokes spread on a dark field. One step down keeps the
-   hierarchy without the glow. Unlayered on purpose: the weight is set by utility
-   classes, which a base-layer rule would not override. */
-.dark h1 {
-  font-weight: 700;
-}
-
-.dark h2 {
-  font-weight: 650;
-}
-
-.dark h3 {
-  font-weight: 600;
-}
-
 /* Content palette. The roles are derived in OKLCH from three values: hue, tint
    strength and accent. Light panels sit at L .925 and dark at .265, where a
    project hue reads as a tint rather than a colour block.
@@ -299,9 +300,9 @@ input[type="search"]::-webkit-search-decoration {
    projects with a strong, well-known colour — and a new ROM does not get one. */
 .rom-page[data-rom],
 :root[data-rom] {
-  --rom-hue: 264;
+  --rom-hue: 152;
   --rom-chroma: 0.02;
-  --rom-accent: #3049e0;
+  --rom-accent: #2f6b4a;
   --panel: oklch(0.925 var(--rom-chroma) var(--rom-hue));
   --panel-foreground: oklch(0.19 0.015 var(--rom-hue));
   --hero-accent: var(--rom-accent);

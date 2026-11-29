@@ -25,25 +25,28 @@ export default function DeviceSearch({ examples = [] }: Props) {
           event.preventDefault();
           openSearch();
         }}
-        className="flex h-12 w-full items-center gap-2 rounded-xl border border-border bg-popover px-4 text-base text-muted-foreground outline-none transition-colors hover:border-panel-foreground/25 hover:text-panel-foreground focus-visible:border-panel-foreground/60 focus-visible:ring-3 focus-visible:ring-panel-foreground dark:border-white/15 dark:bg-white/[0.06]"
+        className="flex h-[54px] w-full items-center gap-2.5 rounded-full border border-[color-mix(in_srgb,var(--panel-foreground)_8%,transparent)] bg-card px-[18px] text-base text-muted-foreground outline-none transition-colors hover:border-[color-mix(in_srgb,var(--panel-foreground)_22%,transparent)] hover:text-panel-foreground focus-visible:border-[color-mix(in_srgb,var(--panel-foreground)_55%,transparent)] focus-visible:ring-3 focus-visible:ring-panel-foreground/40"
       >
-        <SearchIcon className="size-4 shrink-0 opacity-50" aria-hidden="true" />
+        <SearchIcon
+          className="size-[18px] shrink-0 opacity-60"
+          aria-hidden="true"
+        />
         <span className="truncate">{SEARCH_PLACEHOLDER}</span>
       </Link>
 
       {examples.length > 0 && (
         <div
           data-nojs-hide
-          className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"
+          className="flex flex-wrap items-center gap-x-[7px] gap-y-2 text-xs"
         >
-          <span className="text-panel-foreground/70">Try:</span>
+          <span className="text-[13px] text-panel-foreground/70">Try:</span>
           {examples.map((example) => (
             <button
               key={example}
               type="button"
               aria-label={`Search for ${example}`}
               onClick={() => openSearch(example)}
-              className="inline-flex min-h-11 items-center rounded-full border border-transparent bg-panel-foreground/[0.06] px-2.5 text-xs font-normal text-panel-foreground/70 outline-none hover:bg-panel-foreground/10 hover:text-panel-foreground focus-visible:ring-3 focus-visible:ring-panel-foreground"
+              className="inline-flex min-h-7 items-center rounded-full border border-[color-mix(in_srgb,var(--panel-foreground)_8%,transparent)] bg-card/55 px-3 text-[12.5px] font-[550] text-panel-foreground outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-panel-foreground"
             >
               {example}
             </button>

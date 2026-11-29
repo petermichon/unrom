@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import {
   Command,
   CommandDialog,
-  CommandGroup,
   CommandInput,
   CommandItem,
   CommandList,
@@ -13,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { SEARCH_PLACEHOLDER, tokenize } from "@/lib/search";
 import { useSearch } from "@/lib/use-search";
-import { useScrollFade } from "@/lib/use-scroll-fade";
+import { formatNumber } from "@/lib/utils";
 import type { Suggestions } from "@/components/CommandPalette";
 
 interface Props {
@@ -24,7 +23,7 @@ interface Props {
   initialQuery?: string;
 }
 
-/** Centred message for the list area, so state changes never resize the dialog. */
+/** A message in the list body, so the dialog never grows an empty state. */
 function Notice({
   children,
   status = false,
@@ -36,10 +35,34 @@ function Notice({
     <div
       role={status ? "status" : undefined}
       aria-live={status ? "polite" : undefined}
-      className="absolute inset-0 grid place-items-center px-4 py-6 text-center text-sm text-muted-foreground"
+      className="px-2.5 py-3 text-sm text-muted-foreground"
     >
       {children}
     </div>
+  );
+}
+
+/** One row: a name on the left, its type and scale on the right. */
+function Row({
+  value,
+  label,
+  meta,
+  onSelect,
+}: {
+  value: string;
+  label: string;
+  meta: string;
+  onSelect: () => void;
+}) {
+  return (
+    <CommandItem
+      value={value}
+      onSelect={onSelect}
+      className="flex items-center justify-between gap-3 px-2.5 py-[9px]"
+    >
+      <span className="truncate">{label}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{meta}</span>
+    </CommandItem>
   );
 }
 
@@ -52,11 +75,6 @@ export default function CommandPaletteDialog({
 }: Props) {
   const [query, setQuery] = useState(initialQuery);
   const { data, loading, error } = useSearch(query);
-  const {
-    ref: listRef,
-    more: listHasMore,
-    above: listHasAbove,
-  } = useScrollFade<HTMLDivElement>();
   const terms = tokenize(query);
   const navigate = useNavigate();
 
@@ -102,23 +120,32 @@ export default function CommandPaletteDialog({
     };
   }, []);
 
+  const suggestionsEmpty =
+    !suggestions ||
+    (suggestions.devices.length === 0 && suggestions.roms.length === 0);
+
   return (
     <CommandDialog
       open={open}
       onOpenChange={onOpenChange}
       title="Search unrom"
       description="Find a device, brand, or ROM"
-      className="top-4! h-[min(28rem,calc(100dvh-2rem))] grid-rows-[1fr]"
+      overlayClassName="bg-[rgba(16,17,14,0.38)]"
+      className="top-[12vh]! w-[min(560px,calc(100vw-2rem))]! max-w-none! translate-y-0! gap-0 rounded-2xl! bg-card p-2.5 shadow-[0_18px_40px_-20px_rgba(23,24,21,0.22)] ring-1 ring-border sm:max-w-none!"
     >
-      <Command shouldFilter={false}>
+      <Command
+        shouldFilter={false}
+        className="rounded-none! bg-transparent p-0"
+      >
         <CommandInput
-          seamless
+          wrapperClassName="p-0"
+          fieldClassName="h-12! gap-2.5! rounded-xl! border-0! bg-muted! px-3! shadow-none! has-[[data-slot=input-group-control]:focus-visible]:ring-0! dark:bg-muted!"
+          iconClassName="size-[18px]"
           className="text-base"
           aria-label="Search devices, brands, and ROMs"
           placeholder={SEARCH_PLACEHOLDER}
           value={query}
           onValueChange={setQuery}
-          status={loading ? "Searching…" : null}
           trailing={
             <DialogClose
               render={
@@ -126,6 +153,7 @@ export default function CommandPaletteDialog({
                   variant="ghost"
                   size="icon-sm"
                   aria-label="Close search"
+                  className="size-[30px] shrink-0 rounded-full text-muted-foreground hover:bg-card hover:text-foreground dark:hover:bg-card"
                 />
               }
             >
@@ -146,138 +174,113 @@ export default function CommandPaletteDialog({
                 }`
               : null}
         </div>
-        <div className="relative min-h-0 flex-1">
-          <CommandList
-            ref={listRef}
-            className={`h-full max-h-none overscroll-contain ${
-              listHasMore ? "fade-scroll" : ""
-            } ${listHasAbove ? "fade-scroll-top" : ""}`}
-          >
-            {!error && terms.length === 0 && suggestions?.devices.length ? (
-              <CommandGroup heading="Top devices">
-                {suggestions.devices.map((device) => (
-                  <CommandItem
+        <div className="flex min-h-0 flex-col px-1.5 pt-3 pb-1.5">
+          <p className="px-2 pb-1.5 text-[10.5px] font-[650] tracking-[0.12em] text-muted-foreground uppercase">
+            {terms.length > 0 ? "Results" : "Suggestions"}
+          </p>
+          <CommandList className="max-h-[min(60vh,26rem)] max-w-none overflow-y-auto">
+            {error ? (
+              <Notice status>Search is unavailable right now.</Notice>
+            ) : null}
+
+            {!error && terms.length === 0 && suggestions
+              ? suggestions.devices.map((device) => (
+                  <Row
                     key={`suggest-${device.vendor}-${device.codename}`}
                     value={`suggest-${device.vendor}-${device.codename}`}
+                    label={device.name ?? device.codename}
+                    meta={`${device.vendorName} · ${device.codename}`}
                     onSelect={() =>
                       go(`/devices/${device.vendor}/${device.codename}`)
                     }
-                  >
-                    <span className="truncate">
-                      {device.name ?? device.codename}
-                    </span>
-                    <span className="ml-auto text-xs text-muted-foreground">
-                      {device.roms.length}{" "}
-                      {device.roms.length === 1 ? "ROM" : "ROMs"}
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ) : null}
-            {!error && terms.length === 0 && suggestions?.roms.length ? (
-              <CommandGroup heading="Top ROMs">
-                {suggestions.roms.map((rom) => (
-                  <CommandItem
+                  />
+                ))
+              : null}
+
+            {!error && terms.length === 0 && suggestions
+              ? suggestions.roms.map((rom) => (
+                  <Row
                     key={`suggest-${rom.id}`}
                     value={`suggest-${rom.name}`}
+                    label={rom.name}
+                    meta={
+                      rom.deviceCount === 0
+                        ? "No device data"
+                        : `${formatNumber(rom.deviceCount)} ${
+                            rom.deviceCount === 1 ? "device" : "devices"
+                          }`
+                    }
                     onSelect={() => go(`/roms/${rom.id}`)}
-                  >
-                    {rom.name}
-                    <span className="ml-auto text-xs text-muted-foreground">
-                      {rom.deviceCount} devices
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
+                  />
+                ))
+              : null}
+
+            {!error && terms.length === 0 && suggestionsEmpty ? (
+              <Notice>Type to search devices, brands, and ROMs.</Notice>
             ) : null}
-            {!error && data.brands.length > 0 && (
-              <CommandGroup heading="Brands">
-                {data.brands.map((brand) => (
-                  <CommandItem
+
+            {!error
+              ? data.brands.map((brand) => (
+                  <Row
                     key={`brand-${brand.vendor}`}
                     value={`brand-${brand.vendor}`}
+                    label={brand.vendorName}
+                    meta={`${formatNumber(brand.deviceCount)} ${
+                      brand.deviceCount === 1 ? "device" : "devices"
+                    }`}
                     onSelect={() => go(`/devices/${brand.vendor}`)}
-                  >
-                    <span className="truncate">{brand.vendorName}</span>
-                    <span className="ml-auto text-xs text-muted-foreground">
-                      {brand.deviceCount}{" "}
-                      {brand.deviceCount === 1 ? "device" : "devices"}
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            )}
-            {!error && data.devices.length > 0 && (
-              <CommandGroup heading="Devices">
-                {data.devices.map((device) => (
-                  <CommandItem
+                  />
+                ))
+              : null}
+
+            {!error
+              ? data.devices.map((device) => (
+                  <Row
                     key={`${device.vendor}-${device.codename}`}
                     value={`${device.vendor}-${device.codename}`}
+                    label={device.name ?? device.codename}
+                    meta={`${device.vendorName} · ${device.codename}`}
                     onSelect={() =>
                       go(`/devices/${device.vendor}/${device.codename}`)
                     }
-                  >
-                    <span className="truncate">
-                      {device.name ?? device.codename}
-                    </span>
-                    <span className="ml-auto font-mono text-xs text-muted-foreground">
-                      {device.codename}
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            )}
-            {!error && data.roms.length > 0 && (
-              <CommandGroup heading="ROMs">
-                {data.roms.map((rom) => (
-                  <CommandItem
+                  />
+                ))
+              : null}
+
+            {!error
+              ? data.roms.map((rom) => (
+                  <Row
                     key={rom.id}
                     value={rom.name}
-                    onSelect={() => go(`/roms/${rom.id}`)}
-                  >
-                    {rom.name}
-                    <span className="ml-auto text-xs text-muted-foreground">
-                      {rom.deviceCount === 0
+                    label={rom.name}
+                    meta={
+                      rom.deviceCount === 0
                         ? "No device data"
-                        : `${rom.deviceCount} ${
+                        : `${formatNumber(rom.deviceCount)} ${
                             rom.deviceCount === 1 ? "device" : "devices"
-                          }`}
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            )}
-            {!error &&
-              terms.length > 0 &&
-              !loading &&
-              data.totals.devices > 0 && (
-                <CommandGroup heading="All results">
-                  <CommandItem
-                    value="all-devices"
-                    onSelect={() =>
-                      go(`/devices?q=${encodeURIComponent(query.trim())}`)
+                          }`
                     }
-                  >
-                    <span className="truncate">
-                      Every device matching “{query.trim()}”
-                    </span>
-                    <span className="ml-auto text-xs text-muted-foreground tabular-nums">
-                      {data.totals.devices}
-                    </span>
-                  </CommandItem>
-                </CommandGroup>
-              )}
+                    onSelect={() => go(`/roms/${rom.id}`)}
+                  />
+                ))
+              : null}
+
+            {!error &&
+            terms.length > 0 &&
+            !loading &&
+            data.totals.devices > 0 ? (
+              <Row
+                value="all-devices"
+                label={`Every device matching “${query.trim()}”`}
+                meta={formatNumber(data.totals.devices)}
+                onSelect={() =>
+                  go(`/devices?q=${encodeURIComponent(query.trim())}`)
+                }
+              />
+            ) : null}
+
+            {noResults ? <Notice status>No results found.</Notice> : null}
           </CommandList>
-          {error ? (
-            <Notice status>Search is unavailable right now.</Notice>
-          ) : terms.length === 0 &&
-            (!suggestions ||
-              (suggestions.devices.length === 0 &&
-                suggestions.roms.length === 0)) ? (
-            <Notice>Type to search devices, brands, and ROMs.</Notice>
-          ) : noResults ? (
-            <Notice status>No results found.</Notice>
-          ) : null}
         </div>
       </Command>
     </CommandDialog>

@@ -15,7 +15,7 @@ import {
   InputGroup,
   InputGroupAddon,
 } from "@/components/ui/input-group"
-import { SearchIcon, CheckIcon, XIcon } from "lucide-react"
+import { SearchIcon } from "lucide-react"
 
 function Command({
   className,
@@ -38,12 +38,14 @@ function CommandDialog({
   description = "Search for a command to run...",
   children,
   className,
+  overlayClassName,
   showCloseButton = false,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string
   description?: string
   className?: string
+  overlayClassName?: string
   showCloseButton?: boolean
   children: React.ReactNode
 }) {
@@ -54,6 +56,7 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
+        overlayClassName={overlayClassName}
         className={cn(
           "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
           className
@@ -68,6 +71,9 @@ function CommandDialog({
 
 function CommandInput({
   className,
+  wrapperClassName,
+  fieldClassName,
+  iconClassName = "size-4",
   seamless = false,
   status,
   trailing,
@@ -75,32 +81,33 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input> & {
   /** Blend into the surrounding surface instead of drawing its own field. */
   seamless?: boolean;
+  /** Padding around the field, e.g. to let it meet the dialog edge. */
+  wrapperClassName?: string;
+  /** The field itself: height, radius, fill and focus treatment. */
+  fieldClassName?: string;
+  iconClassName?: string;
   /**
    * Transient state ("Searching…") rendered inside the field, so a search never
    * adds or removes a row of its own.
    */
   status?: React.ReactNode;
-  /** Rendered after the field, e.g. a close control for the dialog. */
+  /** Rendered at the end of the field, e.g. a close control. */
   trailing?: React.ReactNode;
 }) {
-  const inputRef = React.useRef<HTMLInputElement>(null);
-  const value = typeof props.value === "string" ? props.value : "";
-  const onValueChange = props.onValueChange;
-
   return (
     <div
       data-slot="command-input-wrapper"
-      className="flex items-center gap-1 p-1"
+      className={cn("flex items-center gap-1 p-1", wrapperClassName)}
     >
       <InputGroup
         className={cn(
           "h-8! rounded-lg! border-input/30 bg-input/30 shadow-none! *:data-[slot=input-group-addon]:pl-2!",
           seamless &&
             "h-10! rounded-none! border-0! bg-transparent! shadow-none! ring-0! has-[[data-slot=input-group-control]:focus-visible]:ring-0! dark:bg-transparent!",
+          fieldClassName,
         )}
       >
         <CommandPrimitive.Input
-          ref={inputRef}
           data-slot="command-input"
           className={cn(
             "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
@@ -109,7 +116,7 @@ function CommandInput({
           {...props}
         />
         <InputGroupAddon>
-          <SearchIcon className="size-4 shrink-0 opacity-50" />
+          <SearchIcon className={cn("shrink-0 opacity-50", iconClassName)} />
         </InputGroupAddon>
         {status ? (
           <InputGroupAddon
@@ -120,23 +127,8 @@ function CommandInput({
             {status}
           </InputGroupAddon>
         ) : null}
-        {value && onValueChange ? (
-          <InputGroupAddon align="inline-end">
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                onValueChange("");
-                inputRef.current?.focus();
-              }}
-              className="rounded-sm p-0.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <XIcon className="size-3.5" />
-            </button>
-          </InputGroupAddon>
-        ) : null}
+        {trailing}
       </InputGroup>
-      {trailing}
     </div>
   )
 }
@@ -214,7 +206,6 @@ function CommandItem({
       {...props}
     >
       {children}
-      <CheckIcon className="ml-auto opacity-0 group-has-data-[slot=command-shortcut]/command-item:hidden group-data-[checked=true]/command-item:opacity-100" />
     </CommandPrimitive.Item>
   )
 }

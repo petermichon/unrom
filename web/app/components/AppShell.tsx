@@ -46,13 +46,13 @@ function MobileMenu() {
           <Button
             variant="outline"
             size="icon"
-            className="lg:hidden"
+            className="min-[961px]:hidden"
             aria-label="Open menu"
             data-nojs-hide
           />
         }
       >
-        <Menu />
+        <Menu className="size-4" />
       </DialogTrigger>
       <DialogContent
         showCloseButton={false}
@@ -157,15 +157,15 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
       <SearchProvider>
         <div className="flex min-h-svh flex-col bg-background">
           <header data-nosnippet className="sticky top-0 z-40 bg-background">
-            <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 sm:px-6">
+            <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3.5 px-4 sm:px-6">
               <Link
                 to="/"
                 prefetch="viewport"
-                className="flex items-center gap-2 rounded-full font-brand text-[1.3rem] font-extrabold tracking-[-0.03em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="flex items-baseline gap-[7px] rounded-full font-brand text-[1.25rem] leading-[1.6] font-extrabold tracking-[-0.035em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="flex items-center gap-2">
+                <span className="flex items-baseline gap-[7px]">
                   <span className="font-brand">unrom</span>
-                  <Badge className="border-0 bg-accent px-2 py-0 text-xs font-semibold text-accent-foreground">
+                  <Badge className="h-auto -translate-y-[2px] border-0 bg-secondary px-2 py-[2px] text-[10.5px] leading-[1.6] font-[650] tracking-[0.02em] text-muted-foreground">
                     beta
                   </Badge>
                 </span>
@@ -205,13 +205,15 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
             id="content"
             tabIndex={-1}
             aria-busy={navigation.state !== "idle"}
-            className="flex-1 px-4 py-10 sm:px-6"
+            className="flex-1 py-6"
           >
-            <div className="mx-auto w-full max-w-6xl">{children}</div>
+            <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+              {children}
+            </div>
           </main>
 
-          <footer className="border-t border-border px-4 py-6 text-sm text-muted-foreground sm:px-6">
-            <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3">
+          <footer className="border-t border-border py-6 text-sm text-muted-foreground">
+            <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
               <p>
                 Last updated{" "}
                 {updatedAtIso ? (

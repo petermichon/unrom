@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router";
 import { NAV_ITEMS, NAV_PRELOADS, type NavKind } from "@/lib/nav";
 import {
@@ -15,6 +15,9 @@ import { cn } from "@/lib/utils";
  */
 export default function SiteNav() {
   const [active, setActive] = useState<NavKind | null>(null);
+  // The panel stays mounted for one short exit, like the prototype, so a
+  // pointer leaving the menu sees it leave rather than vanish.
+  const [closing, setClosing] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const linkRefs = useRef<Partial<Record<NavKind, HTMLAnchorElement | null>>>(
     {},
@@ -22,16 +25,33 @@ export default function SiteNav() {
   const panelRef = useRef<HTMLDivElement>(null);
   const focusOnOpen = useRef(false);
   const closeTimer = useRef<number | null>(null);
+  const hideTimer = useRef<number | null>(null);
+
+  const close = useCallback(() => {
+    if (hideTimer.current) return;
+    setClosing(true);
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    hideTimer.current = window.setTimeout(
+      () => {
+        hideTimer.current = null;
+        setActive(null);
+        setClosing(false);
+      },
+      reduce ? 0 : 150,
+    );
+  }, []);
 
   useEffect(() => {
     if (!active) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!navRef.current?.contains(event.target as Node)) setActive(null);
+      if (!navRef.current?.contains(event.target as Node)) close();
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         const target = linkRefs.current[active];
-        setActive(null);
+        close();
         target?.focus();
       }
     };
@@ -41,11 +61,12 @@ export default function SiteNav() {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [active]);
+  }, [active, close]);
 
   useEffect(
     () => () => {
       if (closeTimer.current) window.clearTimeout(closeTimer.current);
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
     },
     [],
   );
@@ -65,12 +86,15 @@ export default function SiteNav() {
 
   const open = (kind: NavKind) => {
     clearClose();
+    if (hideTimer.current) window.clearTimeout(hideTimer.current);
+    hideTimer.current = null;
+    setClosing(false);
     setActive(kind);
   };
 
   const scheduleClose = () => {
     clearClose();
-    closeTimer.current = window.setTimeout(() => setActive(null), 180);
+    closeTimer.current = window.setTimeout(close, 160);
   };
 
   const move = (kind: NavKind, direction: 1 | -1) => {
@@ -87,17 +111,17 @@ export default function SiteNav() {
       ref={navRef}
       aria-label="Main"
       data-nojs-hide
-      className="relative ml-2 hidden items-center gap-1 lg:flex"
+      className="relative ml-1.5 hidden items-center gap-0.5 min-[961px]:flex"
       onMouseEnter={clearClose}
       onMouseLeave={scheduleClose}
       onBlur={(event) => {
         if (!navRef.current?.contains(event.relatedTarget as Node)) {
-          setActive(null);
+          close();
         }
       }}
     >
       {NAV_ITEMS.map((item) => {
-        const isOpen = active === item.kind;
+        const isOpen = active === item.kind && !closing;
         return (
           <div key={item.to} className="flex items-center">
             <NavLink
@@ -108,7 +132,7 @@ export default function SiteNav() {
               prefetch="viewport"
               aria-expanded={isOpen}
               aria-controls={isOpen ? "mega-menu" : undefined}
-              onClick={() => setActive(null)}
+              onClick={close}
               // Open on real pointer movement, not `mouseenter`: browsers re-fire
               // hover when layout or scroll changes under a stationary pointer,
               // which made the panel pop open after navigation.
@@ -132,11 +156,11 @@ export default function SiteNav() {
               }}
               className={({ isActive }) =>
                 cn(
-                  "rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  "rounded-full px-[13px] py-[7px] text-sm font-[650] tracking-[-0.01em] leading-[1.6] transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   isActive
                     ? "bg-accent text-accent-foreground"
                     : isOpen
-                      ? "bg-muted text-foreground"
+                      ? "bg-[color-mix(in_srgb,var(--panel)_55%,var(--card))] text-foreground"
                       : "text-foreground/70 hover:bg-muted hover:text-foreground",
                 )
               }
@@ -163,10 +187,10 @@ export default function SiteNav() {
           <div className="pointer-events-none mx-auto w-full max-w-6xl px-4 sm:px-6">
             <div
               className="pointer-events-auto pt-2"
-              onMouseEnter={clearClose}
+              onMouseEnter={() => open(active)}
               onMouseLeave={scheduleClose}
             >
-              <MegaPanel active={active} onNavigate={() => setActive(null)} />
+              <MegaPanel active={active} closing={closing} onNavigate={close} />
             </div>
           </div>
         </div>
@@ -178,13 +202,20 @@ export default function SiteNav() {
 /** Each trigger gets its own section, and the data one footer line away. */
 function MegaPanel({
   active,
+  closing,
   onNavigate,
 }: {
   active: NavKind;
+  closing: boolean;
   onNavigate: () => void;
 }) {
   return (
-    <div className="mega-panel max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl sm:p-6">
+    <div
+      className={cn(
+        "mega-panel max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card p-3.5 shadow-[0_18px_40px_-20px_rgba(23,24,21,0.22)]",
+        closing && "is-closing",
+      )}
+    >
       {active === "devices" && <DevicesPanel onNavigate={onNavigate} />}
       {active === "brands" && <BrandsPanel onNavigate={onNavigate} />}
       {active === "roms" && <RomsPanel onNavigate={onNavigate} />}

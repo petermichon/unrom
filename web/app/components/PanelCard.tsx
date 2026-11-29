@@ -33,14 +33,16 @@ export function PanelCard({
       )}
     >
       {icon && (
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-[13px] bg-accent text-accent-foreground">
           {icon}
         </span>
       )}
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-sm font-semibold">{title}</span>
+        <span className="truncate text-[13.5px] font-[650]">{title}</span>
         {subtitle && (
-          <span className="text-xs text-muted-foreground">{subtitle}</span>
+          <span className="text-[11.5px] text-muted-foreground">
+            {subtitle}
+          </span>
         )}
       </span>
     </Link>

@@ -5,7 +5,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Search } from "lucide-react";
 import CommandPaletteDialog from "@/components/CommandPaletteDialog";
 import { Button } from "@/components/ui/button";
 import { fetchRomSummaries, fetchSummary } from "@/lib/data";
@@ -109,10 +108,27 @@ export default function CommandPalette() {
       aria-label="Search devices, brands, and ROMs"
       aria-keyshortcuts="Control+K Meta+K"
       data-nojs-hide
-      className="text-muted-foreground max-sm:w-9 max-sm:px-0"
+      className="text-muted-foreground max-[701px]:w-9 max-[701px]:px-0"
     >
-      <Search className="size-4" />
-      <span className="hidden sm:inline">Search</span>
+      {/* The prototype's magnifier: a 7-unit circle on a 24-unit grid, set at
+          16px, so it reads at the same weight as the theme toggle beside it.
+          The circle, not the box (which the handle skews down), is what the eye
+          centres, so it is nudged 1px onto the label's optical centre. */}
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        aria-hidden="true"
+        className="translate-y-px"
+      >
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <span className="hidden min-[701px]:inline">Search</span>
     </Button>
   );
 }

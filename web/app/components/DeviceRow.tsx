@@ -18,13 +18,15 @@ export default function DeviceRow({ device, showBrand = true }: Props) {
         className="device-row"
       >
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="truncate font-semibold">{deviceName(device)}</span>
+          <span className="truncate text-[14.5px] font-[650]">
+            {deviceName(device)}
+          </span>
           <span className="truncate text-xs text-muted-foreground">
             {showBrand && <>{device.vendorName} </>}
             <span className="font-mono">({device.codename})</span>
           </span>
         </span>
-        <span className="shrink-0 font-mono text-xs text-muted-foreground tabular-nums">
+        <span className="shrink-0 font-mono text-[12.5px] text-muted-foreground tabular-nums">
           <span className="sr-only">{count === 1 ? "ROM: " : "ROMs: "}</span>
           {count}
         </span>

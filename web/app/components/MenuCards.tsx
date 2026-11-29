@@ -87,7 +87,7 @@ export function DeviceMenuCards({ onNavigate, className }: MenuCardsProps) {
           />
         }
         onNavigate={onNavigate}
-        className="lg:hidden"
+        className="min-[961px]:hidden"
       />
     </div>
   );

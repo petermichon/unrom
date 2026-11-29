@@ -90,9 +90,7 @@ test("home links to the three directories", async ({ page }) => {
   }
 });
 
-test("home leads with a real device mapping and its sources", async ({
-  page,
-}) => {
+test("home shows a real device mapping and its sources", async ({ page }) => {
   await page.goto("/");
 
   const example = page.locator("section[aria-labelledby='example-device']");
@@ -218,7 +216,16 @@ test.describe("one search on a phone", () => {
     await expect(dialog).toBeVisible();
     const fromHeader = await dialog.boundingBox();
 
-    expect(fromHeader).toEqual(fromHero);
+    // The panel is content-sized, so only its anchor and width are fixed.
+    expect({
+      x: fromHeader?.x,
+      y: fromHeader?.y,
+      width: fromHeader?.width,
+    }).toEqual({
+      x: fromHero?.x,
+      y: fromHero?.y,
+      width: fromHero?.width,
+    });
   });
 
   test("a hero example opens the dialog already searching", async ({
@@ -238,13 +245,15 @@ test.describe("one search on a phone", () => {
 
   test("closing returns to the page where it was left", async ({ page }) => {
     await page.goto("/");
-    await page.evaluate(() => window.scrollTo(0, 200));
+    // Far enough to be a real scroll, shallow enough that the hero field is
+    // clear of the sticky header when tapped.
+    await page.evaluate(() => window.scrollTo(0, 100));
     await page.getByRole("link", HERO_SEARCH).tap();
     await page.keyboard.type("pixel");
     await expect(page.getByRole("option").first()).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(200);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(100);
   });
 });
