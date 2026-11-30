@@ -28,6 +28,30 @@ test("the unfiltered directory keeps its explanatory note", async ({
   ).toHaveAttribute("href", "/methodology#not-claimed");
 });
 
+test("a device row expands to its ROM options", async ({ page }) => {
+  await page.goto("/devices?q=pixel%207%20pro");
+
+  const row = page.locator("main ul.divide-y > li").first();
+  await row
+    .getByRole("button", { name: "Show ROM options for Pixel 7 Pro" })
+    .click();
+
+  const panel = row.getByRole("region", {
+    name: "ROM options for Pixel 7 Pro",
+  });
+  await expect(panel).toBeVisible();
+  const graphene = panel.getByRole("listitem").filter({
+    hasText: "GrapheneOS",
+  });
+  await expect(graphene.first()).toContainText("relock");
+  await expect(graphene.first()).toContainText("hardened");
+
+  await row
+    .getByRole("button", { name: "Hide ROM options for Pixel 7 Pro" })
+    .click();
+  await expect(panel).toHaveCount(0);
+});
+
 test("each active filter is a chip that removes only itself", async ({
   page,
 }) => {

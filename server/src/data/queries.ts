@@ -183,6 +183,9 @@ export function createApi(dbPath: string) {
       inheritedFrom,
       build: buildInfo(edge),
       relock: relockInfo(edge),
+      hardened:
+        edge.relockStatus === "supported" &&
+        HARDENED_ROMS[edge.romId] !== undefined,
     };
   }
 

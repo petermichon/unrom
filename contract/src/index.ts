@@ -73,6 +73,11 @@ export interface RomSupport {
   build: BuildInfo | null;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
+  /**
+   * The project documents security updates and exploit protections, and the
+   * pair documents relocking. A project-level fact applied to this pair.
+   */
+  hardened: boolean;
 }
 
 export interface DeviceDetail {

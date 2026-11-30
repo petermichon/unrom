@@ -80,6 +80,7 @@ const romSupportSchema = {
     "inheritedFrom",
     "build",
     "relock",
+    "hardened",
   ],
   properties: {
     id: { type: "string" },
@@ -107,6 +108,11 @@ const romSupportSchema = {
       type: ["object", "null"],
       description:
         "Null when no project statement covers this ROM on this device.",
+    },
+    hardened: {
+      type: "boolean",
+      description:
+        "The project documents security updates and exploit protections, and this pair documents relocking.",
     },
   },
 };

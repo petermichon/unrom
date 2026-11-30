@@ -527,6 +527,7 @@ export default function DevicesRoute() {
       ) : (
         <DeviceDirectoryList
           devices={devices}
+          expandable
           sort={sort}
           nameHref={directoryHref({
             q: q || undefined,

@@ -11,12 +11,14 @@ import type { BrowseDevice } from "@/lib/types";
 export default function DeviceDirectoryList({
   devices,
   showBrand = true,
+  expandable = false,
   sort,
   nameHref,
   romsHref,
 }: {
   devices: BrowseDevice[];
   showBrand?: boolean;
+  expandable?: boolean;
   sort?: "roms" | "name";
   nameHref?: string;
   romsHref?: string;
@@ -75,7 +77,11 @@ export default function DeviceDirectoryList({
       <ul className="divide-y divide-border">
         {devices.map((device) => (
           <li key={`${device.vendor}/${device.codename}`}>
-            <DeviceRow device={device} showBrand={showBrand} />
+            <DeviceRow
+              device={device}
+              showBrand={showBrand}
+              expandable={expandable}
+            />
           </li>
         ))}
       </ul>
