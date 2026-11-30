@@ -38,11 +38,9 @@ export function PanelCard({
         </span>
       )}
       <span className="flex min-w-0 flex-col">
-        <span className="truncate text-[13.5px] font-[650]">{title}</span>
+        <span className="truncate text-[14px] font-[650]">{title}</span>
         {subtitle && (
-          <span className="text-[11.5px] text-muted-foreground">
-            {subtitle}
-          </span>
+          <span className="text-[14px] text-muted-foreground">{subtitle}</span>
         )}
       </span>
     </Link>

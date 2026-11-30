@@ -31,7 +31,7 @@ function Notice({
     <div
       role={status ? "status" : undefined}
       aria-live={status ? "polite" : undefined}
-      className="px-2.5 py-3 text-sm text-muted-foreground"
+      className="px-2.5 py-3 text-[14px] text-muted-foreground"
     >
       {children}
     </div>
@@ -124,11 +124,11 @@ export default function CommandPaletteDialog({
       title="Search unrom"
       description="Find a device, brand, or ROM"
       overlayClassName="bg-[rgba(16,17,14,0.38)]"
-      className="top-[12vh]! w-[min(560px,calc(100vw-2rem))]! max-w-none! translate-y-0! gap-0 rounded-2xl! bg-card p-2.5 shadow-[0_18px_40px_-20px_rgba(23,24,21,0.22)] ring-1 ring-border sm:max-w-none!"
+      className="top-[12vh] flex max-h-[85dvh] w-[min(560px,calc(100vw-2rem))]! max-w-none! translate-y-0! flex-col gap-0 rounded-2xl! bg-card p-2.5 shadow-[0_18px_40px_-20px_rgba(23,24,21,0.22)] ring-1 ring-border max-sm:top-[72px]! max-sm:max-h-[min(70dvh,32rem)]! sm:max-w-none!"
     >
       <Command
         shouldFilter={false}
-        className="rounded-none! bg-transparent p-0"
+        className="min-h-0 rounded-none! bg-transparent p-0"
       >
         <CommandInput
           wrapperClassName="p-0"
@@ -173,11 +173,11 @@ export default function CommandPaletteDialog({
                 }`
               : null}
         </div>
-        <div className="flex min-h-0 flex-col px-1.5 pt-3 pb-1.5">
-          <p className="px-2 pb-1.5 text-[10.5px] font-[650] tracking-[0.12em] text-muted-foreground uppercase">
-            {terms.length > 0 ? "Results" : "Suggestions"}
-          </p>
-          <CommandList className="max-h-[min(60vh,26rem)] max-w-none overflow-y-auto">
+        <div className="flex min-h-0 flex-1 flex-col px-1.5 pt-3 pb-1.5">
+          <CommandList
+            aria-label={terms.length > 0 ? "Results" : "Suggestions"}
+            className="max-h-none min-h-0 max-w-none flex-1 overflow-y-auto"
+          >
             {error ? (
               <Notice status>Search is unavailable right now.</Notice>
             ) : null}

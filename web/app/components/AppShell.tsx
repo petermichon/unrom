@@ -9,7 +9,6 @@ import {
 import CommandPalette, { SearchProvider } from "@/components/CommandPalette";
 import SiteNav from "@/components/SiteNav";
 import { ModeToggle } from "@/components/mode-toggle";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -114,7 +113,7 @@ function SheetSection({
 }) {
   return (
     <div className="flex flex-col gap-0.5">
-      <p className="px-2 pb-1 text-xs font-semibold text-muted-foreground">
+      <p className="px-2 pb-1 text-[14px] font-semibold text-muted-foreground">
         {label}
       </p>
       {children}
@@ -163,12 +162,7 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
                 prefetch="viewport"
                 className="flex items-baseline gap-[7px] rounded-full font-brand text-[1.25rem] leading-[1.6] font-extrabold tracking-[-0.035em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span className="flex items-baseline gap-[7px]">
-                  <span className="font-brand">unrom</span>
-                  <Badge className="h-auto -translate-y-[2px] border-0 bg-secondary px-2 py-[2px] text-[10.5px] leading-[1.6] font-[650] tracking-[0.02em] text-muted-foreground">
-                    beta
-                  </Badge>
-                </span>
+                <span className="font-brand">unrom</span>
               </Link>
 
               {/* Remount per route so an open panel closes on navigation; the

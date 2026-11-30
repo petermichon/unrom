@@ -72,7 +72,6 @@ test("the hero search finds a catalogue-only ROM", async ({ page }) => {
 
   const rom = page.getByRole("option", { name: /AOKP/ }).first();
   await expect(rom).toBeVisible();
-  await expect(rom).toContainText("No device data");
 });
 
 test("home links to the three directories", async ({ page }) => {
@@ -90,7 +89,7 @@ test("home links to the three directories", async ({ page }) => {
   }
 });
 
-test("home shows a real device mapping and its sources", async ({ page }) => {
+test("home shows a real device mapping", async ({ page }) => {
   await page.goto("/");
 
   const example = page.locator("section[aria-labelledby='example-device']");
@@ -98,7 +97,7 @@ test("home shows a real device mapping and its sources", async ({ page }) => {
   await expect(
     example.getByRole("link", { name: /See all \d+ ROMs/ }),
   ).toBeVisible();
-  await expect(example.locator('a[target="_blank"]').first()).toBeVisible();
+  await expect(example.locator('a[href^="/roms/"]').first()).toBeVisible();
 });
 
 test("the hero search shows matching brands", async ({ page }) => {

@@ -106,3 +106,21 @@ marks keep their colours.
 | `web/public/brand/iode.svg`             | https://iode.tech/wp-content/uploads/2024/06/cropped-ic_big_io.png                                                                   | No licence published; the mark is an iodéOS trademark. Redrawn as a vector from the 512px site icon so it stays crisp at banner size; used through the single-colour mask.                                 |
 | `web/public/brand/kali-nethunter.png`   | https://gitlab.com/kalilinux/documentation/press-pack/-/blob/main/Kali_NetHunter/Logomark/kali-nethunter-dragon-grey-transparent.png | No licence published; Kali asks that its marks stay unmodified, and this one is used as published. It is a Kali NetHunter trademark.                                                                       |
 | `web/public/brand/projectinfinityx.svg` | https://github.com/ProjectInfinity-X/.github/blob/main/profile/Infinity.png                                                          | No licence published; the mark is a Project Infinity X trademark. Redrawn as a vector from the profile banner, with the stray tail strokes on the right loop removed and the mark flattened to one colour. |
+
+## Vendor assets
+
+The home page's brand cards use four vendor glyphs from
+[Simple Icons](https://simpleicons.org). The project's icon files are released
+under CC0-1.0; the marks remain the vendors' trademarks and are used only to
+identify the vendor. unrom is not affiliated with them. Each glyph is rendered
+through a single-colour mask with its shape unchanged; only the colour follows
+the card's palette hue. Samsung and OPPO publish wordmarks that are illegible
+at chip size, and TECNO and Infinix are absent from the set, so those four keep
+a letter monogram.
+
+| Asset                           | Source                                                                                                                                         | Terms                                                                                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/public/vendor/google.svg`  | https://cdn.simpleicons.org/google (Simple Icons; vendor source https://partnermarketinghub.withgoogle.com)                                    | Simple Icons CC0-1.0, no per-icon licence entry; Google trademark; guidelines https://about.google/brand-resource-center/brand-elements/. |
+| `web/public/vendor/xiaomi.svg`  | https://cdn.simpleicons.org/xiaomi (Simple Icons; vendor source https://www.mi.com/global)                                                     | Simple Icons CC0-1.0, no per-icon licence entry; Xiaomi trademark.                                                                        |
+| `web/public/vendor/oneplus.svg` | https://cdn.simpleicons.org/oneplus (Simple Icons; vendor source https://www.oneplus.com/ca_en/brand/asset)                                    | Simple Icons CC0-1.0, no per-icon licence entry; OnePlus trademark.                                                                       |
+| `web/public/vendor/huawei.svg`  | https://cdn.simpleicons.org/huawei (Simple Icons; vendor guidelines https://e.huawei.com/ph/material/partner/0a72728b864949c48b22106454352483) | Simple Icons CC0-1.0, no per-icon licence entry; Huawei trademark; partner material guidelines linked.                                    |

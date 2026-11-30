@@ -22,7 +22,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "w-fit shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
+        "w-fit shrink-0 rounded-full px-2.5 py-0.5 text-[14px] font-semibold",
         tone === "panel"
           ? status === "active"
             ? "bg-panel-foreground/15 text-panel-foreground"

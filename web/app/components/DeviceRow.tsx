@@ -26,7 +26,7 @@ export default function DeviceRow({ device, showBrand = true }: Props) {
             <span className="font-mono">({device.codename})</span>
           </span>
         </span>
-        <span className="shrink-0 font-mono text-[12.5px] text-muted-foreground tabular-nums">
+        <span className="shrink-0 font-mono text-[14px] text-muted-foreground tabular-nums">
           <span className="sr-only">{count === 1 ? "ROM: " : "ROMs: "}</span>
           {count}
         </span>

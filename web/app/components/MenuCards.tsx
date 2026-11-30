@@ -7,7 +7,9 @@ import {
 } from "lucide-react";
 
 import { MENU_BRANDS, MENU_ROMS } from "@/lib/nav";
+import { VENDOR_MARKS } from "@/lib/vendor-marks";
 import { PanelCard } from "@/components/PanelCard";
+import { VendorGlyph } from "@/components/VendorGlyph";
 import { hasRomMenuMark, RomMenuMark } from "@/components/RomMenuMark";
 import { cn } from "@/lib/utils";
 
@@ -102,7 +104,13 @@ export function BrandMenuCards({ onNavigate, className }: MenuCardsProps) {
           to={`/devices/${brand.id}`}
           title={brand.name}
           subtitle={brand.description}
-          icon={<Monogram name={brand.name} />}
+          icon={
+            VENDOR_MARKS[brand.id] ? (
+              <VendorGlyph vendor={brand.id} className="size-5" />
+            ) : (
+              <Monogram name={brand.name} />
+            )
+          }
           onNavigate={onNavigate}
         />
       ))}

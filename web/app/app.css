@@ -249,6 +249,73 @@ input[type="search"]::-webkit-search-decoration {
   .index-frame {
     @apply divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card;
   }
+
+  /* Vendor cards keep each brand's hue but take the palette's lightness and
+     chroma, so eight brands in a grid still read as one warm surface system.
+     The hue is set per vendor below; the fallback is the unrom green. */
+  .brand-card {
+    --brand-hue: 152;
+    --brand-tint: oklch(0.955 0.024 var(--brand-hue));
+    --brand-mark: oklch(0.47 0.115 var(--brand-hue));
+    @apply flex min-h-[64px] flex-col justify-center gap-3 rounded-2xl border border-border p-4 outline-none;
+    background: var(--brand-tint);
+  }
+  .dark .brand-card {
+    --brand-tint: oklch(0.265 0.022 var(--brand-hue));
+  }
+  .brand-card:hover {
+    border-color: oklch(0.78 0.035 var(--brand-hue));
+  }
+  .dark .brand-card:hover {
+    border-color: oklch(0.45 0.04 var(--brand-hue));
+  }
+  .brand-card:focus-visible {
+    @apply ring-3 ring-ring/50;
+  }
+  .brand-mark {
+    background: var(--brand-mark);
+    color: #fff;
+  }
+  /* Vendor glyphs from Simple Icons, masked so they take the surrounding ink.
+     The shape is unchanged; only the colour follows the palette. */
+  .vendor-glyph {
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    -webkit-mask-image: var(--vendor-mark);
+    mask-image: var(--vendor-mark);
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+  }
+
+  .brand-card[data-vendor="samsung"] {
+    --brand-hue: 264;
+  }
+  .brand-card[data-vendor="xiaomi"] {
+    --brand-hue: 55;
+  }
+  .brand-card[data-vendor="google"] {
+    --brand-hue: 258;
+  }
+  .brand-card[data-vendor="oneplus"] {
+    --brand-hue: 25;
+  }
+  .brand-card[data-vendor="tecno"] {
+    --brand-hue: 250;
+  }
+  .brand-card[data-vendor="huawei"] {
+    --brand-hue: 12;
+  }
+  .brand-card[data-vendor="infinix"] {
+    --brand-hue: 160;
+  }
+  .brand-card[data-vendor="oppo"] {
+    --brand-hue: 150;
+  }
 }
 
 @layer base {
