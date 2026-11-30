@@ -357,9 +357,10 @@ function CountStatus({
 }
 
 /**
- * The pair facts behind a ROM option: documented relocking and hardening.
- * Relock is a link to the project's statement because that is the claim being
- * shown; hardening is the project-level fact applied to a relockable pair.
+ * The pair facts behind a ROM option: documented relocking, hardening and the
+ * source's own official/unofficial statement. Relock is a link to the project's
+ * statement because that is the claim being shown; hardening is the
+ * project-level fact applied to a relockable pair.
  */
 function SupportCell({ rom }: { rom: RomSupport }) {
   const relock = rom.relock;
@@ -369,6 +370,14 @@ function SupportCell({ rom }: { rom: RomSupport }) {
       : "";
   return (
     <span className="flex flex-wrap items-center gap-1.5">
+      {rom.buildKind === "unofficial" && (
+        <span
+          title="The source lists this as an unofficial build"
+          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+        >
+          unofficial
+        </span>
+      )}
       {rom.hardened &&
         (rom.hardening ? (
           <a
@@ -417,7 +426,7 @@ function SupportCell({ rom }: { rom: RomSupport }) {
           relock unknown
         </span>
       )}
-      {!rom.hardened && !relock && (
+      {!rom.hardened && !relock && rom.buildKind !== "unofficial" && (
         <span className="text-xs text-muted-foreground">—</span>
       )}
     </span>

@@ -39,6 +39,8 @@ export interface DeviceSource {
   /** Dotted paths to the newest build's date and its security patch level. */
   buildDate?: string[];
   securityPatch?: string[];
+  /** Dotted paths to the source's own official/unofficial statement. */
+  buildKind?: string[];
 }
 
 export interface RecordInput {
@@ -56,6 +58,8 @@ export interface RecordInput {
   /** `YYYY-MM-DD`, when the source publishes the newest build's metadata. */
   buildDate?: string | null;
   securityPatch?: string | null;
+  /** The source's own statement that the build is official or not. */
+  buildKind?: "official" | "unofficial" | "unknown";
   /** A device-scoped relock statement published by this source. */
   relock?: {
     status: "supported" | "unsupported" | "unknown";
@@ -212,6 +216,19 @@ function pick(device: RawDevice, keys: string[] | undefined): string | null {
   return null;
 }
 
+/**
+ * A source that publishes an official/unofficial flag uses its own word. A
+ * value that is neither (a flavour, a build type) is no statement at all.
+ */
+export function normalizeBuildKind(
+  value: unknown,
+): "official" | "unofficial" | "unknown" {
+  const raw = str(value)?.toLowerCase();
+  if (raw === "official") return "official";
+  if (raw === "unofficial") return "unofficial";
+  return "unknown";
+}
+
 export function createParser(
   source: DeviceSource,
 ): (raw: string) => NormalizedRomDevice[] {
@@ -227,6 +244,7 @@ export function createParser(
       reportedCodename: string;
       buildDate: string | null;
       securityPatch: string | null;
+      buildKind: "official" | "unofficial" | "unknown";
     }
 
     const drafts: Draft[] = [];
@@ -248,6 +266,9 @@ export function createParser(
       const securityPatch = normalizeDate(
         pick(entry.device, source.securityPatch),
       );
+      const buildKind = normalizeBuildKind(
+        pick(entry.device, source.buildKind),
+      );
 
       for (const codename of parts) {
         const existing = byCodename.get(codename);
@@ -260,11 +281,17 @@ export function createParser(
           ) {
             existing.buildDate = buildDate;
             existing.securityPatch = securityPatch;
-          } else if (
-            existing.buildDate === buildDate &&
-            !existing.securityPatch
-          ) {
-            existing.securityPatch = securityPatch;
+            existing.buildKind = buildKind;
+          } else if (existing.buildDate === buildDate) {
+            if (!existing.securityPatch) existing.securityPatch = securityPatch;
+            if (existing.buildKind === "unknown")
+              existing.buildKind = buildKind;
+            else if (
+              buildKind !== "unknown" &&
+              buildKind !== existing.buildKind
+            ) {
+              existing.buildKind = "unknown";
+            }
           }
           continue;
         }
@@ -289,6 +316,7 @@ export function createParser(
           reportedCodename: primary,
           buildDate,
           securityPatch,
+          buildKind,
         };
         byCodename.set(codename, draft);
         drafts.push(draft);
@@ -328,6 +356,7 @@ export function createParser(
         reportedCodename: draft.reportedCodename,
         buildDate: draft.buildDate,
         securityPatch: draft.securityPatch,
+        buildKind: draft.buildKind,
       });
     });
   };

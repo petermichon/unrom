@@ -227,6 +227,14 @@ export default function DevicePairRoute() {
               </p>
             )}
             <p>Project status: {rom.status}.</p>
+            {rom.buildKind !== "unknown" && (
+              <p>
+                {rom.buildKind === "official"
+                  ? "Official build"
+                  : "Unofficial build"}{" "}
+                as the source lists it.
+              </p>
+            )}
           </div>
         </Fact>
       </div>

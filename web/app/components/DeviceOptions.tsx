@@ -78,6 +78,12 @@ function OptionRow({ rom }: { rom: RomSupport }) {
         </span>
       )}
       <span className="ml-auto flex flex-wrap items-center gap-1.5">
+        {rom.buildKind === "unofficial" && (
+          <Chip
+            label="unofficial"
+            title="The source lists this as an unofficial build"
+          />
+        )}
         {isRecent(rom) && (
           <Chip label="recent" title="A build published in the last 90 days" />
         )}

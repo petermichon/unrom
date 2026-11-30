@@ -204,6 +204,12 @@ function OptionRow({ option }: { option: DeviceOption }) {
         ) : (
           <span>no build published</span>
         )}
+        {option.buildKind === "unofficial" && (
+          <Chip
+            label="unofficial"
+            title="The source lists this as an unofficial build"
+          />
+        )}
         {option.relock?.status === "supported" && (
           <Chip
             label="relock"

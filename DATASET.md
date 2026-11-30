@@ -44,16 +44,22 @@ code (`server/src/ingest/sources.ts` for fetchers,
       every roster that publishes them. "Hardened" is not a facet until it is
       defined as checkable predicates (patch level, relock, support end), not a
       label.
-- [ ] Separate official from unofficial builds per device–ROM mapping. Some
-      sources publish it (DerpFest's `romtype`), most do not; where it exists it
-      answers whether a device runs the project's own build or a maintainer's.
-      Coverage headlines currently mix both, and the third blocked group needs
-      it.
+
+Build kind (2026-11-30): a pair carries the source's own official/unofficial
+statement, and the device, compatibility and pair surfaces label an unofficial
+build. It is never inferred from a roster or a filename: a source that publishes
+no flag is `unknown`, not "official". CandyRoms, DerpFest and Project PixelAge
+state it today — 149 official mappings and one unofficial (`projectpixelage` on
+`xiaomi/lancelot`); the other 3,776 are unknown. The official-builds group stays
+blocked because a 3.8% label would describe a fraction of the catalogue as if it
+were the whole.
+
 - [ ] Add the remaining device groups. Hardened, relock supported, recently
       updated and with ROMs have dedicated pages under `/device-groups`, and
-      the menu links to them. Long support, legacy and official builds stay
-      blocked by the two data items above. Each group is a property of the
-      device–ROM pair, so a pair may appear in several.
+      the menu links to them. Long support and legacy stay blocked by vendor
+      support end dates; official builds by coverage — 149 of 3,926 mappings state
+      a kind. Each group is a property of the device–ROM pair, so a pair may
+      appear in several.
 - [ ] Record the Android version per device–ROM pair. `os_sdk_level` and the
       release string sit in the same OTA metadata as the build date, which is
       now recorded; the version is not, and it covers only 135 mappings today.

@@ -91,6 +91,13 @@ const hardeningInfoSchema = {
   },
 };
 
+const buildKindSchema = {
+  type: "string",
+  enum: ["official", "unofficial", "unknown"],
+  description:
+    "Whether the source states this is the project's own build. `unknown` means it publishes no statement, not that the build is unofficial.",
+};
+
 const romSupportSchema = {
   type: "object",
   required: [
@@ -100,6 +107,7 @@ const romSupportSchema = {
     "referenceKind",
     "inheritedFrom",
     "build",
+    "buildKind",
     "relock",
     "hardened",
     "hardening",
@@ -126,6 +134,7 @@ const romSupportSchema = {
       description:
         "Null when the source publishes no build metadata for this device.",
     },
+    buildKind: { $ref: "#/components/schemas/BuildKind" },
     relock: {
       ...relockInfoSchema,
       type: ["object", "null"],
@@ -161,6 +170,7 @@ const deviceOptionSchema = {
     "romName",
     "romStatus",
     "build",
+    "buildKind",
     "relock",
     "inheritedFrom",
     "referenceUrl",
@@ -185,6 +195,7 @@ const deviceOptionSchema = {
       description:
         "Null when the source publishes no build metadata for this device.",
     },
+    buildKind: { $ref: "#/components/schemas/BuildKind" },
     relock: {
       ...relockInfoSchema,
       type: ["object", "null"],
@@ -524,6 +535,7 @@ const mappingSchema = {
     "referenceKind",
     "reportedCodename",
     "build",
+    "buildKind",
     "relock",
   ],
   properties: {
@@ -542,6 +554,7 @@ const mappingSchema = {
       description:
         "Null when the source publishes no build metadata for this device.",
     },
+    buildKind: { $ref: "#/components/schemas/BuildKind" },
     relock: {
       ...relockInfoSchema,
       type: ["object", "null"],
@@ -1304,6 +1317,7 @@ export const openapi = {
       RomSupport: romSupportSchema,
       HardeningStatement: hardeningStatementSchema,
       HardeningInfo: hardeningInfoSchema,
+      BuildKind: buildKindSchema,
       DeviceOption: deviceOptionSchema,
       DeviceSummary: deviceSummarySchema,
       BrowseDevice: browseDeviceSchema,

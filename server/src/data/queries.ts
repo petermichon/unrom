@@ -9,6 +9,7 @@ import type {
   BrowseDevice,
   CurrentSupportDevice,
   BuildInfo,
+  BuildKind,
   DeviceDetail,
   DeviceOption,
   DeviceVariant,
@@ -52,6 +53,9 @@ const sortKey = (value: string): string =>
 // The column is plain text; only these two values are ever written.
 const asReferenceKind = (value: string): ReferenceKind =>
   value === "derived" ? "derived" : "observed";
+
+const asBuildKind = (value: string): BuildKind =>
+  value === "official" || value === "unofficial" ? value : "unknown";
 
 /** The relock statement stored with an edge, in its own words. */
 const relockInfo = (edge: Edge): RelockInfo | null => {
@@ -214,6 +218,7 @@ export function createApi(dbPath: string) {
       referenceKind: asReferenceKind(edge.referenceKind),
       inheritedFrom,
       build: buildInfo(edge),
+      buildKind: asBuildKind(edge.buildKind),
       relock: relockInfo(edge),
       hardened:
         edge.relockStatus === "supported" &&
@@ -1158,6 +1163,7 @@ export function createApi(dbPath: string) {
           referenceKind: asReferenceKind(edge.referenceKind),
           reportedCodename: edge.reportedCodename,
           build: buildInfo(edge),
+          buildKind: asBuildKind(edge.buildKind),
           relock: relockInfo(edge),
         };
       });
@@ -1473,6 +1479,7 @@ export function createApi(dbPath: string) {
           romName: names.get(rom.id) ?? rom.name,
           romStatus: rom.status as RomStatus,
           build: buildInfo(edge),
+          buildKind: asBuildKind(edge.buildKind),
           relock,
           inheritedFrom: from,
           referenceUrl: edge.referenceUrl,

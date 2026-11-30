@@ -141,6 +141,8 @@ interface Edge {
   // Newest build the source lists for this device, `YYYY-MM-DD`.
   buildDate: string | null;
   securityPatch: string | null;
+  // The source's own official/unofficial statement about the newest build.
+  buildKind: "official" | "unofficial" | "unknown";
   // "supported" | "unsupported" | "unknown" | null. From the source's device
   // page, or from `data/relock.ts` when it covers the whole ROM.
   relockStatus: string | null;
@@ -216,7 +218,7 @@ function contentHash(
     ),
   )) {
     hash.update(
-      `e\0${edge.romId}\0${edge.vendor}\0${edge.codename}\0${edge.referenceUrl ?? ""}\0${edge.referenceKind}\0${edge.reportedCodename ?? ""}\0${edge.buildDate ?? ""}\0${edge.securityPatch ?? ""}\0${edge.relockStatus ?? ""}\0${edge.relockSummary ?? ""}\0${edge.relockSourceUrl ?? ""}\0${edge.relockVerifiedAt ?? ""}\0${edge.relockScope ?? ""}\n`,
+      `e\0${edge.romId}\0${edge.vendor}\0${edge.codename}\0${edge.referenceUrl ?? ""}\0${edge.referenceKind}\0${edge.reportedCodename ?? ""}\0${edge.buildDate ?? ""}\0${edge.securityPatch ?? ""}\0${edge.buildKind}\0${edge.relockStatus ?? ""}\0${edge.relockSummary ?? ""}\0${edge.relockSourceUrl ?? ""}\0${edge.relockVerifiedAt ?? ""}\0${edge.relockScope ?? ""}\n`,
     );
   }
   for (const alias of [...aliasRows].sort((a, b) =>
@@ -806,6 +808,7 @@ export function buildDatabase(
       reportedCodename: null,
       buildDate: null,
       securityPatch: null,
+      buildKind: record.buildKind,
       relockStatus: relock?.status ?? null,
       relockSummary: relock?.summary ?? null,
       relockSourceUrl: relock?.sourceUrl ?? null,
@@ -831,11 +834,23 @@ export function buildDatabase(
     ) {
       edge.buildDate = record.buildDate;
       edge.securityPatch = record.securityPatch;
-    } else if (
-      !edge.securityPatch &&
-      (!record.buildDate || record.buildDate === edge.buildDate)
-    ) {
-      edge.securityPatch = record.securityPatch;
+      // The kind belongs to the newest build, so it moves with the date.
+      edge.buildKind = record.buildKind;
+    } else if (!record.buildDate || record.buildDate === edge.buildDate) {
+      if (!edge.securityPatch) edge.securityPatch = record.securityPatch;
+      // A source that states the kind fills an unknown; two different
+      // statements about the same build are not resolved by guessing. A record
+      // without a date says nothing about the newest build's kind.
+      if (record.buildDate === edge.buildDate) {
+        if (edge.buildKind === "unknown") {
+          edge.buildKind = record.buildKind;
+        } else if (
+          record.buildKind !== "unknown" &&
+          record.buildKind !== edge.buildKind
+        ) {
+          edge.buildKind = "unknown";
+        }
+      }
     }
     // A derived URL is a guess until the reference check confirms the page.
     // A dead one is dropped rather than published: an unverifiable citation is

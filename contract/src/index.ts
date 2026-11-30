@@ -37,6 +37,12 @@ export interface DeviceSummary {
 export type ReferenceKind = "observed" | "derived";
 
 /**
+ * Whether the source states that this build is the project's own. `unknown`
+ * means the source publishes no such statement, not that it is unofficial.
+ */
+export type BuildKind = "official" | "unofficial" | "unknown";
+
+/**
  * What the newest published build for a device reports. Both dates are
  * `YYYY-MM-DD`; `null` means the source does not publish that fact, never that
  * it is missing upstream.
@@ -88,6 +94,11 @@ export interface RomSupport {
   inheritedFrom: string | null;
   /** Null when the source publishes no build metadata for this device. */
   build: BuildInfo | null;
+  /**
+   * Whether the source states this is the project's own build. `unknown` when
+   * it publishes no statement, so an unofficial port is never implied.
+   */
+  buildKind: BuildKind;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
   /**
@@ -133,6 +144,8 @@ export interface DeviceOption {
   romStatus: RomStatus;
   /** Null when the source publishes no build metadata. */
   build: BuildInfo | null;
+  /** Whether the source states this is the project's own build. */
+  buildKind: BuildKind;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
   /** Set when the build is inherited from a sibling codename. */
@@ -348,6 +361,8 @@ export interface Mapping {
   reportedCodename: string | null;
   /** Null when the source publishes no build metadata for this device. */
   build: BuildInfo | null;
+  /** Whether the source states this is the project's own build. */
+  buildKind: BuildKind;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
 }

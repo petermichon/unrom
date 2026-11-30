@@ -1,4 +1,9 @@
-import { buildRecord, normalizeDate, str } from "./adapter.ts";
+import {
+  buildRecord,
+  normalizeDate,
+  normalizeBuildKind,
+  str,
+} from "./adapter.ts";
 import type { NormalizedRomDevice } from "../normalized.ts";
 
 const ROM_ID = "candyroms";
@@ -14,6 +19,7 @@ interface RawCandyDevice {
   device_name?: unknown;
   url?: unknown;
   datetime?: unknown;
+  romtype?: unknown;
 }
 
 /**
@@ -74,6 +80,7 @@ export function parseCandyRoms(raw: string): NormalizedRomDevice[] {
     if (!codename) continue;
 
     const buildDate = normalizeDate(device.datetime);
+    const buildKind = normalizeBuildKind(device.romtype);
     const existing = byCodename.get(codename);
     // The roster can list one device twice; the newest build describes it.
     if (existing) {
@@ -82,6 +89,7 @@ export function parseCandyRoms(raw: string): NormalizedRomDevice[] {
         (!existing.buildDate || buildDate > existing.buildDate)
       ) {
         existing.buildDate = buildDate;
+        existing.buildKind = buildKind;
       }
       continue;
     }
@@ -97,6 +105,7 @@ export function parseCandyRoms(raw: string): NormalizedRomDevice[] {
       // reference gate confirms it. The roster is the file the fetcher read.
       referenceKind: folder ? "derived" : "observed",
       buildDate,
+      buildKind,
     });
 
     byCodename.set(codename, record);

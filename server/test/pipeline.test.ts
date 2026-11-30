@@ -23,6 +23,7 @@ import {
   buildRecord,
   createParser,
   isCitation,
+  normalizeBuildKind,
   normalizeDate,
   selectors,
 } from "../src/sources/adapter.ts";
@@ -1123,6 +1124,65 @@ test("the options index lists device–ROM pairs and filters them", () => {
     const page = api.listOptionsPage({ limit: 1, offset: 1 });
     assert.equal(page.options.length, 1);
     assert.equal(page.total, 3);
+
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("only the source's own word makes a build official or unofficial", () => {
+  assert.equal(normalizeBuildKind("Official"), "official");
+  assert.equal(normalizeBuildKind("UNOFFICIAL"), "unofficial");
+  // A build flavour or channel is not an official/unofficial statement.
+  assert.equal(normalizeBuildKind("Gapps"), "unknown");
+  assert.equal(normalizeBuildKind("RELEASE"), "unknown");
+  assert.equal(normalizeBuildKind(undefined), "unknown");
+});
+
+test("an unofficial build is labelled, not hidden or inferred", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    buildDatabase(
+      [
+        buildRecord({
+          romId: "projectpixelage",
+          romName: "Project PixelAge",
+          codename: "lancelot",
+          name: "Redmi 9",
+          brand: "Xiaomi",
+          buildDate: "2025-02-07",
+          buildKind: "unofficial",
+        }),
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "lancelot",
+          name: "Redmi 9",
+          brand: "Xiaomi",
+          buildDate: "2026-11-28",
+        }),
+      ],
+      dbPath,
+    );
+    const api = createApi(dbPath);
+
+    const roms = api.getDevice("xiaomi", "lancelot")?.roms ?? [];
+    assert.equal(
+      roms.find((rom) => rom.id === "projectpixelage")?.buildKind,
+      "unofficial",
+    );
+    // No statement is unknown, never "official".
+    assert.equal(
+      roms.find((rom) => rom.id === "lineageos")?.buildKind,
+      "unknown",
+    );
+    assert.equal(
+      api.listOptionsPage({ rom: "projectpixelage" }).options[0]?.buildKind,
+      "unofficial",
+    );
 
     api.close();
   } finally {

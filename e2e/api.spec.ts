@@ -139,6 +139,24 @@ test("openapi documents the options endpoint", async ({ request }) => {
   const doc = (await (await request.get("/api/openapi.json")).json()) as Doc;
   expect(doc.paths["/api/options"]).toBeTruthy();
   expect(doc.components.schemas.DeviceOption).toBeTruthy();
+  expect(doc.components.schemas.BuildKind).toBeTruthy();
+});
+
+test("an unofficial build keeps its label through the API", async ({
+  request,
+}) => {
+  type Device = {
+    roms: { id: string; buildKind: string }[];
+  };
+  const device = (await (
+    await request.get("/api/devices/xiaomi/lancelot")
+  ).json()) as Device;
+  expect(
+    device.roms.find((rom) => rom.id === "projectpixelage")?.buildKind,
+  ).toBe("unofficial");
+  expect(device.roms.find((rom) => rom.id === "lineageos")?.buildKind).toBe(
+    "unknown",
+  );
 });
 
 test("a ROM reports when its sources were last reached", async ({

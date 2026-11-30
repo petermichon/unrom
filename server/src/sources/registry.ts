@@ -48,21 +48,21 @@ export const ALLOWED_EMPTY_FILES = new Set<string>();
 // publishing a fact is removed here in the same change that accepts the loss.
 export const EXPECTED_FIELDS: Record<
   string,
-  { buildDate?: boolean; securityPatch?: boolean }
+  { buildDate?: boolean; securityPatch?: boolean; buildKind?: boolean }
 > = {
   "alphadroid.json": { buildDate: true, securityPatch: true },
   "calyxos.html": { buildDate: true },
-  "candyroms.json": { buildDate: true },
+  "candyroms.json": { buildDate: true, buildKind: true },
   "carbon.html": { buildDate: true },
   "crdroid.json": { buildDate: true, securityPatch: true },
-  "derpfest.json": { buildDate: true },
+  "derpfest.json": { buildDate: true, buildKind: true },
   "evolutionx.json": { buildDate: true },
   "grapheneos.json": { buildDate: true, securityPatch: true },
   "lineageos.json": { buildDate: true, securityPatch: true },
   "lunaris.json": { buildDate: true, securityPatch: true },
   "pixelextended.json": { buildDate: true },
   "pixelos.json": { buildDate: true },
-  "projectpixelage.json": { buildDate: true },
+  "projectpixelage.json": { buildDate: true, buildKind: true },
   "superioros.json": { buildDate: true },
   "voltageos.json": { buildDate: true },
   "witaqua.json": { buildDate: true },
@@ -174,6 +174,9 @@ const configs: DeviceSource[] = [
     referencePage: "https://derpfest.org/devices-index.json",
     referenceKind: "derived",
     buildDate: ["latest.datetime"],
+    // `latest.romtype` is usually `Official`; a few entries carry a flavour
+    // (`Gapps`, `Vanilla`) instead, which is no official/unofficial statement.
+    buildKind: ["latest.romtype"],
     // DerpFest's override data mislabels `lunaa` as "Motorola Moto G9"; the
     // codename is the Realme GT Master Edition (Moto G9 is `guamp`).
     nameCorrections: { lunaa: "Realme GT Master Edition" },
@@ -271,6 +274,7 @@ const configs: DeviceSource[] = [
     referencePage:
       "https://sourceforge.net/projects/projectpixelage/files/{codename}/",
     buildDate: ["datetime"],
+    buildKind: ["romtype"],
   },
   {
     id: "2by2-project",

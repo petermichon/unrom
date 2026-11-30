@@ -59,6 +59,9 @@ export const romDevices = sqliteTable(
     buildDate: text("build_date"),
     // Security patch level that build reports, `YYYY-MM-DD`.
     securityPatch: text("security_patch"),
+    // "official" | "unofficial" | "unknown": the source's own statement about
+    // this build, not an inference from the roster or the filename.
+    buildKind: text("build_kind").notNull().default("unknown"),
     // "supported" | "unsupported" | "unknown" when a project statement covers
     // this ROM on this device; null when none does. From the source's own
     // device page, or from `data/relock.ts` when it speaks for the whole ROM.

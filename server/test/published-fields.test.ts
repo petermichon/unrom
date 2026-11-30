@@ -6,12 +6,27 @@ import { test } from "node:test";
 import { DATA_DIR } from "../src/paths.ts";
 import { EXPECTED_FIELDS, sources } from "../src/sources/registry.ts";
 
-type Fact = "buildDate" | "securityPatch";
+type Fact = "buildDate" | "securityPatch" | "buildKind";
 
 const LABEL: Record<Fact, string> = {
   buildDate: "build date",
   securityPatch: "security patch level",
+  buildKind: "official/unofficial statement",
 };
+
+/** `buildKind` is a tri-state, so its presence is a known value, not truthiness. */
+function hasFact(
+  record: {
+    buildDate: string | null;
+    securityPatch: string | null;
+    buildKind: "official" | "unofficial" | "unknown";
+  },
+  fact: Fact,
+): boolean {
+  return fact === "buildKind"
+    ? record.buildKind !== "unknown"
+    : Boolean(record[fact]);
+}
 
 // A source can keep fetching fine while the field the parser keys on moves or
 // disappears. That would turn a fact into `null` across the dataset without a
@@ -28,7 +43,7 @@ test("every declared fact still parses from its snapshot", async () => {
 
     for (const fact of Object.keys(facts) as Fact[]) {
       if (!facts[fact]) continue;
-      const found = records.filter((record) => record[fact]).length;
+      const found = records.filter((record) => hasFact(record, fact)).length;
       assert.ok(
         found > 0,
         `${file}: no ${LABEL[fact]} parsed from ${records.length} record(s); the upstream shape or wording changed. If the source stopped publishing it, remove it from EXPECTED_FIELDS in sources/registry.ts.`,

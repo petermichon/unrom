@@ -15,6 +15,7 @@ const raw = JSON.stringify([
     xda_thread:
       "https://forum.xda-developers.com/t/rom-official-11-0-0_r32-candy11-for-google-pixel-4a-sunfish-4247413",
     datetime: 1614317411,
+    romtype: "OFFICIAL",
     url: "https://sourceforge.net/projects/CandyRoms/files/Official/eleven/sunfish/Candy-sunfish-11.0-OFFICIAL-20210226-0030.zip",
   },
   {
@@ -51,6 +52,15 @@ test("CandyRoms cites the SourceForge device folder, not the malformed thread", 
   assert.equal(sunfish.referenceKind, "derived");
   assert.equal(sunfish.name, "Pixel 4a");
   assert.equal(sunfish.buildDate, "2021-02-26");
+  assert.equal(sunfish.buildKind, "official");
+});
+
+test("CandyRoms keeps a build's kind when no flag is published", () => {
+  const records = parseCandyRoms(raw);
+  const violet = records.find((record) => record.codename === "violet");
+
+  assert.ok(violet);
+  assert.equal(violet.buildKind, "unknown");
 });
 
 test("CandyRoms falls back to the roster when a build is off SourceForge", () => {

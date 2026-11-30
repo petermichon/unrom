@@ -54,6 +54,20 @@ test("a reference-only pair is noindex and canonical to the device", async ({
   ).toBeVisible();
 });
 
+test("an unofficial build is labelled where it is listed", async ({ page }) => {
+  await page.goto("/devices/xiaomi/lancelot/projectpixelage");
+  await expect(
+    page.getByText("Unofficial build as the source lists it."),
+  ).toBeVisible();
+
+  await page.goto("/devices/xiaomi/lancelot");
+  const row = page
+    .getByRole("row")
+    .filter({ hasText: "Project PixelAge" })
+    .first();
+  await expect(row.getByText("unofficial")).toBeVisible();
+});
+
 test("the device table links a ROM to its pair page", async ({ page }) => {
   await page.goto("/devices/google/cheetah");
 

@@ -30,6 +30,9 @@ export const normalizedRomDeviceSchema = z.object({
   // source does not publish the fact.
   buildDate: z.string().nullable().default(null),
   securityPatch: z.string().nullable().default(null),
+  // Whether the source calls this build the project's own. `unknown` when it
+  // publishes no statement; never inferred from the roster or the filename.
+  buildKind: z.enum(["official", "unofficial", "unknown"]).default("unknown"),
   // A relock statement the source makes about this device, in its own words.
   // Device-scoped by construction; ROM-wide statements live in `data/relock.ts`.
   relock: z
