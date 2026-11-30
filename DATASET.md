@@ -47,10 +47,6 @@ the snapshot, fails when it is older than 30 days, and exports the dates in
       name. Record the near misses and the reason, then curate an alias only
       where the model is the same. Coverage is the blocker for the long-support
       and legacy groups, not the field.
-- [ ] Link install instructions for projects without a codename guide.
-      GrapheneOS publishes one web installer rather than per-device pages. A
-      per-ROM install index would let the pair page link the project's
-      instructions without claiming a device-specific guide exists.
 
 - [ ] Record the per-device facts a "which build for this device" filter needs,
       each with a source: relock / verified-boot support (a different question
@@ -92,9 +88,10 @@ Install router (2026-12-01): `/install` is the device-first router — search,
 device page, ROM page, then the project's own guide. unrom publishes no steps. A
 pair page links the per-device guide for LineageOS, CalyxOS and /e/OS, whose
 guide addresses are stable and codename-based; a project without one gets no
-link rather than a guessed address. `bash scripts/refresh-data.sh` probes one
-guide per project and fails on 404/410. The "router, never steps" rule is in
-[`PRODUCT.md`](./PRODUCT.md).
+link rather than a guessed address. GrapheneOS publishes one project-wide guide;
+its pair page labels that link as a project guide. `bash scripts/refresh-data.sh`
+probes one guide per project and fails on 404/410. The "router, never steps"
+rule is in [`PRODUCT.md`](./PRODUCT.md).
 
 - [ ] Add ROM-vs-ROM comparison pages only where the data supports one.
       "GrapheneOS vs CalyxOS" is answered by shops, blogs and Reddit because no

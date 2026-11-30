@@ -2,6 +2,7 @@ import { DB_PATH } from "../paths.ts";
 import { createApi } from "../data/queries.ts";
 import {
   INSTALL_GUIDE_PROJECTS,
+  PROJECT_INSTALL_GUIDES,
   installGuide,
 } from "../data/install-guides.ts";
 
@@ -31,6 +32,42 @@ const results: Array<{
   detail: string;
 }> = [];
 
+async function probe(label: string, url: string): Promise<void> {
+  try {
+    const response = await fetch(url, {
+      redirect: "follow",
+      headers: { "user-agent": UA },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    await response.body?.cancel();
+
+    if (response.ok) {
+      results.push({ project: label, url, state: "ok", detail: "" });
+    } else if (response.status === 404 || response.status === 410) {
+      results.push({
+        project: label,
+        url,
+        state: "dead",
+        detail: `HTTP ${response.status}`,
+      });
+    } else {
+      results.push({
+        project: label,
+        url,
+        state: "unknown",
+        detail: `HTTP ${response.status}`,
+      });
+    }
+  } catch (error) {
+    results.push({
+      project: label,
+      url,
+      state: "unknown",
+      detail: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
 for (const project of INSTALL_GUIDE_PROJECTS) {
   const candidates = mappings.filter((mapping) => mapping.romId === project.id);
   const mapping =
@@ -59,39 +96,11 @@ for (const project of INSTALL_GUIDE_PROJECTS) {
     continue;
   }
 
-  try {
-    const response = await fetch(url, {
-      redirect: "follow",
-      headers: { "user-agent": UA },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    await response.body?.cancel();
+  await probe(project.name, url);
+}
 
-    if (response.ok) {
-      results.push({ project: project.name, url, state: "ok", detail: "" });
-    } else if (response.status === 404 || response.status === 410) {
-      results.push({
-        project: project.name,
-        url,
-        state: "dead",
-        detail: `HTTP ${response.status}`,
-      });
-    } else {
-      results.push({
-        project: project.name,
-        url,
-        state: "unknown",
-        detail: `HTTP ${response.status}`,
-      });
-    }
-  } catch (error) {
-    results.push({
-      project: project.name,
-      url,
-      state: "unknown",
-      detail: error instanceof Error ? error.message : String(error),
-    });
-  }
+for (const guide of PROJECT_INSTALL_GUIDES) {
+  await probe(guide.name, guide.url);
 }
 
 for (const result of results) {

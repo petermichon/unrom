@@ -38,3 +38,24 @@ export const INSTALL_GUIDE_PROJECTS = [
     indexUrl: "https://doc.e.foundation/devices",
   },
 ] as const;
+
+/**
+ * Projects that publish one install guide for every supported device rather
+ * than a page per codename. The pair page links it as a project guide, never as
+ * a device-specific page.
+ */
+const PROJECT_GUIDES: Record<string, string> = {
+  grapheneos: "https://grapheneos.org/install/",
+};
+
+export function projectInstallGuide(romId: string): string | null {
+  return PROJECT_GUIDES[romId] ?? null;
+}
+
+export const PROJECT_INSTALL_GUIDES = [
+  {
+    id: "grapheneos",
+    name: "GrapheneOS",
+    url: "https://grapheneos.org/install/",
+  },
+] as const;

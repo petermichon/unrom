@@ -180,7 +180,11 @@ test("a pair exposes the project's install guide when it has one", async ({
   request,
 }) => {
   type Device = {
-    roms: { id: string; installUrl: string | null }[];
+    roms: {
+      id: string;
+      installUrl: string | null;
+      projectInstallUrl: string | null;
+    }[];
   };
   const device = (await (
     await request.get("/api/devices/google/cheetah")
@@ -188,9 +192,9 @@ test("a pair exposes the project's install guide when it has one", async ({
   expect(device.roms.find((rom) => rom.id === "lineageos")?.installUrl).toBe(
     "https://wiki.lineageos.org/devices/cheetah/install",
   );
-  expect(device.roms.find((rom) => rom.id === "grapheneos")?.installUrl).toBe(
-    null,
-  );
+  const graphene = device.roms.find((rom) => rom.id === "grapheneos");
+  expect(graphene?.installUrl).toBeNull();
+  expect(graphene?.projectInstallUrl).toBe("https://grapheneos.org/install/");
 });
 
 test("a device exposes the vendor's support end only when it is stated", async ({

@@ -115,6 +115,11 @@ export interface RomSupport {
    * project has none. unrom links it and never reproduces the steps.
    */
   installUrl: string | null;
+  /**
+   * The project-wide install guide, for projects that publish one guide for
+   * every device instead of a page per codename. Null when none is recorded.
+   */
+  projectInstallUrl: string | null;
 }
 
 export interface DeviceDetail {

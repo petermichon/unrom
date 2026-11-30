@@ -12,6 +12,7 @@ const GUIDE_PROJECTS = [
   },
   { name: "CalyxOS", indexUrl: "https://calyxos.org/install/" },
   { name: "/e/OS", indexUrl: "https://doc.e.foundation/devices" },
+  { name: "GrapheneOS", indexUrl: "https://grapheneos.org/install/" },
 ];
 
 export const meta: Route.MetaFunction = () => [
@@ -85,12 +86,13 @@ export default function InstallRoute() {
             id="guides"
             className="font-heading text-xl font-bold tracking-tight"
           >
-            Projects with per-device guides
+            Projects with install guides
           </h2>
           <p className="text-muted-foreground">
-            These projects publish an install page for each device they support,
-            so unrom can link the exact guide from the device–ROM page. The
-            index is the fallback when a device is not listed in the dataset.
+            These projects publish install documentation — an install page for
+            each device they support, or one guide for every device. unrom links
+            the exact guide from the device–ROM page where it can; the index is
+            the fallback when a device is not listed in the dataset.
           </p>
           <ul className="flex flex-col gap-1">
             {GUIDE_PROJECTS.map((project) => (

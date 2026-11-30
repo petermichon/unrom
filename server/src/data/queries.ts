@@ -46,7 +46,7 @@ import {
 import { vendorName } from "./identity.ts";
 import { BUILD_SOURCES } from "./build-sources.ts";
 import { HARDENED_ROMS } from "./hardening.ts";
-import { installGuide } from "./install-guides.ts";
+import { installGuide, projectInstallGuide } from "./install-guides.ts";
 
 // Order by the first letter/digit so leading punctuation (e.g. "/e/OS") does not
 // push a name to the top. Display names are left untouched.
@@ -258,6 +258,7 @@ export function createApi(dbPath: string) {
         edge.romId,
         edge.reportedCodename ?? edge.codename,
       ),
+      projectInstallUrl: projectInstallGuide(edge.romId),
     };
   }
 

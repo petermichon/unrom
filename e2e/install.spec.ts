@@ -19,6 +19,9 @@ test("the install page routes to a device and the project's guide", async ({
     page.getByRole("link", { name: "LineageOS install guides" }),
   ).toHaveAttribute("href", /wiki\.lineageos\.org/);
   await expect(
+    page.getByRole("link", { name: "GrapheneOS install guides" }),
+  ).toHaveAttribute("href", "https://grapheneos.org/install/");
+  await expect(
     page.getByRole("heading", { name: "Why this page has no steps" }),
   ).toBeVisible();
 });
@@ -34,10 +37,10 @@ test("a pair page links the project's install guide where one exists", async ({
     "https://wiki.lineageos.org/devices/cheetah/install",
   );
 
-  // GrapheneOS has an install guide, but not one addressed by codename, so
-  // unrom does not build a link it cannot check.
+  // GrapheneOS has one guide for every device, so the page labels it as the
+  // project's guide rather than a device-specific page.
   await page.goto("/devices/google/cheetah/grapheneos");
   await expect(
-    page.getByRole("link", { name: "Official install guide" }),
-  ).toHaveCount(0);
+    page.getByRole("link", { name: "Project install guide" }),
+  ).toHaveAttribute("href", "https://grapheneos.org/install/");
 });

@@ -113,6 +113,7 @@ const romSupportSchema = {
     "hardening",
     "status",
     "installUrl",
+    "projectInstallUrl",
   ],
   properties: {
     id: { type: "string" },
@@ -162,6 +163,12 @@ const romSupportSchema = {
       format: "uri",
       description:
         "The install guide the project publishes for this device; null when it publishes none. unrom links it and never reproduces the steps.",
+    },
+    projectInstallUrl: {
+      ...nullableString,
+      format: "uri",
+      description:
+        "The project-wide install guide for projects that publish one guide for every device; null when none is recorded.",
     },
   },
 };

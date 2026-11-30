@@ -37,6 +37,15 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
   return load(params);
 }
 
+function installLink(rom: RomSupport): { url: string; label: string } | null {
+  if (rom.installUrl)
+    return { url: rom.installUrl, label: "Official install guide" };
+  if (rom.projectInstallUrl) {
+    return { url: rom.projectInstallUrl, label: "Project install guide" };
+  }
+  return null;
+}
+
 function pairFacts(rom: RomSupport, deviceName: string): string {
   const facts: string[] = [];
   if (rom.build?.date) facts.push(`newest build ${formatDate(rom.build.date)}`);
@@ -88,6 +97,7 @@ export default function DevicePairRoute() {
   const { device, rom } = useLoaderData<typeof loader>();
   const name = brandedDeviceName(device);
   const devicePath = `/devices/${device.vendor}/${device.codename}`;
+  const install = installLink(rom);
 
   return (
     <div className="flex flex-col gap-8">
@@ -235,14 +245,14 @@ export default function DevicePairRoute() {
                 as the source lists it.
               </p>
             )}
-            {rom.installUrl && (
+            {install && (
               <a
-                href={rom.installUrl}
+                href={install.url}
                 target="_blank"
                 rel="noopener"
                 className="inline-flex w-fit items-center gap-1 font-medium text-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                Official install guide
+                {install.label}
                 <ExternalLink className="size-3" aria-hidden="true" />
               </a>
             )}

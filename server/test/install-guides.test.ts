@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { installGuide } from "../src/data/install-guides.ts";
+import {
+  installGuide,
+  projectInstallGuide,
+} from "../src/data/install-guides.ts";
 
 test("a project with a per-device guide yields its address", () => {
   assert.equal(
@@ -28,4 +31,12 @@ test("a codename is used as published, including its case", () => {
 test("a project without a guide yields no link rather than a guess", () => {
   assert.equal(installGuide("grapheneos", "cheetah"), null);
   assert.equal(installGuide("unknown-project", "cheetah"), null);
+});
+
+test("a project-wide guide is separate from a per-device one", () => {
+  assert.equal(
+    projectInstallGuide("grapheneos"),
+    "https://grapheneos.org/install/",
+  );
+  assert.equal(projectInstallGuide("lineageos"), null);
 });
