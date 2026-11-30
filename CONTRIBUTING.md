@@ -5,6 +5,9 @@ source, and the easiest one to reach. The product is access to the data, so a
 change is welcome when it makes the data more trustworthy or more reachable,
 whether it lands in the pipeline, the API, the web app or an export.
 
+Read [`PRODUCT.md`](./PRODUCT.md) for the two questions unrom answers in
+priority order, and for what is deliberately secondary.
+
 ## Licensing of contributions
 
 By contributing, you agree that:

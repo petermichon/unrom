@@ -62,6 +62,9 @@ Two consequences, because they are the ones that come up:
 - **Frontend work is product work.** A page or interaction earns its place by
   making the data more reachable, more usable or more trustworthy, not merely by
   existing or by being clean.
+- **The focus is explicit.** The two questions the product answers, and what is
+  secondary, are in [PRODUCT.md](./PRODUCT.md). Primary navigation, ranking and
+  promotion decisions follow it.
 
 ## Beta policy
 
@@ -69,6 +72,11 @@ Two consequences, because they are the ones that come up:
 params, UI components, export filenames, and vendor/device ids may be renamed or
 removed outright. No aliases, redirects, deprecation windows, or shims. Prefer
 the clean shape over the compatible one.
+
+The beta policy frees the shape, not the address: URLs that have shipped are an
+access surface of their own. Keep them for search traffic, or redirect them
+deliberately as an SEO decision. Dropping a URL as incidental cleanup is not
+covered by the beta freedom.
 
 Three things are exceptions, because they were never compatibility:
 
