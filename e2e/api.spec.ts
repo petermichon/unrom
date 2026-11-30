@@ -159,6 +159,28 @@ test("an unofficial build keeps its label through the API", async ({
   );
 });
 
+test("a device exposes the vendor's support end only when it is stated", async ({
+  request,
+}) => {
+  type Device = {
+    vendorSupport: {
+      endsAt: string;
+      sourceUrl: string;
+      checkedAt: string;
+    } | null;
+  };
+  const fairphone = (await (
+    await request.get("/api/devices/fairphone/FP5")
+  ).json()) as Device;
+  expect(fairphone.vendorSupport?.endsAt).toBe("2031-09-14");
+  expect(fairphone.vendorSupport?.sourceUrl).toContain("fairphone.com");
+
+  const pixel = (await (
+    await request.get("/api/devices/google/cheetah")
+  ).json()) as Device;
+  expect(pixel.vendorSupport).toBeNull();
+});
+
 test("a ROM reports when its sources were last reached", async ({
   request,
 }) => {

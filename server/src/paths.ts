@@ -39,3 +39,6 @@ export const CATALOG_REPORT_PATH = join(DIST_DIR, "catalog-report.json");
 // Committed with the snapshots so `check:sources` can name a source that has
 // gone quiet instead of letting its snapshot age silently.
 export const SOURCE_HEALTH_PATH = join(SERVER_ROOT, "source-health.json");
+// Vendor support end dates, fetched from endoflife.date and committed. The build
+// matches them to device names offline; a refresh rewrites the snapshot.
+export const VENDOR_SUPPORT_PATH = join(SERVER_ROOT, "vendor-support.json");

@@ -1,10 +1,12 @@
 import { Link, redirect, useLoaderData } from "react-router";
+import { ExternalLink } from "lucide-react";
 import { BootloaderPolicyCard } from "@/components/BootloaderPolicyCard";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import DeviceRomsTable from "@/components/DeviceRomsTable";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
 import { fetchBootloaderPolicy, fetchDevice } from "@/lib/data";
+import { formatDate } from "@/lib/dates";
 import { brandedDeviceName } from "@/lib/devices";
 import {
   SITE_URL,
@@ -173,6 +175,10 @@ export default function DeviceRoute() {
         )}
       />
 
+      {device.vendorSupport && (
+        <VendorSupportCard support={device.vendorSupport} />
+      )}
+
       <div className="flex flex-col gap-4">
         <SupportSummary roms={device.roms} />
         <DeviceRomsTable
@@ -185,6 +191,51 @@ export default function DeviceRoute() {
 
       <DeviceIdentity device={device} />
     </div>
+  );
+}
+
+/**
+ * The vendor's own support end date. Stated only where a vendor page does:
+ * the aggregator's date is not published when it cites Wikipedia or no page at
+ * all, so a device with no line is untracked, not unsupported.
+ */
+function VendorSupportCard({
+  support,
+}: {
+  support: NonNullable<DeviceDetail["vendorSupport"]>;
+}) {
+  return (
+    <section
+      aria-labelledby="vendor-support"
+      className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground"
+    >
+      <h2
+        id="vendor-support"
+        className="font-heading text-base font-bold text-foreground"
+      >
+        Vendor support
+      </h2>
+      <p className="mt-2">
+        The vendor states security support through{" "}
+        <time dateTime={support.endsAt} className="font-medium text-foreground">
+          {formatDate(support.endsAt)}
+        </time>
+        .
+      </p>
+      <p className="mt-2 text-xs">
+        <a
+          href={support.sourceUrl}
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          Vendor source
+          <ExternalLink className="size-3" aria-hidden="true" />
+        </a>
+        {" · "}checked {formatDate(support.checkedAt)}. Region, carrier and
+        model variant can change the result.
+      </p>
+    </section>
   );
 }
 

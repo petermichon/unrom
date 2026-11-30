@@ -14,6 +14,7 @@
     "check:references": "node --disable-warning=ExperimentalWarning src/build/check-references.ts",
     "check:observed": "node --disable-warning=ExperimentalWarning src/build/check-observed.ts",
     "check:sources": "node --disable-warning=ExperimentalWarning src/build/check-sources.ts",
+    "vendor:support": "node --disable-warning=ExperimentalWarning src/build/fetch-vendor-support.ts",
     "registry:suggest": "node --disable-warning=ExperimentalWarning src/build/registry-suggest.ts",
     "export:json": "node --disable-warning=ExperimentalWarning src/build/export-json.ts",
     "build:data": "npm run normalize && npm run build:db && npm run export:json",

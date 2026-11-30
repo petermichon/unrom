@@ -31,12 +31,14 @@ code (`server/src/ingest/sources.ts` for fetchers,
       policy page. Samsung removed unlocking from One UI 8 with no public
       statement, and ASUS's unlock-tool FAQ returns 404. The next step is the
       per-device field, which needs the contract decision above.
-- [ ] Record vendor support end dates per device, with a source. This is the
-      one fact that unlocks the two remaining groups (long support: end date
-      five years out; legacy: support ended). `endoflife.date` has dates for
-      Pixel, OnePlus, Motorola and Fairphone, but not for Samsung phones or
-      Xiaomi, so the coverage decision comes first: ship a labelled partial
-      set, or wait for vendor-level data.
+      Vendor support (2026-11-30): `DeviceDetail.vendorSupport` carries the vendor's
+      stated support end, matched from the committed `server/vendor-support.json`
+      (fetched from endoflife.date) to a device name. Only entries whose citation is
+      on the vendor's own domain are published; Pixel is absent because its entries
+      cite Wikipedia. 652 devices have a date (Samsung 545, Motorola 94, OnePlus 8,
+      Fairphone 5). A missing date means untracked, not unsupported, and region,
+      carrier or model variant can change it. Refresh with `npm run vendor:support`.
+
 - [ ] Record the per-device facts a "which build for this device" filter needs,
       each with a source: relock / verified-boot support (a different question
       from whether the vendor allows unlocking). Relock is recorded per pair
@@ -56,10 +58,10 @@ were the whole.
 
 - [ ] Add the remaining device groups. Hardened, relock supported, recently
       updated and with ROMs have dedicated pages under `/device-groups`, and
-      the menu links to them. Long support and legacy stay blocked by vendor
-      support end dates; official builds by coverage — 149 of 3,926 mappings state
-      a kind. Each group is a property of the device–ROM pair, so a pair may
-      appear in several.
+      the menu links to them. Long support and legacy stay blocked by coverage —
+      652 of 9,104 devices have a vendor-stated date; official builds by coverage
+      — 149 of 3,926 mappings state a kind. Each group is a property of the
+      device–ROM pair, so a pair may appear in several.
 - [ ] Record the Android version per device–ROM pair. `os_sdk_level` and the
       release string sit in the same OTA metadata as the build date, which is
       now recorded; the version is not, and it covers only 135 mappings today.

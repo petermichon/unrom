@@ -35,6 +35,8 @@ import { RELOCK_RULES, relockFor } from "../data/relock.ts";
 import { ROM_SOURCE_URLS } from "../data/rom-sources.ts";
 import { ROMS } from "../data/roms.ts";
 import type { RomCatalogEntry } from "../data/roms.ts";
+import { matchVendorSupport } from "../data/vendor-support.ts";
+import type { VendorSupportSnapshot } from "../data/vendor-support.ts";
 import type { SourceHealthEntry } from "../ingest/health.ts";
 import { generateDdl } from "../db/ddl.ts";
 import {
@@ -493,6 +495,7 @@ export function buildDatabase(
   generatedAt?: string,
   blockedHosts: readonly BlockedHost[] = [],
   sourceHealth: readonly SourceHealthEntry[] = [],
+  vendorSupport: VendorSupportSnapshot | null = null,
 ): BuildResult {
   for (const suffix of ["", "-wal", "-shm"]) {
     rmSync(dbPath + suffix, { force: true });
@@ -1055,6 +1058,9 @@ export function buildDatabase(
         .run();
     }
     for (const device of deviceMap.values()) {
+      const support = vendorSupport
+        ? matchVendorSupport(vendorSupport, device.vendor, device.name)
+        : null;
       tx.insert(devices)
         .values({
           vendor: device.vendor,
@@ -1063,6 +1069,7 @@ export function buildDatabase(
           names: device.names ? JSON.stringify(device.names) : null,
           romCount:
             romsByDevice.get(`${device.vendor}\0${device.codename}`)?.size ?? 0,
+          vendorSupport: support ? JSON.stringify(support) : null,
         })
         .run();
     }

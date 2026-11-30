@@ -16,9 +16,11 @@ import {
   REFERENCE_OVERRIDES_PATH,
   REGISTRY_REPORT_PATH,
   SCHEMA_SQL_PATH,
+  VENDOR_SUPPORT_PATH,
 } from "../paths.ts";
 import { readBlockedHosts } from "../data/reference-blocklist.ts";
 import { readDeadReferences } from "../data/reference-overrides.ts";
+import type { VendorSupportSnapshot } from "../data/vendor-support.ts";
 import { readSourceHealth } from "../ingest/health.ts";
 import { selectCatalog } from "../sources/catalog.ts";
 import {
@@ -54,6 +56,17 @@ const generatedAt = process.env.SOURCE_DATE_EPOCH
   ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString()
   : (await stat(NDJSON_PATH)).mtime.toISOString();
 
+// The snapshot is optional so a checkout that has never fetched it still
+// builds; the device pages simply have no vendor support date to show.
+let vendorSupport: VendorSupportSnapshot | null = null;
+try {
+  vendorSupport = JSON.parse(
+    await readFile(VENDOR_SUPPORT_PATH, "utf8"),
+  ) as VendorSupportSnapshot;
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+}
+
 const result = buildDatabase(
   records,
   DB_PATH,
@@ -66,6 +79,7 @@ const result = buildDatabase(
   generatedAt,
   readBlockedHosts(REFERENCE_BLOCKLIST_PATH),
   await readSourceHealth(),
+  vendorSupport,
 );
 
 // Alias resolution is a generation-time normalization; the resolved mapping is

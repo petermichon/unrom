@@ -29,6 +29,27 @@ test("a device page shows the support facts for each ROM", async ({ page }) => {
   await expect(lineage).not.toContainText("hardened");
 });
 
+test("vendor support is shown only where a vendor page states it", async ({
+  page,
+}) => {
+  await page.goto("/devices/fairphone/fp5");
+  await expect(
+    page.getByRole("heading", { name: "Vendor support" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/security support through 14 Sep(?:t)? 2031/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Vendor source" }),
+  ).toHaveAttribute("href", /fairphone\.com/);
+
+  // Pixel dates come from Wikipedia, so they are not published as vendor facts.
+  await page.goto("/devices/google/cheetah");
+  await expect(
+    page.getByRole("heading", { name: "Vendor support" }),
+  ).toHaveCount(0);
+});
+
 test("a ROM row and a device row have stable anchors", async ({ page }) => {
   await page.goto("/devices/google/cheetah#rom-grapheneos");
   await expect(page.locator("#rom-grapheneos")).toBeVisible();

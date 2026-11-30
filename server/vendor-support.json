@@ -1,0 +1,2376 @@
+{
+  "fetchedAt": "2026-11-30T22:47:03.501Z",
+  "source": "https://endoflife.date",
+  "products": {
+    "google": [
+      {
+        "label": "Pixel 11 Pro Fold",
+        "eol": "2033-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_11_Pro_Fold"
+      },
+      {
+        "label": "Pixel 11 Pro",
+        "eol": "2033-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_11_Pro"
+      },
+      {
+        "label": "Pixel 11 Pro XL",
+        "eol": "2033-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_11_Pro_XL"
+      },
+      {
+        "label": "Pixel 11",
+        "eol": "2033-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_11"
+      },
+      {
+        "label": "Pixel 10a",
+        "eol": "2033-03-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_10a"
+      },
+      {
+        "label": "Pixel 10 Pro Fold",
+        "eol": "2032-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_10_Pro_Fold"
+      },
+      {
+        "label": "Pixel 10 Pro",
+        "eol": "2032-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_10_Pro"
+      },
+      {
+        "label": "Pixel 10 Pro XL",
+        "eol": "2032-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_10_Pro_XL"
+      },
+      {
+        "label": "Pixel 10",
+        "eol": "2032-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_10"
+      },
+      {
+        "label": "Pixel 9a",
+        "eol": "2032-04-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_9a"
+      },
+      {
+        "label": "Pixel 9 Pro Fold",
+        "eol": "2031-09-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_9_Pro_Fold"
+      },
+      {
+        "label": "Pixel 9 Pro",
+        "eol": "2031-09-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_9_Pro"
+      },
+      {
+        "label": "Pixel 9 Pro XL",
+        "eol": "2031-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_9_Pro_XL"
+      },
+      {
+        "label": "Pixel 9",
+        "eol": "2031-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_9"
+      },
+      {
+        "label": "Pixel 8a",
+        "eol": "2031-05-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_8a"
+      },
+      {
+        "label": "Pixel 8 Pro",
+        "eol": "2030-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_8_Pro"
+      },
+      {
+        "label": "Pixel 8",
+        "eol": "2030-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_8"
+      },
+      {
+        "label": "Pixel Fold",
+        "eol": "2028-06-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_Fold"
+      },
+      {
+        "label": "Pixel Tablet",
+        "eol": "2028-06-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_Tablet"
+      },
+      {
+        "label": "Pixel 7a",
+        "eol": "2028-05-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_7a"
+      },
+      {
+        "label": "Pixel 7 Pro",
+        "eol": "2027-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_7_Pro"
+      },
+      {
+        "label": "Pixel 7",
+        "eol": "2027-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_7"
+      },
+      {
+        "label": "Pixel 6a",
+        "eol": "2027-07-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_6a"
+      },
+      {
+        "label": "Pixel 6 Pro",
+        "eol": "2026-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_6_Pro"
+      },
+      {
+        "label": "Pixel 6",
+        "eol": "2026-10-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_6"
+      },
+      {
+        "label": "Pixel 5a",
+        "eol": "2024-08-01",
+        "link": "https://en.wikipedia.org/wiki/Pixel_5a"
+      },
+      {
+        "label": "Pixel 4a (5G)",
+        "eol": "2023-11-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_4a"
+      },
+      {
+        "label": "Pixel 5",
+        "eol": "2023-11-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_5"
+      },
+      {
+        "label": "Pixel 4a",
+        "eol": "2023-08-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_4a"
+      },
+      {
+        "label": "Pixel 4 XL",
+        "eol": "2022-10-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_4"
+      },
+      {
+        "label": "Pixel 4",
+        "eol": "2022-10-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_4"
+      },
+      {
+        "label": "Pixel 3a XL",
+        "eol": "2022-05-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_3a"
+      },
+      {
+        "label": "Pixel 3a",
+        "eol": "2022-05-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_3a"
+      },
+      {
+        "label": "Pixel 3 XL",
+        "eol": "2021-10-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_3"
+      },
+      {
+        "label": "Pixel 3",
+        "eol": "2021-10-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_3"
+      },
+      {
+        "label": "Pixel 2 XL",
+        "eol": "2020-10-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_2"
+      },
+      {
+        "label": "Pixel 2",
+        "eol": "2020-10-05",
+        "link": "https://en.wikipedia.org/wiki/Pixel_2"
+      },
+      {
+        "label": "Pixel XL",
+        "eol": "2019-10-06",
+        "link": "https://en.wikipedia.org/wiki/Pixel_(1st_generation)"
+      },
+      {
+        "label": "Pixel",
+        "eol": "2019-10-06",
+        "link": "https://en.wikipedia.org/wiki/Pixel_(1st_generation)"
+      }
+    ],
+    "oneplus": [
+      {
+        "label": "15R",
+        "eol": "2031-12-31",
+        "link": null
+      },
+      {
+        "label": "15",
+        "eol": "2031-11-13",
+        "link": null
+      },
+      {
+        "label": "Pad 3",
+        "eol": "2031-06-19",
+        "link": "https://www.oneplus.com/us/oneplus-pad-3"
+      },
+      {
+        "label": "13T",
+        "eol": "2031-04-24",
+        "link": "https://www.opposhop.cn/cn/web/products/39296.html"
+      },
+      {
+        "label": "13R",
+        "eol": "2031-01-07",
+        "link": null
+      },
+      {
+        "label": "13",
+        "eol": "2030-10-31",
+        "link": null
+      },
+      {
+        "label": "Pad 2",
+        "eol": "2028-07-16",
+        "link": "https://www.oneplus.com/us/oneplus-pad-2"
+      },
+      {
+        "label": "12R",
+        "eol": "2029-01-23",
+        "link": null
+      },
+      {
+        "label": "12",
+        "eol": "2029-01-23",
+        "link": null
+      },
+      {
+        "label": "Pad",
+        "eol": "2026-05-01",
+        "link": "https://www.oneplus.com/us/oneplus-pad"
+      },
+      {
+        "label": "11R",
+        "eol": "2028-02-07",
+        "link": "https://www.oneplus.in/11r"
+      },
+      {
+        "label": "11",
+        "eol": "2028-02-07",
+        "link": "https://service.oneplus.com/us/search/search-detail?id=2123192&articleIndex=2"
+      }
+    ],
+    "fairphone": [
+      {
+        "label": "Fairphone 6+",
+        "eol": "2033-06-25",
+        "link": "https://support.fairphone.com/hc/articles/24463093338898-The-Fairphone-Gen-6-Gen-6-Frequently-Asked-Questions"
+      },
+      {
+        "label": "Fairphone 6",
+        "eol": "2033-06-25",
+        "link": "https://support.fairphone.com/hc/articles/24463093338898-The-Fairphone-Gen-6-Gen-6-Frequently-Asked-Questions"
+      },
+      {
+        "label": "Fairphone 5",
+        "eol": "2031-09-14",
+        "link": "https://support.fairphone.com/hc/articles/18020671537041-Fairphone-5-FAQ"
+      },
+      {
+        "label": "Fairphone 4",
+        "eol": "2028-09-01",
+        "link": "https://support.fairphone.com/hc/articles/9979180437393-Fairphone-s-Operating-System#h_01KG29XZ4H590M395710QR626C"
+      },
+      {
+        "label": "Fairphone 3+",
+        "eol": "2026-09-30",
+        "link": "https://support.fairphone.com/hc/articles/360048139032-Fairphone-3-Release-Notes"
+      },
+      {
+        "label": "Fairphone 3",
+        "eol": "2026-09-30",
+        "link": "https://support.fairphone.com/hc/articles/360048139032-Fairphone-3-Release-Notes"
+      },
+      {
+        "label": "Fairphone 2",
+        "eol": "2023-03-07",
+        "link": "https://support.fairphone.com/hc/articles/360019515018"
+      },
+      {
+        "label": "Fairphone 1",
+        "eol": "2017-07-13",
+        "link": "https://support.fairphone.com/hc/articles/6217522827281"
+      }
+    ],
+    "motorola": [
+      {
+        "label": "Motorola edge 70 Max",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12897"
+      },
+      {
+        "label": "Motorola edge 2026",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12570"
+      },
+      {
+        "label": "Motorola razr+ 2026",
+        "eol": "2030-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12561"
+      },
+      {
+        "label": "Motorola razr 70 Plus",
+        "eol": "2030-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12558"
+      },
+      {
+        "label": "Motorola edge 70 Pro",
+        "eol": "2031-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12564"
+      },
+      {
+        "label": "Motorola edge 70 Pro+",
+        "eol": "2031-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12565"
+      },
+      {
+        "label": "Moto G77 power",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12899"
+      },
+      {
+        "label": "Moto G87",
+        "eol": "2030-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12536"
+      },
+      {
+        "label": "Moto G47",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12567"
+      },
+      {
+        "label": "Moto G37 Power",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12569"
+      },
+      {
+        "label": "Moto G37",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12568"
+      },
+      {
+        "label": "Moto G Stylus (2026)",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12454"
+      },
+      {
+        "label": "Moto G Max",
+        "eol": "2030-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12566"
+      },
+      {
+        "label": "Motorola razr 2026",
+        "eol": "2030-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12562"
+      },
+      {
+        "label": "Motorola razr 70",
+        "eol": "2030-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12559"
+      },
+      {
+        "label": "Motorola razr 70 Ultra",
+        "eol": "2030-02-28",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12557"
+      },
+      {
+        "label": "Motorola razr Fold 2026",
+        "eol": "2033-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12556"
+      },
+      {
+        "label": "Motorola razr Ultra 2026",
+        "eol": "2030-02-28",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12560"
+      },
+      {
+        "label": "Motorola razr Fold",
+        "eol": "2033-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12524"
+      },
+      {
+        "label": "Motorola edge 70 fusion+",
+        "eol": "2031-11-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12535"
+      },
+      {
+        "label": "Motorola edge 70 fusion",
+        "eol": "2031-11-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12531"
+      },
+      {
+        "label": "Moto G77",
+        "eol": "2030-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12520"
+      },
+      {
+        "label": "Moto G67",
+        "eol": "2030-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12519"
+      },
+      {
+        "label": "Moto G17 Power",
+        "eol": "2028-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12521"
+      },
+      {
+        "label": "Moto G17",
+        "eol": "2028-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12522"
+      },
+      {
+        "label": "Motorola Signature",
+        "eol": "2032-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12430"
+      },
+      {
+        "label": "Moto G Power (2026)",
+        "eol": "2029-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12452"
+      },
+      {
+        "label": "Moto G (2026)",
+        "eol": "2028-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12431"
+      },
+      {
+        "label": "Moto G57 Power",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12451"
+      },
+      {
+        "label": "Moto G57",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12453"
+      },
+      {
+        "label": "Moto G Play (2026)",
+        "eol": "2028-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12428"
+      },
+      {
+        "label": "Motorola edge 70",
+        "eol": "2031-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12433"
+      },
+      {
+        "label": "moto g67 power 5G",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12403"
+      },
+      {
+        "label": "Motorola edge 60 neo",
+        "eol": "2031-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12388"
+      },
+      {
+        "label": "Moto g06 power",
+        "eol": "2027-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12387"
+      },
+      {
+        "label": "Moto g06",
+        "eol": "2027-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12386"
+      },
+      {
+        "label": "Motorola edge 2025",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12238"
+      },
+      {
+        "label": "Moto G96 5G",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12265"
+      },
+      {
+        "label": "Moto G86 Power 5G",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12266"
+      },
+      {
+        "label": "Moto G86 5G",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12218"
+      },
+      {
+        "label": "Moto G66 5G",
+        "eol": "2029-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12389"
+      },
+      {
+        "label": "Moto G56 5G",
+        "eol": "2029-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12217"
+      },
+      {
+        "label": "Motorola Edge 60s Pro",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12400"
+      },
+      {
+        "label": "Motorola Edge 60 Pro",
+        "eol": "2029-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12219"
+      },
+      {
+        "label": "Motorola Razr 60s",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12402"
+      },
+      {
+        "label": "Motorola Razr 60d",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12401"
+      },
+      {
+        "label": "Motorola Razr+ 2025",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12221"
+      },
+      {
+        "label": "Motorola Razr 2025",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12222"
+      },
+      {
+        "label": "Motorola Edge 60 Fusion",
+        "eol": "2029-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12206"
+      },
+      {
+        "label": "Motorola Edge 60 Stylus",
+        "eol": "2028-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12205"
+      },
+      {
+        "label": "Motorola Edge 60",
+        "eol": "2029-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12207"
+      },
+      {
+        "label": "Motorola Razr 60",
+        "eol": "2029-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12220"
+      },
+      {
+        "label": "Moto G Stylus 5G (2025)",
+        "eol": "2028-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12204"
+      },
+      {
+        "label": "Motorola Razr Ultra 2025",
+        "eol": "2029-02-28",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12208"
+      },
+      {
+        "label": "Motorola Razr 60 Ultra",
+        "eol": "2029-02-28",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12209"
+      },
+      {
+        "label": "Moto G Power 5G (2025)",
+        "eol": "2028-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12162"
+      },
+      {
+        "label": "Moto G (2025)",
+        "eol": "2027-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12163"
+      },
+      {
+        "label": "Motorola Moto E15",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12161"
+      },
+      {
+        "label": "Moto G15 Power",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12182"
+      },
+      {
+        "label": "Moto G15",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12159"
+      },
+      {
+        "label": "Moto G05",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12160"
+      },
+      {
+        "label": "Moto G75 5G",
+        "eol": "2030-10-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12117"
+      },
+      {
+        "label": "Moto G55 5G",
+        "eol": "2028-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12119"
+      },
+      {
+        "label": "Moto G45 5G",
+        "eol": "2026-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12122"
+      },
+      {
+        "label": "Moto G35 5G",
+        "eol": "2027-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12118"
+      },
+      {
+        "label": "ThinkPhone 25 by motorola",
+        "eol": "2029-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12121"
+      },
+      {
+        "label": "Motorola Edge 50 Neo",
+        "eol": "2029-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12047"
+      },
+      {
+        "label": "Motorola Edge 50",
+        "eol": "2027-07-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12037"
+      },
+      {
+        "label": "Moto G85 5G",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12038"
+      },
+      {
+        "label": "Motorola Razr+ 2024",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12041"
+      },
+      {
+        "label": "Motorola Razr 2024",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12042"
+      },
+      {
+        "label": "Motorola Razr 50 Ultra",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12039"
+      },
+      {
+        "label": "Motorola Razr 50s",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12155"
+      },
+      {
+        "label": "Motorola Razr 50d",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12198"
+      },
+      {
+        "label": "Motorola Razr 50",
+        "eol": "2028-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12040"
+      },
+      {
+        "label": "Moto G Stylus 5G (2024)",
+        "eol": "2027-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11850"
+      },
+      {
+        "label": "Motorola edge 2024",
+        "eol": "2027-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12028"
+      },
+      {
+        "label": "Motorola Edge 50 Ultra",
+        "eol": "2028-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11991"
+      },
+      {
+        "label": "Moto G64Y 5G",
+        "eol": "2027-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12111"
+      },
+      {
+        "label": "Moto G64 5G",
+        "eol": "2027-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11873"
+      },
+      {
+        "label": "Motorola Moto E14",
+        "eol": "2026-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/12029"
+      },
+      {
+        "label": "Motorola Edge 50 Fusion",
+        "eol": "2028-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11871"
+      },
+      {
+        "label": "Moto G Power 5G (2024)",
+        "eol": "2027-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11644"
+      },
+      {
+        "label": "Moto G 5G (2024)",
+        "eol": "2027-03-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11643"
+      },
+      {
+        "label": "Motorola Edge 50 Pro",
+        "eol": "2028-02-29",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11849"
+      },
+      {
+        "label": "Moto G Play (2024)",
+        "eol": "2027-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11642"
+      },
+      {
+        "label": "Moto G34 5G",
+        "eol": "2027-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11653"
+      },
+      {
+        "label": "Moto G24 Power",
+        "eol": "2027-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11646"
+      },
+      {
+        "label": "Moto G04",
+        "eol": "2026-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11648"
+      },
+      {
+        "label": "Motorola Razr 40S",
+        "eol": "2027-11-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11651"
+      },
+      {
+        "label": "Moto G54 5G",
+        "eol": "2027-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11600"
+      },
+      {
+        "label": "Motorola Edge (2023)",
+        "eol": "2026-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11576"
+      },
+      {
+        "label": "Motorola Edge 40 Neo",
+        "eol": "2027-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11590"
+      },
+      {
+        "label": "Motorola Razr (2023)",
+        "eol": "2027-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11592"
+      },
+      {
+        "label": "Motorola Moto G84 5G",
+        "eol": "2027-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11601"
+      },
+      {
+        "label": "Motorola Moto G14",
+        "eol": "2026-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11597"
+      },
+      {
+        "label": "Motorola Razr 40",
+        "eol": "2027-07-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11591"
+      },
+      {
+        "label": "Moto G53s 5G",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11602"
+      },
+      {
+        "label": "Moto G Stylus 5G (2023)",
+        "eol": "2026-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11492"
+      },
+      {
+        "label": "Moto G53Y 5G",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11599"
+      },
+      {
+        "label": "Moto G53J 5G",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11585"
+      },
+      {
+        "label": "Motorola Razr 40 Ultra",
+        "eol": "2027-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11577"
+      },
+      {
+        "label": "Motorola Razr+ (2023)",
+        "eol": "2027-06-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11489"
+      },
+      {
+        "label": "Moto G 5G (2023)",
+        "eol": "2026-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11494"
+      },
+      {
+        "label": "Motorola Edge+ (2023)",
+        "eol": "2027-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11495"
+      },
+      {
+        "label": "Motorola Edge 40",
+        "eol": "2027-05-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11533"
+      },
+      {
+        "label": "Moto G Stylus (2023)",
+        "eol": "2026-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11493"
+      },
+      {
+        "label": "Moto G Power 5G (2023)",
+        "eol": "2026-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11490"
+      },
+      {
+        "label": "Motorola Edge 40 Pro",
+        "eol": "2027-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11491"
+      },
+      {
+        "label": "Moto G Play (2023)",
+        "eol": "2025-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11403"
+      },
+      {
+        "label": "Moto G73 5G",
+        "eol": "2026-12-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11431"
+      },
+      {
+        "label": "Moto G53 5G",
+        "eol": "2027-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11426"
+      },
+      {
+        "label": "Moto G23",
+        "eol": "2026-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11430"
+      },
+      {
+        "label": "Moto G13",
+        "eol": "2026-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11429"
+      },
+      {
+        "label": "Moto E13",
+        "eol": "2025-01-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11427"
+      },
+      {
+        "label": "ThinkPhone by Motorola",
+        "eol": "2028-01-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11418"
+      },
+      {
+        "label": "Moto G72",
+        "eol": "2025-10-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11372"
+      },
+      {
+        "label": "Moto E22S",
+        "eol": "2024-10-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11369"
+      },
+      {
+        "label": "Moto E22I",
+        "eol": "2024-10-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11356"
+      },
+      {
+        "label": "Moto E22",
+        "eol": "2024-10-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11357"
+      },
+      {
+        "label": "Motorola Razr (2022)",
+        "eol": "2025-10-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11371"
+      },
+      {
+        "label": "Motorola Edge 30 Ultra",
+        "eol": "2026-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11368"
+      },
+      {
+        "label": "Motorola Edge 30 Neo",
+        "eol": "2025-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11373"
+      },
+      {
+        "label": "Motorola Edge 30 Fusion",
+        "eol": "2025-09-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11358"
+      },
+      {
+        "label": "Moto G32",
+        "eol": "2025-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11354"
+      },
+      {
+        "label": "Motorola Edge (2022)",
+        "eol": "2026-08-31",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11319"
+      },
+      {
+        "label": "Moto G62 5G",
+        "eol": "2025-06-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11297"
+      },
+      {
+        "label": "Moto G52J 5G",
+        "eol": "2025-06-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11299"
+      },
+      {
+        "label": "Moto G42",
+        "eol": "2025-06-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11309"
+      },
+      {
+        "label": "Moto E32S",
+        "eol": "2024-06-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11248"
+      },
+      {
+        "label": "Moto G82 5G",
+        "eol": "2025-05-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11292"
+      },
+      {
+        "label": "Moto E32",
+        "eol": "2024-05-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11249"
+      },
+      {
+        "label": "Motorola Edge 30",
+        "eol": "2025-05-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11247"
+      },
+      {
+        "label": "Moto G Stylus 5G (2022)",
+        "eol": "2025-04-30",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11246"
+      },
+      {
+        "label": "Moto G 5G (2022)",
+        "eol": "2025-04-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11241"
+      },
+      {
+        "label": "Moto G52",
+        "eol": "2025-04-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11240"
+      },
+      {
+        "label": "Moto G22",
+        "eol": "2025-03-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11235"
+      },
+      {
+        "label": "Moto G Stylus (2022)",
+        "eol": "2024-02-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11225"
+      },
+      {
+        "label": "Motorola Edge 30 Pro",
+        "eol": "2025-02-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11220"
+      },
+      {
+        "label": "Motorola Edge+ (2022)",
+        "eol": "2025-02-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11221"
+      },
+      {
+        "label": "Moto G Power (2022)",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11208"
+      },
+      {
+        "label": "Moto G200 5G",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11210"
+      },
+      {
+        "label": "Moto G71 5G",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11207"
+      },
+      {
+        "label": "Moto G51 5G",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11211"
+      },
+      {
+        "label": "Moto G41",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11198"
+      },
+      {
+        "label": "Moto G31",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11197"
+      },
+      {
+        "label": "Moto G Pure (2021)",
+        "eol": "2023-11-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11179"
+      },
+      {
+        "label": "Moto G Pure",
+        "eol": "2023-09-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11179"
+      },
+      {
+        "label": "Moto E40",
+        "eol": "2023-09-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11178"
+      },
+      {
+        "label": "Moto E30",
+        "eol": "2023-09-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11177"
+      },
+      {
+        "label": "Moto E20",
+        "eol": "2023-09-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11168"
+      },
+      {
+        "label": "Motorola Edge 20 Lite",
+        "eol": "2023-07-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11166"
+      },
+      {
+        "label": "Motorola Edge 20 Fusion",
+        "eol": "2023-08-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11166"
+      },
+      {
+        "label": "Motorola Edge 20",
+        "eol": "2023-08-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11167"
+      },
+      {
+        "label": "Motorola Edge (2021)",
+        "eol": "2023-08-01",
+        "link": "https://en-us.support.motorola.com/app/software-security-update/g_id/7112/productid/11170"
+      }
+    ],
+    "samsung": [
+      {
+        "label": "Galaxy S26 FE",
+        "eol": "2033-09-04",
+        "link": "https://doc.samsungmobile.com/SM-S741B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip8",
+        "eol": "2033-08-07",
+        "link": "https://doc.samsungmobile.com/SM-F7760/039222260801/eng.html"
+      },
+      {
+        "label": "Galaxy Z Fold8",
+        "eol": "2033-08-07",
+        "link": "https://doc.samsungmobile.com/SM-F971B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold8 Ultra",
+        "eol": "2033-08-07",
+        "link": "https://doc.samsungmobile.com/SM-F976B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy F70 Pro 5G",
+        "eol": "2032-07-31",
+        "link": "https://doc.samsungmobile.com/SM-E476B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A27 5G",
+        "eol": "2032-07-14",
+        "link": "https://doc.samsungmobile.com/SM-A276B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy M47 5G",
+        "eol": "2032-07-04",
+        "link": "https://doc.samsungmobile.com/SM-M476B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A57 5G",
+        "eol": "2032-04-10",
+        "link": "https://doc.samsungmobile.com/SM-A576B/ECO/doc.html"
+      },
+      {
+        "label": "Galaxy A37 5G",
+        "eol": "2032-04-10",
+        "link": "https://doc.samsungmobile.com/SM-A376B/XID/doc.html"
+      },
+      {
+        "label": "Galaxy M17e 5G",
+        "eol": "2032-03-20",
+        "link": null
+      },
+      {
+        "label": "Galaxy S26 Ultra",
+        "eol": "2033-03-06",
+        "link": "https://doc.samsungmobile.com/SM-S948B/ECT/doc.html"
+      },
+      {
+        "label": "Galaxy S26+",
+        "eol": "2033-03-06",
+        "link": "https://doc.samsungmobile.com/SM-S947B/ECT/doc.html"
+      },
+      {
+        "label": "Galaxy S26",
+        "eol": "2033-03-06",
+        "link": "https://doc.samsungmobile.com/SM-S942B/ECT/doc.html"
+      },
+      {
+        "label": "Galaxy F70e 5G",
+        "eol": "2032-02-17",
+        "link": null
+      },
+      {
+        "label": "Galaxy A07 5G",
+        "eol": "2032-01-30",
+        "link": null
+      },
+      {
+        "label": "Galaxy Z TriFold",
+        "eol": "2032-12-01",
+        "link": "https://doc.samsungmobile.com/SM-F9680/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy M17 5G",
+        "eol": "2031-10-13",
+        "link": "https://doc.samsungmobile.com/SM-M176B/NPB/doc.html"
+      },
+      {
+        "label": "Galaxy F07",
+        "eol": "2031-10-04",
+        "link": "https://doc.samsungmobile.com/SM-E075F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M07",
+        "eol": "2031-10-01",
+        "link": "https://doc.samsungmobile.com/SM-M075F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy F17 5G",
+        "eol": "2031-09-11",
+        "link": "https://doc.samsungmobile.com/SM-E176B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S25 FE",
+        "eol": "2032-09-04",
+        "link": "https://doc.samsungmobile.com/SM-S731B/COL/doc.html"
+      },
+      {
+        "label": "Galaxy A07",
+        "eol": "2031-09-01",
+        "link": "https://doc.samsungmobile.com/SM-A075M/TCE/doc.html"
+      },
+      {
+        "label": "Galaxy A17 5G",
+        "eol": "2031-08-27",
+        "link": "https://doc.samsungmobile.com/SM-A176B/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy A17",
+        "eol": "2031-08-27",
+        "link": "https://doc.samsungmobile.com/SM-A175F/TCE/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold7",
+        "eol": "2032-07-25",
+        "link": "https://doc.samsungmobile.com/SM-F9660/TGY/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip7 FE",
+        "eol": "2032-07-25",
+        "link": "https://doc.samsungmobile.com/SM-F7610/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip7",
+        "eol": "2032-07-25",
+        "link": "https://doc.samsungmobile.com/SM-F7660/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy F36 5G",
+        "eol": "2031-07-22",
+        "link": "https://doc.samsungmobile.com/SM-E366B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M36 5G",
+        "eol": "2031-07-12",
+        "link": "https://doc.samsungmobile.com/SM-M356B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S25 Edge",
+        "eol": "2032-05-29",
+        "link": "https://doc.samsungmobile.com/SM-S9370/TGY/doc.html"
+      },
+      {
+        "label": "Galaxy F56 5G",
+        "eol": "2031-05-14",
+        "link": "https://doc.samsungmobile.com/SM-E566B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy XCover7 Pro",
+        "eol": "2030-05-07",
+        "link": "https://doc.samsungmobile.com/SM-G766B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy M56 5G",
+        "eol": "2031-04-17",
+        "link": "https://news.samsung.com/in/samsung-launches-galaxy-m56-5g-segments-slimmest-smartphone-in-india"
+      },
+      {
+        "label": "Galaxy A56 5G",
+        "eol": "2031-03-28",
+        "link": "https://doc.samsungmobile.com/SM-A5660/TGY/doc.html"
+      },
+      {
+        "label": "Galaxy A36 5G",
+        "eol": "2031-03-28",
+        "link": "https://doc.samsungmobile.com/SM-A366E/CHT/doc.html"
+      },
+      {
+        "label": "Galaxy A26 5G",
+        "eol": "2031-03-28",
+        "link": "https://doc.samsungmobile.com/SM-A266B/NPB/doc.html"
+      },
+      {
+        "label": "Galaxy F16 5G",
+        "eol": "2031-03-13",
+        "link": "https://doc.samsungmobile.com/SM-E166P/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M16 5G",
+        "eol": "2031-02-27",
+        "link": "https://doc.samsungmobile.com/SM-M166P/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M06 5G",
+        "eol": "2029-02-27",
+        "link": "https://doc.samsungmobile.com/SM-M166P/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A06 5G",
+        "eol": "2031-02-19",
+        "link": "https://doc.samsungmobile.com/SM-A065M/TCE/doc.html"
+      },
+      {
+        "label": "Galaxy F06 5G",
+        "eol": "2029-02-12",
+        "link": "https://doc.samsungmobile.com/SM-E066B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S25 Ultra",
+        "eol": "2032-02-03",
+        "link": "https://doc.samsungmobile.com/SM-S938B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S25+",
+        "eol": "2032-02-03",
+        "link": "https://doc.samsungmobile.com/SM-S936B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S25",
+        "eol": "2032-02-03",
+        "link": "https://doc.samsungmobile.com/SM-S931B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A16",
+        "eol": "2030-11-20",
+        "link": "https://doc.samsungmobile.com/SM-A165F/XFA/doc.html"
+      },
+      {
+        "label": "Galaxy A16 5G",
+        "eol": "2030-10-25",
+        "link": "https://doc.samsungmobile.com/SM-A166B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold Special Edition",
+        "eol": "2031-10-24",
+        "link": "https://doc.samsungmobile.com/SM-F958N/KOO/doc.html"
+      },
+      {
+        "label": "Galaxy S24 FE",
+        "eol": "2031-09-26",
+        "link": "https://doc.samsungmobile.com/sm-s721u/tmb/doc.html"
+      },
+      {
+        "label": "Galaxy M55s 5G",
+        "eol": "2029-09-24",
+        "link": "https://news.samsung.com/in/samsung-unveils-galaxy-m55s-5g-with-stunning-camera-super-amoled-display-powerful-snapdragon-processor-and-stylish-fusion-design-in-india"
+      },
+      {
+        "label": "Galaxy F05",
+        "eol": "2028-09-17",
+        "link": "https://doc.samsungmobile.com/SM-E055F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M05",
+        "eol": "2028-09-12",
+        "link": "https://doc.samsungmobile.com/SM-M055F/BKD/doc.html"
+      },
+      {
+        "label": "Galaxy F14",
+        "eol": "2028-09-05",
+        "link": "https://doc.samsungmobile.com/SM-E145F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A06",
+        "eol": "2028-08-22",
+        "link": "https://doc.samsungmobile.com/SM-A065M/TCE/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold6",
+        "eol": "2031-07-24",
+        "link": "https://doc.samsungmobile.com/SM-F956W/ESK/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip6",
+        "eol": "2031-07-24",
+        "link": "https://doc.samsungmobile.com/SM-F741U/CCT/doc.html"
+      },
+      {
+        "label": "Galaxy F55 5G",
+        "eol": "2029-05-27",
+        "link": "https://doc.samsungmobile.com/SM-E556B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy C55 5G",
+        "eol": "2029-04-22",
+        "link": "https://doc.samsungmobile.com/SM-C5560/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy A55 5G",
+        "eol": "2029-03-11",
+        "link": "https://doc.samsungmobile.com/sm-a556e/ins/doc.html"
+      },
+      {
+        "label": "Galaxy A35 5G",
+        "eol": "2029-03-11",
+        "link": "https://doc.samsungmobile.com/SM-A356E/NPB/doc.html"
+      },
+      {
+        "label": "Galaxy S24 Ultra",
+        "eol": "2031-01-24",
+        "link": "https://doc.samsungmobile.com/SM-S928U1/XAA/doc.html"
+      },
+      {
+        "label": "Galaxy S24+",
+        "eol": "2031-01-24",
+        "link": "https://doc.samsungmobile.com/SM-S926U1/XAA/doc.html"
+      },
+      {
+        "label": "Galaxy S24",
+        "eol": "2031-01-24",
+        "link": "https://doc.samsungmobile.com/SM-S921U1/XAA/doc.html"
+      },
+      {
+        "label": "Galaxy XCover7",
+        "eol": "2030-01-10",
+        "link": "https://doc.samsungmobile.com/sm-g556b/eux/doc.html"
+      },
+      {
+        "label": "Galaxy A25 5G",
+        "eol": "2028-12-11",
+        "link": "https://doc.samsungmobile.com/SM-A256E/CHT/doc.html"
+      },
+      {
+        "label": "Galaxy A15 5G",
+        "eol": "2028-12-11",
+        "link": "https://doc.samsungmobile.com/SM-A156B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy A15",
+        "eol": "2028-12-11",
+        "link": "https://doc.samsungmobile.com/SM-A155F/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy A05s",
+        "eol": "2027-10-18",
+        "link": "https://doc.samsungmobile.com/SM-A057F/FWD/doc.html"
+      },
+      {
+        "label": "Galaxy A05",
+        "eol": "2027-10-15",
+        "link": "https://doc.samsungmobile.com/SM-A055F/FWD/doc.html"
+      },
+      {
+        "label": "Galaxy S23 FE",
+        "eol": "2028-10-05",
+        "link": "https://doc.samsungmobile.com/SM-S711B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold5",
+        "eol": "2028-08-11",
+        "link": "https://doc.samsungmobile.com/SM-F946B/ZTO/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip5",
+        "eol": "2028-08-11",
+        "link": "https://doc.samsungmobile.com/SM-F731B/ZTO/doc.html"
+      },
+      {
+        "label": "Galaxy F34 5G",
+        "eol": "2028-08-07",
+        "link": "https://doc.samsungmobile.com/SM-E236B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy F54 5G",
+        "eol": "2028-06-06",
+        "link": "https://doc.samsungmobile.com/SM-E546B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A14",
+        "eol": "2027-05-22",
+        "link": "https://doc.samsungmobile.com/SM-A145FB/XME/doc.html"
+      },
+      {
+        "label": "Galaxy A24",
+        "eol": "2028-05-05",
+        "link": "https://doc.samsungmobile.com/sm-a245f/pak/doc.html"
+      },
+      {
+        "label": "Galaxy A54 5G",
+        "eol": "2028-03-24",
+        "link": "https://doc.samsungmobile.com/SM-A546U/TMB/doc.html"
+      },
+      {
+        "label": "Galaxy A34 5G",
+        "eol": "2028-03-24",
+        "link": "https://doc.samsungmobile.com/SM-A346E/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S23 Ultra",
+        "eol": "2028-02-17",
+        "link": "https://doc.samsungmobile.com/SM-S918B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy S23+",
+        "eol": "2028-02-17",
+        "link": "https://doc.samsungmobile.com/SM-S916B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy S23",
+        "eol": "2028-02-17",
+        "link": "https://doc.samsungmobile.com/SM-S911B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy F04",
+        "eol": "2027-01-12",
+        "link": null
+      },
+      {
+        "label": "Galaxy A14 5G",
+        "eol": "2027-01-05",
+        "link": "https://doc.samsungmobile.com/SM-A146B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A04s",
+        "eol": "2026-10-06",
+        "link": "https://doc.samsungmobile.com/SM-A047F/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy A23 5G",
+        "eol": "2026-10-06",
+        "link": "https://doc.samsungmobile.com/SM-A236U/DSA/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold4",
+        "eol": "2027-08-25",
+        "link": "https://doc.samsungmobile.com/SM-F936U1/TMB/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip4",
+        "eol": "2027-08-25",
+        "link": "https://doc.samsungmobile.com/SM-F721U1/XAR/doc.html"
+      },
+      {
+        "label": "Galaxy M13 5G",
+        "eol": "2026-08-04",
+        "link": "https://doc.samsungmobile.com/SM-M136B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M13 (India)",
+        "eol": "2025-07-23",
+        "link": "https://doc.samsungmobile.com/SM-M135FU/INS/doc.html"
+      },
+      {
+        "label": "Galaxy XCover6 Pro",
+        "eol": "2027-07-13",
+        "link": "https://doc.samsungmobile.com/SM-G736B/XSA/doc.html"
+      },
+      {
+        "label": "Galaxy A13 (SM-A137)",
+        "eol": "2026-07-01",
+        "link": "https://doc.samsungmobile.com/SM-A137F/SFR/doc.html"
+      },
+      {
+        "label": "Galaxy M13",
+        "eol": "2026-07-07",
+        "link": "https://doc.samsungmobile.com/SM-M135F/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy F13",
+        "eol": "2026-08-04",
+        "link": "https://doc.samsungmobile.com/SM-E135F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M53 5G",
+        "eol": "2026-06-03",
+        "link": "https://doc.samsungmobile.com/SM-M536B/SER/doc.html"
+      },
+      {
+        "label": "Galaxy A73 5G",
+        "eol": "2027-04-22",
+        "link": "https://doc.samsungmobile.com/SM-A736B/XSA/doc.html"
+      },
+      {
+        "label": "Galaxy M33 5G",
+        "eol": "2026-05-06",
+        "link": "https://doc.samsungmobile.com/SM-M336BU/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M23 5G",
+        "eol": "2026-04-07",
+        "link": "https://doc.samsungmobile.com/SM-M236B/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy S20 FE",
+        "eol": "2025-11-04",
+        "link": "https://doc.samsungmobile.com/sm-g781b/xeo/doc.html"
+      },
+      {
+        "label": "Galaxy A53 5G",
+        "eol": "2027-04-01",
+        "link": "https://doc.samsungmobile.com/SM-A536B/EUX/doc.html"
+      },
+      {
+        "label": "Galaxy A33 5G",
+        "eol": "2027-04-01",
+        "link": "https://doc.samsungmobile.com/sm-a336e/ins/doc.html"
+      },
+      {
+        "label": "Galaxy A23",
+        "eol": "2026-05-06",
+        "link": "https://doc.samsungmobile.com/SM-A235M/PET/doc.html"
+      },
+      {
+        "label": "Galaxy A13",
+        "eol": "2026-05-06",
+        "link": "https://doc.samsungmobile.com/SM-A135M/PET/doc.html"
+      },
+      {
+        "label": "Galaxy F23",
+        "eol": "2025-03-16",
+        "link": "https://doc.samsungmobile.com/SM-E236B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S22 Ultra",
+        "eol": "2027-02-25",
+        "link": "https://doc.samsungmobile.com/SM-S908E/VAU/doc.html"
+      },
+      {
+        "label": "Galaxy S22+",
+        "eol": "2027-02-25",
+        "link": "https://doc.samsungmobile.com/SM-S906E/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy S22",
+        "eol": "2027-02-25",
+        "link": "https://doc.samsungmobile.com/SM-S901E/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy A03",
+        "eol": "2026-02-21",
+        "link": "https://doc.samsungmobile.com/SM-A035G/BTU/doc.html"
+      },
+      {
+        "label": "Galaxy S21 FE 5G",
+        "eol": "2027-01-07",
+        "link": "https://doc.samsungmobile.com/SM-G990B2/SER/doc.html"
+      },
+      {
+        "label": "Galaxy A03 core",
+        "eol": "2026-01-06",
+        "link": "https://doc.samsungmobile.com/SM-A032M/PET/doc.html"
+      },
+      {
+        "label": "Galaxy A13 5G",
+        "eol": "2026-01-06",
+        "link": "https://doc.samsungmobile.com/SM-A136U/USC/doc.html"
+      },
+      {
+        "label": "W22 5G",
+        "eol": "2025-11-04",
+        "link": "https://doc.samsungmobile.com/SM-W2022/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy M22",
+        "eol": "2025-11-04",
+        "link": "https://doc.samsungmobile.com/sm-m225fv/zto/doc.html"
+      },
+      {
+        "label": "Galaxy F42 5G",
+        "eol": "2025-10-10",
+        "link": "https://doc.samsungmobile.com/sm-e426b/ins/doc.html"
+      },
+      {
+        "label": "Galaxy M52 5G",
+        "eol": "2025-11-04",
+        "link": "https://doc.samsungmobile.com/SM-M526BR/ITV/doc.html"
+      },
+      {
+        "label": "Galaxy M32 5G",
+        "eol": "2025-10-10",
+        "link": "https://doc.samsungmobile.com/SM-M326B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A52s 5G",
+        "eol": "2025-10-10",
+        "link": "https://doc.samsungmobile.com/SM-A528B/BTU/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold3 5G",
+        "eol": "2026-09-08",
+        "link": "https://doc.samsungmobile.com/SM-F926B/SER/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip3 5G",
+        "eol": "2026-09-08",
+        "link": "https://doc.samsungmobile.com/SM-F711B/SER/doc.html"
+      },
+      {
+        "label": "Galaxy A03s",
+        "eol": "2025-10-10",
+        "link": "https://doc.samsungmobile.com/SM-A037F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M21 2021",
+        "eol": "2025-09-02",
+        "link": "https://doc.samsungmobile.com/sm-m215f/ins/doc.html"
+      },
+      {
+        "label": "Galaxy F22",
+        "eol": "2025-08-05",
+        "link": "https://doc.samsungmobile.com/SM-E225F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M32",
+        "eol": "2025-08-05",
+        "link": "https://doc.samsungmobile.com/sm-m325f/ins/doc.html"
+      },
+      {
+        "label": "Galaxy A22 5G",
+        "eol": "2025-07-08",
+        "link": "https://doc.samsungmobile.com/SM-A226B/XEH/doc.html"
+      },
+      {
+        "label": "Galaxy A22",
+        "eol": "2025-08-05",
+        "link": "https://doc.samsungmobile.com/SM-A225F/TUR/doc.html"
+      },
+      {
+        "label": "Galaxy F52 5G",
+        "eol": "2025-07-08",
+        "link": "https://doc.samsungmobile.com/SM-E5260/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy M42 5G",
+        "eol": "2025-06-04",
+        "link": "https://doc.samsungmobile.com/SM-M426B/INS/doc.html"
+      },
+      {
+        "label": "Galaxy F12",
+        "eol": "2024-11-05",
+        "link": "https://doc.samsungmobile.com/SM-F127G/INS/doc.html"
+      },
+      {
+        "label": "Galaxy F02s",
+        "eol": "2024-04-09",
+        "link": "https://doc.samsungmobile.com/SM-E025F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A72",
+        "eol": "2025-03-26",
+        "link": "https://doc.samsungmobile.com/SM-A725F/XEO/doc.html"
+      },
+      {
+        "label": "Galaxy M12 (India)",
+        "eol": "2024-03-18",
+        "link": "https://doc.samsungmobile.com/SM-M127G/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A52 5G",
+        "eol": "2025-03-17",
+        "link": "https://doc.samsungmobile.com/sm-a526b/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy M62",
+        "eol": "2024-03-03",
+        "link": "https://doc.samsungmobile.com/SM-M625F/NPL/doc.html"
+      },
+      {
+        "label": "Galaxy A32",
+        "eol": "2025-02-13",
+        "link": "https://doc.samsungmobile.com/sm-a325f/ins/doc.html"
+      },
+      {
+        "label": "Galaxy F62",
+        "eol": "2024-02-22",
+        "link": "https://doc.samsungmobile.com/SM-E625F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy M02",
+        "eol": "2024-02-09",
+        "link": "https://doc.samsungmobile.com/SM-M022F/XTC/doc.html"
+      },
+      {
+        "label": "Galaxy M31s",
+        "eol": "2024-02-09",
+        "link": "https://doc.samsungmobile.com/sm-m317f/ins/doc.html"
+      },
+      {
+        "label": "Galaxy S21 Ultra 5G",
+        "eol": "2026-02-21",
+        "link": "https://doc.samsungmobile.com/sm-g998b/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy S21+ 5G",
+        "eol": "2026-02-21",
+        "link": "https://doc.samsungmobile.com/SM-G996B/DBT/doc.html"
+      },
+      {
+        "label": "Galaxy S21 5G",
+        "eol": "2026-02-21",
+        "link": "https://doc.samsungmobile.com/SM-G991B/DBT/doc.html"
+      },
+      {
+        "label": "Galaxy A02",
+        "eol": "2024-03-05",
+        "link": "https://doc.samsungmobile.com/SM-A022F/XID/doc.html"
+      },
+      {
+        "label": "Galaxy A32 5G",
+        "eol": "2025-02-13",
+        "link": "https://doc.samsungmobile.com/sm-a326u/tmb/doc.html"
+      },
+      {
+        "label": "Galaxy M02s",
+        "eol": "2024-01-07",
+        "link": "https://doc.samsungmobile.com/SM-M025F/SLK/doc.html"
+      },
+      {
+        "label": "Galaxy A02s",
+        "eol": "2025-01-04",
+        "link": "https://doc.samsungmobile.com/SM-A025G/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy A12",
+        "eol": "2024-11-24",
+        "link": "https://doc.samsungmobile.com/SM-A125F/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy M12",
+        "eol": "2024-11-05",
+        "link": "https://doc.samsungmobile.com/SM-M127F/ARO/doc.html"
+      },
+      {
+        "label": "Galaxy A42 5G",
+        "eol": "2024-06-20",
+        "link": "https://doc.samsungmobile.com/SM-A426B/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold2 5G",
+        "eol": "2024-11-04",
+        "link": "https://doc.samsungmobile.com/SM-F916B/XEH/doc.html"
+      },
+      {
+        "label": "Galaxy S20 FE 5G",
+        "eol": "2025-11-04",
+        "link": "https://doc.samsungmobile.com/SM-G781B/BTU/doc.html"
+      },
+      {
+        "label": "Galaxy Z Fold 2",
+        "eol": "2024-09-18",
+        "link": "https://doc.samsungmobile.com/SM-F916B/XEH/doc.html"
+      },
+      {
+        "label": "Galaxy Note20 Ultra 5G",
+        "eol": "2025-09-02",
+        "link": "https://doc.samsungmobile.com/SM-N986U1/VZW/doc.html"
+      },
+      {
+        "label": "Galaxy Note20 5G",
+        "eol": "2025-09-02",
+        "link": "https://doc.samsungmobile.com/SM-N981U1/VZW/doc.html"
+      },
+      {
+        "label": "Galaxy Note20 Ultra",
+        "eol": "2025-09-02",
+        "link": "https://doc.samsungmobile.com/SM-N985F/XNZ/doc.html"
+      },
+      {
+        "label": "Galaxy Note20",
+        "eol": "2025-09-02",
+        "link": "https://doc.samsungmobile.com/SM-N980F/XEO/doc.html"
+      },
+      {
+        "label": "Galaxy A51 5G UW",
+        "eol": "2024-06-05",
+        "link": "https://doc.samsungmobile.com/SM-A516V/CHA/doc.html"
+      },
+      {
+        "label": "Galaxy Z Flip 5G",
+        "eol": "2024-08-07",
+        "link": "https://doc.samsungmobile.com/SM-F707B/XEH/doc.html"
+      },
+      {
+        "label": "Galaxy A51 5G",
+        "eol": "2024-06-05",
+        "link": "https://doc.samsungmobile.com/SM-A516B/012784200623/nld.html"
+      },
+      {
+        "label": "Galaxy M51",
+        "eol": "2023-08-06",
+        "link": "https://doc.samsungmobile.com/SM-M515F/DBT/doc.html"
+      },
+      {
+        "label": "Galaxy S20 5G UW",
+        "eol": "2024-06-04",
+        "link": "https://www.verizon.com/support/samsung-galaxy-s20-5g-uw-update/"
+      },
+      {
+        "label": "Galaxy M21",
+        "eol": "2024-03-23",
+        "link": "https://doc.samsungmobile.com/sm-m215f/ins/doc.html"
+      },
+      {
+        "label": "Galaxy S20 Ultra",
+        "eol": "2025-03-14",
+        "link": "https://doc.samsungmobile.com/SM-G988B/DCO/doc.html"
+      },
+      {
+        "label": "Galaxy S20 Ultra 5G",
+        "eol": "2025-03-05",
+        "link": "https://doc.samsungmobile.com/SM-G988B/ATO/doc.html"
+      },
+      {
+        "label": "Galaxy S20+ 5G",
+        "eol": "2025-03-05",
+        "link": "https://doc.samsungmobile.com/SM-G986B/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy S20+",
+        "eol": "2025-03-05",
+        "link": "https://doc.samsungmobile.com/SM-G985F/XEH/doc.html"
+      },
+      {
+        "label": "Galaxy S20 5G",
+        "eol": "2025-03-05",
+        "link": "https://doc.samsungmobile.com/SM-G981B/ITV/doc.html"
+      },
+      {
+        "label": "Galaxy S20",
+        "eol": "2025-03-05",
+        "link": "https://doc.samsungmobile.com/SM-G980F/VDC/doc.html"
+      },
+      {
+        "label": "Galaxy XCover Pro",
+        "eol": "2024-01-01",
+        "link": "https://doc.samsungmobile.com/SM-G715FN/XEH/doc.html"
+      },
+      {
+        "label": "Galaxy View2",
+        "eol": "2021-12-31",
+        "link": null
+      },
+      {
+        "label": "Galaxy A2 Core",
+        "eol": "2021-10-01",
+        "link": "https://doc.samsungmobile.com/SM-A260F/ECT/doc.html"
+      },
+      {
+        "label": "Galaxy A50",
+        "eol": "2023-04-01",
+        "link": "https://doc.samsungmobile.com/SM-A505G/CHL/doc.html"
+      },
+      {
+        "label": "Galaxy S10",
+        "eol": "2023-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G973F/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy S10+",
+        "eol": "2023-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G975F/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy S10e",
+        "eol": "2023-04-01",
+        "link": "https://doc.samsungmobile.com/sm-g970f/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy J4 Core",
+        "eol": "2020-12-01",
+        "link": "https://doc.samsungmobile.com/SM-J410F/AFR/doc.html"
+      },
+      {
+        "label": "Galaxy A9 (2018)",
+        "eol": "2022-06-01",
+        "link": "https://doc.samsungmobile.com/SM-A920F/XEO/doc.html"
+      },
+      {
+        "label": "Galaxy J6+",
+        "eol": "2022-06-01",
+        "link": "https://doc.samsungmobile.com/SM-J610FN/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy J4+",
+        "eol": "2020-12-01",
+        "link": "https://doc.samsungmobile.com/SM-J415F/AFR/doc.html"
+      },
+      {
+        "label": "Galaxy A7 (2018)",
+        "eol": "2022-07-01",
+        "link": "https://doc.samsungmobile.com/SM-A750GN/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy Note 9",
+        "eol": "2022-07-01",
+        "link": "https://doc.samsungmobile.com/sm-n960f/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy J2 Core",
+        "eol": "2021-12-31",
+        "link": "https://doc.samsungmobile.com/SM-J260M/COM/doc.html"
+      },
+      {
+        "label": "Galaxy J8",
+        "eol": "2021-09-01",
+        "link": "https://doc.samsungmobile.com/SM-J810G/INS/doc.html"
+      },
+      {
+        "label": "Galaxy On6",
+        "eol": "2022-02-01",
+        "link": "https://doc.samsungmobile.com/SM-J600GF/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J7 (2018)",
+        "eol": "2021-12-01",
+        "link": "https://doc.samsungmobile.com/SM-J700F/023395220803/roh.html"
+      },
+      {
+        "label": "Galaxy J7 Top",
+        "eol": "2021-12-31",
+        "link": "https://doc.samsungmobile.com/SM-J737U/XAR/doc.html"
+      },
+      {
+        "label": "Galaxy J3 (2018)",
+        "eol": "2021-11-01",
+        "link": "https://doc.samsungmobile.com/SM-J3300/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy A8 Star",
+        "eol": "2022-06-01",
+        "link": "https://doc.samsungmobile.com/SM-G885F/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy J6",
+        "eol": "2022-02-01",
+        "link": "https://doc.samsungmobile.com/SM-J600G/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J4",
+        "eol": "2022-02-01",
+        "link": "https://doc.samsungmobile.com/SM-J400G/BRI/doc.html"
+      },
+      {
+        "label": "Galaxy A6+ (2018)",
+        "eol": "2021-12-01",
+        "link": "https://doc.samsungmobile.com/SM-A605G/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy A6 (2018)",
+        "eol": "2022-03-01",
+        "link": "https://doc.samsungmobile.com/SM-A600U/XAR/doc.html"
+      },
+      {
+        "label": "Galaxy J7 Prime 2",
+        "eol": "2021-12-31",
+        "link": null
+      },
+      {
+        "label": "Galaxy J7 Duo",
+        "eol": "2021-12-31",
+        "link": null
+      },
+      {
+        "label": "Galaxy S9+",
+        "eol": "2022-04-05",
+        "link": "https://doc.samsungmobile.com/sm-g965f/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy S9",
+        "eol": "2022-04-05",
+        "link": "https://doc.samsungmobile.com/sm-g960f/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy A8 (2018) Enterprise",
+        "eol": "2021-12-31",
+        "link": null
+      },
+      {
+        "label": "Galaxy A8+ (2018)",
+        "eol": "2021-09-01",
+        "link": "https://doc.samsungmobile.com/SM-A730F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A8 (2018)",
+        "eol": "2022-01-01",
+        "link": "https://doc.samsungmobile.com/SM-A530F/CHL/doc.html"
+      },
+      {
+        "label": "Galaxy J2 Pro (2018)",
+        "eol": "2019-10-01",
+        "link": "https://doc.samsungmobile.com/SM-J250Y/ITV/doc.html"
+      },
+      {
+        "label": "Galaxy Note8",
+        "eol": "2021-11-17",
+        "link": "https://doc.samsungmobile.com/sm-n950f/dbt/doc.html"
+      },
+      {
+        "label": "Galaxy S8 Active",
+        "eol": "2021-11-17",
+        "link": null
+      },
+      {
+        "label": "Galaxy Note FE",
+        "eol": "2019-03-01",
+        "link": "https://doc.samsungmobile.com/SM-N935F/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy J7 (2017)",
+        "eol": "2019-05-01",
+        "link": "https://doc.samsungmobile.com/SM-J730F/XEF/doc.html"
+      },
+      {
+        "label": "Galaxy J7 Pro",
+        "eol": "2019-04-01",
+        "link": "https://doc.samsungmobile.com/SM-J730G/TNZ/doc.html"
+      },
+      {
+        "label": "Galaxy J3 (2017)",
+        "eol": "2019-07-01",
+        "link": "https://doc.samsungmobile.com/SM-J327U/XAR/doc.html"
+      },
+      {
+        "label": "Galaxy J7 Neo",
+        "eol": "2019-05-01",
+        "link": "https://doc.samsungmobile.com/SM-J701M/PET/doc.html"
+      },
+      {
+        "label": "Galaxy J7 Max",
+        "eol": "2019-03-01",
+        "link": "https://doc.samsungmobile.com/SM-G615FU/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J5 (2017)",
+        "eol": "2019-03-01",
+        "link": "https://doc.samsungmobile.com/SM-J530F/XEO/doc.html"
+      },
+      {
+        "label": "Galaxy S8",
+        "eol": "2021-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G950F/ITV/doc.html"
+      },
+      {
+        "label": "Galaxy S8+",
+        "eol": "2021-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G955F/SER/doc.html"
+      },
+      {
+        "label": "Galaxy Xcover 4",
+        "eol": "2019-06-01",
+        "link": "https://doc.samsungmobile.com/SM-G390F/ATO/doc.html"
+      },
+      {
+        "label": "Galaxy J7 V",
+        "eol": "2019-03-01",
+        "link": "https://doc.samsungmobile.com/SM-J727U/XAA/doc.html"
+      },
+      {
+        "label": "Galaxy C5 Pro",
+        "eol": "2018-10-01",
+        "link": "https://doc.samsungmobile.com/SM-C5010/TGY/doc.html"
+      },
+      {
+        "label": "Galaxy C7 Pro",
+        "eol": "2019-05-01",
+        "link": "https://doc.samsungmobile.com/SM-C701F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J3 Emerge",
+        "eol": "2019-08-01",
+        "link": "https://doc.samsungmobile.com/SM-J327T/TMB/doc.html"
+      },
+      {
+        "label": "Galaxy A7 (2017)",
+        "eol": "2020-08-01",
+        "link": "https://doc.samsungmobile.com/SM-A720F/CHL/doc.html"
+      },
+      {
+        "label": "Galaxy A5 (2017)",
+        "eol": "2019-04-01",
+        "link": "https://doc.samsungmobile.com/SM-A520F/XSA/doc.html"
+      },
+      {
+        "label": "Galaxy A3 (2017)",
+        "eol": "2020-11-01",
+        "link": "https://doc.samsungmobile.com/SM-A320FL/ITV/doc.html"
+      },
+      {
+        "label": "Galaxy J7 Prime",
+        "eol": "2020-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G610F/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy C9 Pro",
+        "eol": "2019-07-01",
+        "link": "https://doc.samsungmobile.com/SM-C900F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy On8",
+        "eol": "2019-01-01",
+        "link": "https://doc.samsungmobile.com/SM-J710FN/INS/doc.html"
+      },
+      {
+        "label": "Galaxy On7 (2016)",
+        "eol": "2020-07-01",
+        "link": "https://doc.samsungmobile.com/SM-G6100/TGY/doc.html"
+      },
+      {
+        "label": "Galaxy J5 Prime",
+        "eol": "2020-10-01",
+        "link": "https://doc.samsungmobile.com/SM-G570F/SER/doc.html"
+      },
+      {
+        "label": "Galaxy J2 Pro (2016)",
+        "eol": "2019-10-01",
+        "link": "https://doc.samsungmobile.com/SM-J250F/TUR/doc.html"
+      },
+      {
+        "label": "Galaxy J2 (2016)",
+        "eol": "2018-08-01",
+        "link": "https://doc.samsungmobile.com/SM-J210F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J3 Pro",
+        "eol": "2021-04-01",
+        "link": "https://doc.samsungmobile.com/SM-J330G/BRI/doc.html"
+      },
+      {
+        "label": "Galaxy C7",
+        "eol": "2018-10-01",
+        "link": "https://doc.samsungmobile.com/SM-C7000/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy C5",
+        "eol": "2019-01-01",
+        "link": "https://doc.samsungmobile.com/sm-c5000/tgy/doc.html"
+      },
+      {
+        "label": "Galaxy J3 (2016)",
+        "eol": "2019-04-02",
+        "link": "https://doc.samsungmobile.com/SM-J320H/AFR/doc.html"
+      },
+      {
+        "label": "Galaxy A9 Pro (2016)",
+        "eol": "2019-02-01",
+        "link": "https://doc.samsungmobile.com/SM-A910F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy Xcover3 G389F",
+        "eol": "2018-06-01",
+        "link": "https://doc.samsungmobile.com/SM-G389F/ATO/doc.html"
+      },
+      {
+        "label": "Galaxy J7 (2016)",
+        "eol": "2019-11-01",
+        "link": "https://doc.samsungmobile.com/SM-J710F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J5 (2016)",
+        "eol": "2019-08-01",
+        "link": "https://doc.samsungmobile.com/SM-J510FN/ATO/doc.html"
+      },
+      {
+        "label": "Galaxy S7 edge",
+        "eol": "2019-03-01",
+        "link": "https://doc.samsungmobile.com/SM-G935F/AFR/doc.html"
+      },
+      {
+        "label": "Galaxy S7",
+        "eol": "2019-06-01",
+        "link": "https://doc.samsungmobile.com/SM-G930F/CHL/doc.html"
+      },
+      {
+        "label": "Galaxy A7 (2016)",
+        "eol": "2018-11-01",
+        "link": "https://doc.samsungmobile.com/SM-A710F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A5 (2016)",
+        "eol": "2019-06-01",
+        "link": "https://doc.samsungmobile.com/SM-A510F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A3 (2016)",
+        "eol": "2018-06-01",
+        "link": "https://doc.samsungmobile.com/SM-A310F/BTU/doc.html"
+      },
+      {
+        "label": "Galaxy View",
+        "eol": "2018-01-01",
+        "link": "https://doc.samsungmobile.com/SM-T810/XSA/doc.html"
+      },
+      {
+        "label": "Galaxy On7",
+        "eol": "2018-01-01",
+        "link": "https://doc.samsungmobile.com/SM-G600S/SKC/doc.html"
+      },
+      {
+        "label": "Gear S2 classic",
+        "eol": "2018-03-26",
+        "link": "https://doc.samsungmobile.com/SM-R720/CHC/doc.html"
+      },
+      {
+        "label": "Gear S2",
+        "eol": "2018-03-26",
+        "link": "https://doc.samsungmobile.com/SM-R720/CHC/doc.html"
+      },
+      {
+        "label": "Gear S2 3G",
+        "eol": "2018-03-26",
+        "link": "https://doc.samsungmobile.com/SM-R720/CHC/doc.html"
+      },
+      {
+        "label": "Galaxy Note 5",
+        "eol": "2018-08-01",
+        "link": "https://doc.samsungmobile.com/SM-N920G/CHL/doc.html"
+      },
+      {
+        "label": "Galaxy Note 5 Duos",
+        "eol": "2018-08-01",
+        "link": "https://doc.samsungmobile.com/SM-N920C/SER/doc.html"
+      },
+      {
+        "label": "Galaxy S6 edge+",
+        "eol": "2018-08-01",
+        "link": "https://doc.samsungmobile.com/SM-G928C/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy S6 edge+ Duos",
+        "eol": "2018-08-01",
+        "link": "https://doc.samsungmobile.com/SM-G928F/ITV/doc.html"
+      },
+      {
+        "label": "Galaxy S5 Neo",
+        "eol": "2018-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G903F/DBT/doc.html"
+      },
+      {
+        "label": "Galaxy A8 Duos",
+        "eol": "2017-08-01",
+        "link": "https://doc.samsungmobile.com/SM-A800I/INS/doc.html"
+      },
+      {
+        "label": "Galaxy A8",
+        "eol": "2017-08-01",
+        "link": "https://doc.samsungmobile.com/SM-A800F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J5",
+        "eol": "2019-12-03",
+        "link": "https://doc.samsungmobile.com/SM-J500F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy J7",
+        "eol": "2018-04-01",
+        "link": "https://doc.samsungmobile.com/SM-J700F/INS/doc.html"
+      },
+      {
+        "label": "Galaxy S6 (USA)",
+        "eol": "2018-03-01",
+        "link": "https://doc.samsungmobile.com/SM-G920T1/TMB/doc.html"
+      },
+      {
+        "label": "Galaxy S6 edge",
+        "eol": "2018-06-01",
+        "link": "https://doc.samsungmobile.com/SM-G925I/PET/doc.html"
+      },
+      {
+        "label": "Galaxy S6",
+        "eol": "2018-06-01",
+        "link": "https://doc.samsungmobile.com/SM-G920I/INS/doc.html"
+      },
+      {
+        "label": "Galaxy Note4",
+        "eol": "2017-08-01",
+        "link": "https://doc.samsungmobile.com/SM-N910U/TNZ/doc.html"
+      },
+      {
+        "label": "Galaxy Alpha",
+        "eol": "2017-01-01",
+        "link": "https://doc.samsungmobile.com/SM-G850Y/XSA/doc.html"
+      },
+      {
+        "label": "Galaxy S5 mini",
+        "eol": "2017-08-01",
+        "link": "https://doc.samsungmobile.com/SM-G800F/DBT/doc.html"
+      },
+      {
+        "label": "Galaxy S5 LTE-A G906S",
+        "eol": "2017-01-04",
+        "link": "https://doc.samsungmobile.com/sm-g906s/skc/doc.html"
+      },
+      {
+        "label": "Galaxy S5 (octa-core)",
+        "eol": "2017-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G900H/XXV/doc.html"
+      },
+      {
+        "label": "Galaxy S5",
+        "eol": "2017-04-01",
+        "link": "https://doc.samsungmobile.com/SM-G900H/XXV/doc.html"
+      }
+    ]
+  }
+}

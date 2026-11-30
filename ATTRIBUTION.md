@@ -81,6 +81,14 @@ they are not ROM compatibility data.
 Google's list is used as an upstream reference under Google's terms; it is not
 relicensed here. Brand and model names remain the trademarks of their owners.
 
+## Vendor support dates
+
+Support end dates are matched from the [endoflife.date](https://endoflife.date)
+snapshot in `server/vendor-support.json`. A date is published only when the entry
+cites the vendor's own domain; an entry citing Wikipedia or no page is not
+republished as a vendor statement. Each device page links the vendor page the
+date came from.
+
 ## Coverage references
 
 These public lists were used to find projects and assess coverage. They are not

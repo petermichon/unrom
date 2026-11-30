@@ -1190,6 +1190,71 @@ test("an unofficial build is labelled, not hidden or inferred", () => {
   }
 });
 
+test("a device carries the vendor's stated support end", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    buildDatabase(
+      [
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "FP5",
+          name: "Fairphone 5",
+          brand: "Fairphone",
+        }),
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "cheetah",
+          name: "Pixel 7 Pro",
+          brand: "Google",
+        }),
+      ],
+      dbPath,
+      [],
+      new Set(),
+      undefined,
+      [],
+      [],
+      {
+        fetchedAt: "2026-11-30T12:00:00.000Z",
+        source: "https://endoflife.date",
+        products: {
+          fairphone: [
+            {
+              label: "Fairphone 5",
+              eol: "2031-09-14",
+              link: "https://support.fairphone.com/5",
+            },
+          ],
+          google: [
+            {
+              label: "Pixel 7 Pro",
+              eol: "2027-10-01",
+              link: "https://en.wikipedia.org/wiki/Pixel_7",
+            },
+          ],
+        },
+      },
+    );
+    const api = createApi(dbPath);
+
+    assert.deepEqual(api.getDevice("fairphone", "FP5")?.vendorSupport, {
+      endsAt: "2031-09-14",
+      sourceUrl: "https://support.fairphone.com/5",
+      checkedAt: "2026-11-30",
+    });
+    // A date cited only by Wikipedia is not published as a vendor statement.
+    assert.equal(api.getDevice("google", "cheetah")?.vendorSupport, null);
+
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a ROM carries when its sources were last reached", () => {
   const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
   const dbPath = join(dir, "unrom.sqlite");

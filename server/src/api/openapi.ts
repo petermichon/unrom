@@ -311,6 +311,30 @@ const browseDeviceSchema = {
   },
 };
 
+const vendorSupportSchema = {
+  type: "object",
+  required: ["endsAt", "sourceUrl", "checkedAt"],
+  description:
+    "The vendor's stated end of security support for this model, matched from the committed vendor-support snapshot.",
+  properties: {
+    endsAt: {
+      type: "string",
+      format: "date",
+      description: "Last date the vendor states security support.",
+    },
+    sourceUrl: {
+      type: "string",
+      format: "uri",
+      description: "The vendor page that states the date.",
+    },
+    checkedAt: {
+      type: "string",
+      format: "date",
+      description: "When the vendor-support snapshot was fetched.",
+    },
+  },
+};
+
 const deviceDetailSchema = {
   type: "object",
   required: [
@@ -322,6 +346,7 @@ const deviceDetailSchema = {
     "aliases",
     "group",
     "roms",
+    "vendorSupport",
     "confidence",
     "sources",
   ],
@@ -336,6 +361,12 @@ const deviceDetailSchema = {
     roms: {
       type: "array",
       items: { $ref: "#/components/schemas/RomSupport" },
+    },
+    vendorSupport: {
+      ...vendorSupportSchema,
+      type: ["object", "null"],
+      description:
+        "Null when no vendor page states an end date for this model.",
     },
     confidence: {
       type: ["string", "null"],
@@ -1333,6 +1364,7 @@ export const openapi = {
       RegistryEntry: registryEntrySchema,
       RomDetail: romDetailSchema,
       RomSourceHealth: romSourceHealthSchema,
+      VendorSupport: vendorSupportSchema,
       Mapping: mappingSchema,
     },
   },

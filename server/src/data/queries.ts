@@ -29,6 +29,7 @@ import type {
   SearchResponse,
   Summary,
   ReferenceKind,
+  VendorSupport,
 } from "@unrom/contract";
 
 import {
@@ -113,6 +114,32 @@ function parseStringArray(value: string | null): string[] {
       : [];
   } catch {
     return [];
+  }
+}
+
+/**
+ * The stored JSON is written by the build; a malformed value must not take a
+ * device page down, so it degrades to no record.
+ */
+function parseVendorSupport(raw: string | null): VendorSupport | null {
+  if (!raw) return null;
+  try {
+    const value = JSON.parse(raw) as Partial<VendorSupport> | null;
+    if (
+      !value ||
+      typeof value.endsAt !== "string" ||
+      typeof value.sourceUrl !== "string" ||
+      typeof value.checkedAt !== "string"
+    ) {
+      return null;
+    }
+    return {
+      endsAt: value.endsAt,
+      sourceUrl: value.sourceUrl,
+      checkedAt: value.checkedAt,
+    };
+  } catch {
+    return null;
   }
 }
 
@@ -752,6 +779,7 @@ export function createApi(dbPath: string) {
         ...(coverage.variantsByMain.get(key) ?? []),
       ].sort(),
       roms,
+      vendorSupport: parseVendorSupport(device.vendorSupport),
       confidence: provenance?.confidence ?? null,
       sources: provenance?.sources ?? [],
     };

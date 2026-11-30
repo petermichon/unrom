@@ -1,0 +1,129 @@
+/**
+ * Vendor support end dates, matched from the committed endoflife.date snapshot
+ * (`server/vendor-support.json`) to the devices the dataset knows.
+ *
+ * The match is deliberately conservative. It needs an exact model-name match
+ * after removing the vendor's own brand prefix, a vendor-owned source link, and
+ * agreement between every entry that names the model. A model our catalogue
+ * spells differently, or a date the aggregator took from a non-vendor page, is
+ * left unknown rather than published as a guess.
+ */
+
+export interface VendorSupportEntry {
+  label: string;
+  eol: string;
+  link: string | null;
+}
+
+export interface VendorSupportSnapshot {
+  fetchedAt: string;
+  source: string;
+  products: Record<string, VendorSupportEntry[]>;
+}
+
+export interface VendorSupport {
+  /** The vendor's stated end of support, `YYYY-MM-DD`. */
+  endsAt: string;
+  /** The vendor page the date can be checked against. */
+  sourceUrl: string;
+  /** When the snapshot was fetched. */
+  checkedAt: string;
+}
+
+const BRAND_PREFIX: Record<string, RegExp> = {
+  google: /^(?:google|pixel)\s+/,
+  oneplus: /^oneplus\s+/,
+  fairphone: /^fairphone\s+/,
+  motorola: /^(?:motorola|moto)\s+/,
+  samsung: /^(?:samsung|galaxy)\s+/,
+};
+
+const VENDOR_DOMAINS: Record<string, string[]> = {
+  google: ["google.com"],
+  oneplus: ["oneplus.com", "oneplus.in", "oneplus.com.cn"],
+  fairphone: ["fairphone.com"],
+  motorola: ["motorola.com"],
+  samsung: ["samsung.com", "samsungmobile.com"],
+};
+
+const STOP_WORDS = new Set(["the", "gen", "generation", "phone"]);
+
+/**
+ * The catalogue and endoflife.date spell the same model differently. Remove the
+ * vendor prefix and words that carry no model identity; keep `5g`, because a
+ * 5G and a non-5G model can have different end dates.
+ */
+function normalize(value: string, vendor: string): string {
+  let text = value
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[’']/g, "")
+    .replace(/[()]/g, " ")
+    .replace(/[^a-z0-9+]+/g, " ")
+    .trim()
+    .replace(/\s+/g, " ");
+
+  text = text.replace(/^the\s+/, "");
+  text = text.replace(BRAND_PREFIX[vendor] ?? /^\s+/, "");
+  return text
+    .split(" ")
+    .filter((token) => token !== "" && !STOP_WORDS.has(token))
+    .join(" ");
+}
+
+function isVendorLink(vendor: string, link: string | null): link is string {
+  if (!link) return false;
+  try {
+    const host = new URL(link).hostname.toLowerCase();
+    return (VENDOR_DOMAINS[vendor] ?? []).some(
+      (domain) => host === domain || host.endsWith(`.${domain}`),
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The matched entry, or null when the name does not match exactly, no entry
+ * cites the vendor, or two entries disagree about the date.
+ */
+export function matchVendorSupport(
+  snapshot: VendorSupportSnapshot,
+  vendor: string,
+  name: string | null,
+): VendorSupport | null {
+  if (!name) return null;
+  // A name in a non-Latin script is stripped to its digits by the normalizer,
+  // which would match the wrong model. Leave it unrecorded.
+  if (/[^\u0000-\u007f]/.test(name)) return null;
+
+  const entries = snapshot.products[vendor];
+  if (!entries) return null;
+
+  const byLabel = new Map<string, VendorSupportEntry[]>();
+  for (const entry of entries) {
+    const key = normalize(entry.label, vendor);
+    const list = byLabel.get(key);
+    if (list) list.push(entry);
+    else byLabel.set(key, [entry]);
+  }
+
+  const key = normalize(name, vendor);
+  const candidates =
+    byLabel.get(key) ??
+    (key.endsWith(" 5g") ? byLabel.get(key.slice(0, -3)) : undefined);
+  if (!candidates) return null;
+
+  // Only a vendor page is evidence that the vendor stated the date.
+  const cited = candidates.filter((entry) => isVendorLink(vendor, entry.link));
+  if (cited.length === 0) return null;
+
+  const dates = new Set(cited.map((entry) => entry.eol));
+  if (dates.size !== 1) return null;
+
+  return {
+    endsAt: cited[0]!.eol,
+    sourceUrl: cited[0]!.link!,
+    checkedAt: snapshot.fetchedAt.slice(0, 10),
+  };
+}

@@ -123,6 +123,8 @@ export interface DeviceDetail {
   /** Every codename a single build is valid for, including this one. */
   group: string[];
   roms: RomSupport[];
+  /** The vendor's stated support end; null when no vendor page states one. */
+  vendorSupport: VendorSupport | null;
   /** How well source data backs the curated names; null when uncurated. */
   confidence: RegistryConfidence | null;
   /** ROM ids whose reported names match the curated names. */
@@ -156,6 +158,16 @@ export interface DeviceOption {
   hardened: boolean;
   /** The project's own hardening statements, when it publishes them. */
   hardening: HardeningInfo | null;
+}
+
+/** The vendor's stated end of support for one device model. */
+export interface VendorSupport {
+  /** `YYYY-MM-DD`, the last date the vendor states security support. */
+  endsAt: string;
+  /** The vendor page that states the date. */
+  sourceUrl: string;
+  /** When the vendor-support snapshot was fetched. */
+  checkedAt: string;
 }
 
 /** A vendor's official position on unlocking its devices' bootloaders. */

@@ -36,6 +36,9 @@ export const devices = sqliteTable(
     // Number of ROMs that support this device, counting builds inherited from
     // a covered variant. Derived at build time; ranks search results.
     romCount: integer("rom_count").notNull().default(0),
+    // JSON { endsAt, sourceUrl, checkedAt }: the vendor's stated support end,
+    // matched from the committed vendor-support snapshot; null when unrecorded.
+    vendorSupport: text("vendor_support"),
   },
   (table) => [
     primaryKey({ columns: [table.vendor, table.codename] }),
