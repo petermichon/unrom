@@ -104,36 +104,30 @@ code (`server/src/ingest/sources.ts` for fetchers,
       source on the API and the ROM page needs a contract decision (a field on
       the ROM or a separate source-health resource).
 
-- [ ] Cite the link the source publishes instead of building the URL. 2334 of
-      3929 mappings (59%) carry a derived citation, and the reference gate can
-      only say whether the guess happens to resolve. /e/OS is the clearest
-      case: its roster anchors each device to a page (`<a href=FP3/>`) but the
-      parser builds `doc.e.foundation/devices/<codename>`, so all 288 roster
-      citations are marked derived; the seven that 404 (PL2, chef, deadpool,
-      wade, DRG, evert, ocean) left the roster and their pages are gone. Where
-      a source names the URL, record it as observed; keep derived only for URLs
-      it does not name (LineageOS wiki, DerpFest folders). No contract change.
-- [ ] Date the frozen rosters before their claims can count again.
-      `eos-v1-s/a14/a15/a16/v1-t.yml` are committed branch snapshots that
-      `ingest` no longer fetches, and they carry no date. The build now drops a
-      claim whose only derived citation has died and which carries no build
-      date, so the seven /e/OS mappings that rested on these files (PL2, chef,
-      deadpool, wade, DRG, evert, ocean) are no longer published; the snapshots
-      stay as provenance. Bringing those devices back needs the branch and its
-      freeze date recorded as evidence — `v1-t`/`a14` say which release built
-      them, not when — rather than an assumption.
-- [ ] Let a refresh recover from snapshot divergence. `git pull --rebase`
-      conflicts whenever the checkout holds a local snapshot commit and origin
-      already has a newer refresh; the snapshots cannot be merged and the run
-      aborts (`refresh-data.sh` refuses to continue). If the local commits
-      touch only `data/` and the generated reports, take origin's snapshots
-      instead, then refresh again. The lock is per machine, so two schedulers
-      on different hosts can still race.
+- [ ] Date the frozen rosters before their claims can count again. See
+      [Parked](#parked): the snapshots name a branch, not a date.
+
+Site crawl (2026-11-30): a breadth-first crawl from `/` reached every
+`/sitemap-pages.xml`, `/sitemap-devices.xml`, `/sitemap-brands.xml` and
+`/sitemap-roms.xml` URL within three links. Device pages divide 850 at depth 2
+and 98 at depth 3; brands and ROMs sit at depth 2. Pair pages sit one hop beyond
+their device page, so the deepest are at depth 4 — the same long-tail exception
+as the device page itself. No indexable page needs a search to reach.
 
 ### Parked
 
 Revisit when the blocker changes, not before.
 
+- [ ] Date the frozen `/e/OS` rosters before their claims can count again.
+      `eos-v1-s/a14/a15/a16/v1-t.yml` are committed branch snapshots that
+      `ingest` no longer fetches, and they carry no date. The build drops a
+      claim whose only derived citation has died and which carries no build
+      date, so the seven mappings that rested on these files (PL2, chef,
+      deadpool, wade, DRG, evert, ocean) are not published; the snapshots stay
+      as provenance. `v1-t`/`a14` say which release built them, not when, and
+      the Git commit dates record when this repository was seeded, not when the
+      branch froze. Blocker: the source repository is no longer publicly
+      readable, so there is no dated statement to cite.
 - [ ] Record whether a ROM's builds are reproducible. A source host is recorded
       for 52 of the 274 ROMs (`rom-sources.ts`, shown as "Project source" on the
       ROM page); the rest are mostly projects whose roster is a website.
@@ -703,9 +697,15 @@ headline: a raw URL is used only when it is itself a good citation.
 - **D: no device-specific page.** Cite the source index if one exists and
   record it here as an exception.
 
+At the 2026-11-30 build, 1,904 of 4,597 mappings carry an observed citation and
+2,693 a derived one. The derived set is almost entirely sources that publish no
+per-device URL in the data they serve: the LineageOS wiki YAML (649), LineageOS
+for microG (446), the frozen `/e/OS` CI snapshots (599) and DerpFest's index
+(135). `/e/OS`'s live roster now names each device page, so its 287 current
+mappings are observed.
+
 Class B is checked by `npm run check:references --workspace server` (part of
-`bash scripts/refresh-data.sh`, which commits the result). It probes every
-`derived` URL; **404/410 means dead** and the build drops the citation, because
+`bash scripts/refresh-data.sh`, which commits the result). It probes every`derived` URL; **404/410 means dead** and the build drops the citation, because
 an unverifiable citation is worse than none. 403/429/5xx/timeouts are unknown
 and never demote. Results are committed
 in `server/reference-overrides.json`; the build consumes them offline. A URL the
@@ -727,7 +727,7 @@ the gate _and_ is unique to one device.
 
 | Source               | Class | Reference                                                                 |
 | -------------------- | ----- | ------------------------------------------------------------------------- |
-| LineageOS            | A     | `wiki.lineageos.org/devices/<codename>/`                                  |
+| LineageOS            | B     | `wiki.lineageos.org/devices/<codename>/`                                  |
 | LineageOS for microG | B     | `download.lineage.microg.org/<codename>/`                                 |
 | AlphaDroid           | B     | `alphadroid.org/#devices?codename=<codename>`                             |
 | AXP.OS               | C     | `AXP-OS/axpos-org` `content/devices/<Brand>/<codename>.md`                |
@@ -751,7 +751,7 @@ the gate _and_ is unique to one device.
 | PixelOS              | B     | `pixelos.net/download/<codename>`                                         |
 | Clover               | B     | `thecloverproject.com/download/<codename>`                                |
 | dotOS                | B     | `www.droidontime.com/devices/<codename>`                                  |
-| /e/OS                | B     | `doc.e.foundation/devices/<codename>`                                     |
+| /e/OS                | A/B   | live roster's device link, else `doc.e.foundation/devices/<codename>`     |
 | Kenvyra              | B     | `kenvyra.xyz/devices/<codename>/`                                         |
 | AICP                 | C     | pinned `vendor_jenkins/aicp-build-targets`                                |
 | ArrowOS              | C     | pinned `arrow_infrastructure_devices/arrow.devices`                       |

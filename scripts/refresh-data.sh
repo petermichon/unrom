@@ -78,11 +78,39 @@ if [ "$do_push" = 1 ] && [ "$branch" != "main" ]; then
   exit 1
 fi
 
+# A local refresh commit and a newer origin refresh cannot be merged: both
+# sides rewrite the same snapshot lines. When the local side is only that
+# snapshot commit, origin's snapshots are the newer record, so take them and
+# refresh again. Anything else is a real conflict for a human.
+only_snapshots() {
+  local upstream="$1" touched
+  touched="$(git diff --name-only "${upstream}...HEAD")"
+  [ -n "$touched" ] || return 1
+  if printf '%s\n' "$touched" | grep -Ev \
+    '^(data/|server/reference-overrides\.json$|server/source-health\.json$)' >/dev/null; then
+    return 1
+  fi
+  return 0
+}
+
 if [ "$do_pull" = 1 ]; then
   log "pulling $branch"
   if ! git pull --rebase; then
-    log "pull failed; resolve the checkout and retry"
-    exit 1
+    if [ ! -d "$(git rev-parse --git-path rebase-merge)" ] &&
+      [ ! -d "$(git rev-parse --git-path rebase-apply)" ]; then
+      log "pull failed; resolve the checkout and retry"
+      exit 1
+    fi
+    log "pull conflicted; checking whether the local commits are snapshots only"
+    git rebase --abort
+    upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
+    if [ -n "$upstream" ] && only_snapshots "$upstream"; then
+      log "taking origin's snapshots and discarding the superseded local refresh"
+      git reset --hard "$upstream"
+    else
+      log "conflict touches code or has no upstream; resolve the checkout and retry"
+      exit 1
+    fi
   fi
 fi
 
