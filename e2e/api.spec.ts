@@ -130,3 +130,13 @@ test("current support counts active recent builds", async ({ request }) => {
     (await request.get("/api/devices/current-support?limit=0")).status(),
   ).toBe(400);
 });
+
+test("openapi documents the options endpoint", async ({ request }) => {
+  type Doc = {
+    paths: Record<string, unknown>;
+    components: { schemas: Record<string, unknown> };
+  };
+  const doc = (await (await request.get("/api/openapi.json")).json()) as Doc;
+  expect(doc.paths["/api/options"]).toBeTruthy();
+  expect(doc.components.schemas.DeviceOption).toBeTruthy();
+});

@@ -150,6 +150,66 @@ const romSupportSchema = {
   },
 };
 
+const deviceOptionSchema = {
+  type: "object",
+  required: [
+    "vendor",
+    "vendorName",
+    "codename",
+    "name",
+    "romId",
+    "romName",
+    "romStatus",
+    "build",
+    "relock",
+    "inheritedFrom",
+    "referenceUrl",
+    "hardened",
+    "hardening",
+  ],
+  description: "One device–ROM match, with the device and ROM names attached.",
+  properties: {
+    vendor: { type: "string" },
+    vendorName: { type: "string" },
+    codename: { type: "string" },
+    name: nullableString,
+    romId: { type: "string" },
+    romName: { type: "string" },
+    romStatus: {
+      type: "string",
+      enum: ["active", "discontinued", "unknown"],
+    },
+    build: {
+      ...buildInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when the source publishes no build metadata for this device.",
+    },
+    relock: {
+      ...relockInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when no project statement covers this ROM on this device.",
+    },
+    inheritedFrom: {
+      ...nullableString,
+      description: "Set when the build is inherited from a sibling codename.",
+    },
+    referenceUrl: { ...nullableString, format: "uri" },
+    hardened: {
+      type: "boolean",
+      description:
+        "The project documents security updates and exploit protections, and this pair documents relocking.",
+    },
+    hardening: {
+      ...hardeningInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when the project publishes no hardening statement for its builds.",
+    },
+  },
+};
+
 const deviceSummarySchema = {
   type: "object",
   required: ["vendor", "codename", "name", "romCount"],
@@ -1037,6 +1097,71 @@ export const openapi = {
         },
       },
     },
+    "/api/options": {
+      get: {
+        tags: ["devices"],
+        summary: "Device–ROM options",
+        description:
+          "One row per device–ROM match, including builds inherited from a " +
+          "sibling codename. The filters match the compatibility index; the " +
+          "filtered total is in `x-total-count`.",
+        operationId: "listOptions",
+        parameters: [
+          { name: "q", in: "query", schema: { type: "string" } },
+          { name: "vendor", in: "query", schema: { type: "string" } },
+          { name: "rom", in: "query", schema: { type: "string" } },
+          { name: "hardened", in: "query", schema: { type: "boolean" } },
+          {
+            name: "relock",
+            in: "query",
+            schema: { type: "string", enum: ["supported"] },
+          },
+          {
+            name: "updated",
+            in: "query",
+            description: "Only builds in the last N days.",
+            schema: { type: "integer", minimum: 1, maximum: 3650 },
+          },
+          {
+            name: "patch",
+            in: "query",
+            description: "Only builds whose patch level is in the last N days.",
+            schema: { type: "integer", minimum: 1, maximum: 3650 },
+          },
+          {
+            name: "sort",
+            in: "query",
+            schema: {
+              type: "string",
+              enum: ["build", "device", "rom"],
+              default: "build",
+            },
+          },
+          {
+            name: "limit",
+            in: "query",
+            schema: {
+              type: "integer",
+              minimum: 1,
+              maximum: 200,
+              default: 50,
+            },
+          },
+          {
+            name: "offset",
+            in: "query",
+            schema: { type: "integer", minimum: 0 },
+          },
+        ],
+        responses: {
+          200: jsonResponse({
+            type: "array",
+            items: { $ref: "#/components/schemas/DeviceOption" },
+          }),
+          400: badRequest,
+        },
+      },
+    },
     "/api/roms": {
       get: {
         tags: ["roms"],
@@ -1149,6 +1274,7 @@ export const openapi = {
       RomSupport: romSupportSchema,
       HardeningStatement: hardeningStatementSchema,
       HardeningInfo: hardeningInfoSchema,
+      DeviceOption: deviceOptionSchema,
       DeviceSummary: deviceSummarySchema,
       BrowseDevice: browseDeviceSchema,
       LetterSummary: letterSummarySchema,
