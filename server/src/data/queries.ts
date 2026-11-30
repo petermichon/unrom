@@ -506,7 +506,7 @@ export function createApi(dbPath: string) {
             romName: nameOf(edge.romId),
             facts: [],
             sources: edge.relockSourceUrl
-              ? [{ label: "relock", url: edge.relockSourceUrl }]
+              ? [{ label: "relocking", url: edge.relockSourceUrl }]
               : [],
           });
         }
@@ -543,10 +543,13 @@ export function createApi(dbPath: string) {
             facts: [],
             sources: [
               ...(edge.relockSourceUrl
-                ? [{ label: "relock", url: edge.relockSourceUrl }]
+                ? [{ label: "relocking", url: edge.relockSourceUrl }]
                 : []),
-              { label: "patches", url: statement.patches.sourceUrl },
-              { label: "mitigations", url: statement.mitigations.sourceUrl },
+              { label: "security updates", url: statement.patches.sourceUrl },
+              {
+                label: "exploit protections",
+                url: statement.mitigations.sourceUrl,
+              },
             ],
           });
         }

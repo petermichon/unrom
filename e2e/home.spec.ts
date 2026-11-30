@@ -28,18 +28,14 @@ test("featured groups lead, then the device finder", async ({ page }) => {
   ).toHaveAttribute("href", "/brands");
 });
 
-test("recent builds list devices with a build date", async ({ page }) => {
+test("recent builds list a device and its ROM", async ({ page }) => {
   await page.goto("/");
 
   const section = page.locator("section[aria-labelledby='recently-updated']");
   await expect(section).toBeVisible();
 
   const row = section.locator("li").first();
-  await expect(row.locator("time")).toHaveAttribute(
-    "datetime",
-    /^\d{4}-\d{2}-\d{2}$/,
-  );
-  await expect(row.locator('a[href^="/devices/"]').first()).toBeVisible();
+  await expect(row.locator('a[href^="/devices/"]').first()).toHaveText(/\S/);
   await expect(row.locator('a[href^="/roms/"]').first()).toBeVisible();
   await expect(
     section.getByRole("link", { name: "Updated in the last 90 days" }),

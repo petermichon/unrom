@@ -1051,7 +1051,7 @@ test("the hardened filter keeps documented ROMs on relockable devices", () => {
     assert.equal(tokay.match[0]?.romId, "grapheneos");
     assert.deepEqual(
       tokay.match[0]?.sources.map((source) => source.label),
-      ["relock", "patches", "mitigations"],
+      ["relocking", "security updates", "exploit protections"],
     );
     // Another device with no grapheneos build is not included.
     assert.equal(api.countDevices({ hardened: true, query: "caiman" }), 0);

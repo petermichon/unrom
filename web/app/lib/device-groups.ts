@@ -23,6 +23,12 @@ export interface DeviceGroup {
   description: string;
   /** One line for the groups index. */
   summary: string;
+  /**
+   * Summary for a group whose fact belongs to one project. `{rom}` is replaced
+   * with its name when every featured device shares that ROM, so the home page
+   * can state it once instead of repeating it on each card.
+   */
+  romSummary?: string;
   filters: DeviceGroupFilters;
 }
 
@@ -32,12 +38,17 @@ export const DEVICE_GROUPS: readonly DeviceGroup[] = [
   {
     id: "hardened",
     path: "/device-groups/hardened",
-    name: "Hardened",
-    heading: "Hardened devices",
-    title: "Hardened Android devices | unrom",
+    // Hardening is a property of the ROM build, not of the device: the group
+    // lists the devices that have such a build, and says which ROM it is.
+    name: "Hardened ROMs",
+    heading: "Devices with a hardened ROM",
+    title: "Devices with hardened Android ROMs | unrom",
     description:
-      "Android devices with a ROM that documents its security patches, exploit mitigations and relock support.",
-    summary: "ROMs that document patches, mitigations and relock support.",
+      "Android devices with a ROM that documents its security updates, exploit protections and bootloader relocking.",
+    summary:
+      "A ROM documents security updates, exploit protections and relocking.",
+    romSummary:
+      "{rom} documents security updates, exploit protections and bootloader relocking.",
     filters: { hardened: true },
   },
   {
@@ -47,8 +58,8 @@ export const DEVICE_GROUPS: readonly DeviceGroup[] = [
     heading: "Relock supported devices",
     title: "Android devices with relock support | unrom",
     description:
-      "Android devices with at least one custom ROM that documents locking the bootloader again after installation.",
-    summary: "A project documents a relock path.",
+      "Android devices with a ROM that documents locking the bootloader again after installation.",
+    summary: "A ROM documents locking the bootloader again.",
     filters: { relock: "supported" },
   },
   {

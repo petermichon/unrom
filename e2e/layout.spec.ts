@@ -9,7 +9,11 @@ test.describe("phone below the copy", () => {
     await page.goto("/");
 
     const hero = page.locator(".hero-panel");
-    const phone = hero.locator('img[src="/brand/lineageos.png"]').first();
+    // The desktop illustration is in the DOM but display:none below `lg`;
+    // the phone this test is about is the one below the copy.
+    const phone = hero
+      .locator('img[src="/brand/lineageos.png"]:visible')
+      .first();
     const field = await hero
       .getByRole("link", { name: "Search devices, brands, and ROMs" })
       .boundingBox();

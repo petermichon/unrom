@@ -48,8 +48,8 @@ export function DeviceMenuCards({ onNavigate, className }: MenuCardsProps) {
     <div className={cn(GRID, className)}>
       <PanelCard
         to="/device-groups/hardened"
-        title="Hardened"
-        subtitle="Patches, relock and mitigations"
+        title="Hardened ROMs"
+        subtitle="Security updates and relocking"
         icon={<Shield className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
         onNavigate={onNavigate}
       />

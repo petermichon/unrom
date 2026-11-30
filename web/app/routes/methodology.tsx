@@ -10,7 +10,7 @@ export const meta: Route.MetaFunction = () => [
   ...pageMeta({
     title: "How the data is collected and checked | unrom",
     description:
-      "How unrom records device–ROM mappings: the sources it reads, observed and derived citations, what the confidence labels mean, and what the directory does not claim.",
+      "How unrom records which ROMs support which devices: the sources it reads, how source links are found, what the confidence labels mean, and what the site does not claim.",
     path: "/methodology",
   }),
   ...modifiedMeta(LAST_UPDATED),
@@ -27,7 +27,7 @@ export default function MethodologyRoute() {
 
       <PageHeader
         title="Methodology"
-        description="How the mappings are collected, what each citation and confidence label means, and what the directory does not claim."
+        description="How matches are collected, what each source link and confidence label means, and what the site does not claim."
       />
 
       <div className="flex max-w-[70ch] flex-col gap-8 text-sm leading-relaxed">
@@ -40,10 +40,11 @@ export default function MethodologyRoute() {
           </h2>
           <p className="text-muted-foreground">
             unrom answers one question: which custom ROMs publish a build for a
-            given Android device. Each answer is a mapping between a device — a
-            vendor and a codename — and a project, with a link to the page that
-            reports it. A device with no mapping has no build recorded; that is
-            not a verdict, since most Android devices never had a custom ROM.
+            given Android device. Each answer is a match between a device — a
+            vendor and a codename (the model code your device is known by) — and
+            a ROM project, with a link to the page that reports it. A device
+            with no match has no build recorded; that is not a verdict, since
+            most Android devices never had a custom ROM.
           </p>
         </section>
 
@@ -58,11 +59,11 @@ export default function MethodologyRoute() {
             Every project&apos;s own publication: its device roster, build index
             or OTA metadata. The raw response is kept in the repository as a
             snapshot and never edited. A source that changes shape fails the
-            build instead of silently dropping data, and the catalogue is
-            rebuilt from those snapshots; the footer shows the build date.
+            build instead of silently dropping data, and the list is rebuilt
+            from those snapshots; the footer shows the build date.
           </p>
           <p>
-            <Link to="/data" className="hover:underline">
+            <Link to="/data" className="hover:text-brand">
               The whole dataset is downloadable
             </Link>{" "}
             <span className="text-muted-foreground">
@@ -76,23 +77,23 @@ export default function MethodologyRoute() {
             id="citations"
             className="font-heading text-xl font-bold tracking-tight"
           >
-            Observed and derived citations
+            Where each source link comes from
           </h2>
           <p className="text-muted-foreground">
             An{" "}
             <strong className="font-semibold text-foreground">observed</strong>{" "}
-            citation is the URL the source itself published for that device. A{" "}
+            link is the URL the source itself published for that device. A{" "}
             <strong className="font-semibold text-foreground">derived</strong>{" "}
-            citation is one unrom builds from the codename, such as a
-            project&apos;s device page; these are marked in the device table and
-            probed, and a mapping loses its citation when the page no longer
-            resolves rather than keeping a dead link.
+            link is one unrom builds from the codename, such as a project&apos;s
+            device page; these are marked in the device table and checked, and a
+            match loses its link when the page no longer resolves rather than
+            keeping a dead link.
           </p>
           <p className="text-muted-foreground">
-            A mapping with no link still records what the source said; it simply
-            has no page to check. Most mappings cite an observed roster entry;
-            where a project has no per-device page, the derived class is the
-            honest label.
+            A match with no link still records what the source said; it simply
+            has no page to check. Most matches have an observed roster entry;
+            where a project has no per-device page, the derived label is the
+            honest one.
           </p>
         </section>
 
@@ -136,11 +137,11 @@ export default function MethodologyRoute() {
           </h2>
           <p className="text-muted-foreground">
             Build dates and security patch levels are taken from the newest
-            build each project lists. When a source publishes neither, the
-            mapping says so instead of showing an inferred date. A
-            project&apos;s status says whether it ships anything at all; the ROM
-            page also states the newest build, and labels an active project
-            whose newest build is over a year old.
+            build each project lists. When a source publishes neither, the match
+            says so instead of showing an inferred date. A project&apos;s status
+            says whether it ships anything at all; the ROM page also states the
+            newest build, and labels an active project whose newest build is
+            over a year old.
           </p>
         </section>
 
@@ -153,13 +154,13 @@ export default function MethodologyRoute() {
           </h2>
           <p className="text-muted-foreground">
             Coverage, not endorsement. unrom does not rank projects by quality
-            or safety, and a mapping does not promise that a build installs or
+            or safety, and a match does not promise that a build installs or
             works. Bootloader unlocking is the vendor&apos;s decision: a device
             page shows a vendor policy where one is published and otherwise says
             the answer is unknown.
           </p>
           <p>
-            <Link to="/devices" className="hover:underline">
+            <Link to="/devices" className="hover:text-brand">
               The device directory
             </Link>{" "}
             <span className="text-muted-foreground">
@@ -176,10 +177,9 @@ export default function MethodologyRoute() {
             Corrections
           </h2>
           <p className="text-muted-foreground">
-            Snapshots keep what the sources said, and the catalogue is
-            regenerated from them, so a wrong or missing mapping is fixed in the
-            source data or the curation rather than in the output. Spotted an
-            error?{" "}
+            Snapshots keep what the sources said, and the list is regenerated
+            from them, so a wrong or missing match is fixed in the source data
+            or the curation rather than in the output. Spotted an error?{" "}
             <a
               href={GITHUB_ISSUES}
               target="_blank"

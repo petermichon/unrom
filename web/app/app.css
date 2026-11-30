@@ -316,6 +316,21 @@ input[type="search"]::-webkit-search-decoration {
   .brand-card[data-vendor="oppo"] {
     --brand-hue: 150;
   }
+
+  /* A ROM card follows the brand card's rule: the project's hue at the card
+     surface's lightness, so five projects still read as one system. The border
+     picks up the project's accent on hover, and the mark sits on a plain card
+     surface so the logo keeps its own colours. */
+  .rom-card {
+    --rom-tint: oklch(0.955 calc(var(--rom-chroma) * 0.75) var(--rom-hue));
+    background: var(--rom-tint);
+  }
+  .dark .rom-card {
+    --rom-tint: oklch(0.265 calc(var(--rom-chroma) * 0.5) var(--rom-hue));
+  }
+  .rom-card .rom-card-mark {
+    background-color: var(--card);
+  }
 }
 
 @layer base {
@@ -365,11 +380,17 @@ input[type="search"]::-webkit-search-decoration {
    One identity is the rule: a project without a block of its own keeps the
    brand's hue, so no page is left unthemed. The blocks below are legacy —
    projects with a strong, well-known colour — and a new ROM does not get one. */
-.rom-page[data-rom],
-:root[data-rom] {
+/* The three identity values belong to any element that names a ROM, so a card
+   can wear a project's accent without theming a whole surface. The derived
+   roles below stay on the page and root that actually paint a panel. */
+[data-rom] {
   --rom-hue: 152;
   --rom-chroma: 0.02;
   --rom-accent: #2f6b4a;
+}
+
+.rom-page[data-rom],
+:root[data-rom] {
   --panel: oklch(0.925 var(--rom-chroma) var(--rom-hue));
   --panel-foreground: oklch(0.19 0.015 var(--rom-hue));
   --hero-accent: var(--rom-accent);
@@ -398,79 +419,75 @@ input[type="search"]::-webkit-search-decoration {
   --accent-foreground: #a9d8ba;
 }
 
-.rom-page[data-rom="lineageos"],
-.rom-page[data-rom="lineageos-microg"],
-:root[data-rom="lineageos"],
-:root[data-rom="lineageos-microg"] {
+[data-rom="lineageos"],
+[data-rom="lineageos-microg"] {
   --rom-hue: 187;
   --rom-chroma: 0.024;
   --rom-accent: #45c4b8;
 }
-.rom-page[data-rom="calyxos"],
-:root[data-rom="calyxos"] {
+[data-rom="calyxos"] {
   --rom-hue: 152;
   --rom-chroma: 0.03;
   --rom-accent: #0ead69;
 }
-.rom-page[data-rom="grapheneos"],
-:root[data-rom="grapheneos"] {
+[data-rom="grapheneos"] {
   --rom-hue: 256;
   --rom-chroma: 0.006;
   --rom-accent: #aab6c2;
 }
-.rom-page[data-rom="eos"],
-:root[data-rom="eos"] {
+[data-rom="eos"] {
   --rom-hue: 60;
   --rom-chroma: 0.033;
   --rom-accent: #ff7a00;
 }
-.rom-page[data-rom="crdroid"],
-:root[data-rom="crdroid"] {
+[data-rom="crdroid"] {
   --rom-hue: 274;
   --rom-chroma: 0.021;
   --rom-accent: #5777ba;
 }
-.rom-page[data-rom="derpfest"],
-:root[data-rom="derpfest"] {
+[data-rom="derpfest"] {
   --rom-hue: 232;
   --rom-chroma: 0.024;
   --rom-accent: #33bbff;
 }
-.rom-page[data-rom="evolutionx"],
-:root[data-rom="evolutionx"] {
+[data-rom="evolutionx"] {
   --rom-hue: 262;
   --rom-chroma: 0.021;
   --rom-accent: #0060ff;
 }
-.rom-page[data-rom="iode"],
-:root[data-rom="iode"] {
+[data-rom="iode"] {
   --rom-hue: 205;
   --rom-chroma: 0.045;
   --rom-accent: #52c5db;
 }
-.rom-page[data-rom="kali-nethunter"],
-:root[data-rom="kali-nethunter"] {
+[data-rom="kali-nethunter"] {
   --rom-hue: 248;
   --rom-chroma: 0.023;
   --rom-accent: #2f6fa8;
 }
-.rom-page[data-rom="pixelos"],
-:root[data-rom="pixelos"] {
+[data-rom="pixelos"] {
   --rom-hue: 79;
   --rom-chroma: 0.021;
   --rom-accent: #8a7a5c;
 }
-.rom-page[data-rom="alphadroid"],
-:root[data-rom="alphadroid"] {
+[data-rom="alphadroid"] {
   --rom-hue: 298;
   --rom-chroma: 0.021;
   --rom-accent: #6750a4;
 }
-.rom-page[data-rom="projectinfinityx"],
-:root[data-rom="projectinfinityx"] {
+[data-rom="projectinfinityx"] {
   --rom-hue: 271;
   --rom-chroma: 0.021;
   --rom-accent: #2f5fe0;
+}
+
+/* Border utilities live in the utilities layer, so the accent hover has to sit
+   outside any layer to win over `border-border`. */
+.rom-card:hover {
+  border-color: color-mix(in oklab, var(--rom-accent) 50%, var(--border));
+}
+.dark .rom-card:hover {
+  border-color: color-mix(in oklab, var(--rom-accent) 40%, var(--border));
 }
 
 /* The ROM mark is a flat silhouette: the artwork only supplies the shape and

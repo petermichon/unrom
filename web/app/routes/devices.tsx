@@ -312,7 +312,7 @@ export default function DevicesRoute() {
       : null,
     hardened
       ? {
-          label: "Hardened",
+          label: "Hardened ROM",
           href: directoryHref({
             q: q || undefined,
             roms,
@@ -388,8 +388,8 @@ export default function DevicesRoute() {
                 sort,
               })}
               active={hardened}
-              label="Hardened"
-              hint="A ROM documents security patches, exploit mitigations and relock support"
+              label="Hardened ROM"
+              hint="A ROM documents its security updates, exploit protections and bootloader relocking"
             />
             <FilterToggle
               href={directoryHref({
@@ -415,7 +415,7 @@ export default function DevicesRoute() {
               })}
               active={relock}
               label="Relock supported"
-              hint="A ROM documents a bootloader relock path"
+              hint="A ROM documents locking the bootloader again after installation"
             />
           </FilterGroup>
         </DirectoryFilterBar>

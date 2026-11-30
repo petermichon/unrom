@@ -74,13 +74,12 @@ test("the hero search finds a catalogue-only ROM", async ({ page }) => {
   await expect(rom).toBeVisible();
 });
 
-test("home links to the three directories", async ({ page }) => {
+test("home links to the brand and ROM directories", async ({ page }) => {
   await page.goto("/");
 
   const links = [
     [/All [\d,]+ brands/, "/brands"],
     [/All [\d,]+ ROMs/, "/roms"],
-    ["All devices", "/devices"],
   ] as const;
   for (const [name, href] of links) {
     await expect(
@@ -89,15 +88,16 @@ test("home links to the three directories", async ({ page }) => {
   }
 });
 
-test("home shows a real device mapping", async ({ page }) => {
+test("home names the ROM behind a device group", async ({ page }) => {
   await page.goto("/");
 
-  const example = page.locator("section[aria-labelledby='example-device']");
-  await expect(example).toBeVisible();
-  await expect(
-    example.getByRole("link", { name: /See all \d+ ROMs/ }),
-  ).toBeVisible();
-  await expect(example.locator('a[href^="/roms/"]').first()).toBeVisible();
+  const hardened = page.locator("section[aria-labelledby='group-hardened']");
+  // The pair is stated once in the section copy, not repeated under each card.
+  await expect(hardened).toContainText("GrapheneOS documents");
+  await expect(hardened.getByRole("link").first()).toHaveAttribute(
+    "href",
+    /^\/devices\//,
+  );
 });
 
 test("the hero search shows matching brands", async ({ page }) => {

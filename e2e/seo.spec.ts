@@ -210,7 +210,7 @@ test("index titles name the search intent", async ({ page }) => {
   await expect(page).toHaveTitle("Android device groups | unrom");
 
   await page.goto("/device-groups/hardened");
-  await expect(page).toHaveTitle("Hardened Android devices | unrom");
+  await expect(page).toHaveTitle("Devices with hardened Android ROMs | unrom");
 
   await page.goto("/roms");
   await expect(page).toHaveTitle(

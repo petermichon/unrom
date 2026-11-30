@@ -27,7 +27,9 @@ export default function DeviceSearch() {
         aria-hidden="true"
       />
       <span className="truncate">{SEARCH_PLACEHOLDER}</span>
-      <span className="ml-auto inline-flex h-[38px] shrink-0 items-center rounded-full bg-brand px-4 text-[14px] font-[650] text-brand-foreground">
+      {/* The whole field is the target; on phones the pill would squeeze the
+          placeholder ("Devices, brands, ROMs") into an ellipsis. */}
+      <span className="ml-auto hidden h-[38px] shrink-0 items-center rounded-full bg-brand px-4 text-[14px] font-[650] text-brand-foreground sm:inline-flex">
         Search
       </span>
     </Link>

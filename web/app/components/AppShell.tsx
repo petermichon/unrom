@@ -229,21 +229,21 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
                   <Link
                     to="/data"
                     prefetch="intent"
-                    className="inline-flex min-h-11 items-center hover:text-foreground hover:underline sm:min-h-0 sm:py-1"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
                   >
                     Data & API
                   </Link>
                   <Link
                     to="/methodology"
                     prefetch="intent"
-                    className="inline-flex min-h-11 items-center hover:text-foreground hover:underline sm:min-h-0 sm:py-1"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
                   >
                     Methodology
                   </Link>
                   <Link
                     to="/legal"
                     prefetch="intent"
-                    className="inline-flex min-h-11 items-center hover:text-foreground hover:underline sm:min-h-0 sm:py-1"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
                   >
                     Legal
                   </Link>
@@ -251,7 +251,7 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
                     href={ODBL_URL}
                     target="_blank"
                     rel="noopener"
-                    className="inline-flex min-h-11 items-center hover:text-foreground hover:underline sm:min-h-0 sm:py-1"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
                   >
                     ODbL license
                   </a>
@@ -259,7 +259,7 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
                     href={GITHUB_URL}
                     target="_blank"
                     rel="noopener"
-                    className="inline-flex min-h-11 items-center hover:text-foreground hover:underline sm:min-h-0 sm:py-1"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
                   >
                     GitHub
                   </a>

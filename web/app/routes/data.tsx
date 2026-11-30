@@ -173,7 +173,7 @@ export default function DataRoute() {
 
       <PageHeader
         title="Data & API"
-        description="The open dataset behind unrom: device–ROM compatibility, available as JSON, SQLite, and a REST API."
+        description="The open dataset behind unrom: which ROMs support which devices, available as JSON, SQLite, and a REST API."
       />
 
       <div className="grid gap-6 sm:grid-cols-2">
@@ -212,7 +212,7 @@ export default function DataRoute() {
         <div className="grid gap-3 sm:grid-cols-2">
           <DownloadCard
             title="JSON"
-            description="One file with devices, ROMs, and mappings."
+            description="One file with devices, ROMs, and matches."
             href="/api/export/json"
             filename="unrom.json"
             size={exports.json}
@@ -296,8 +296,8 @@ export default function DataRoute() {
               <li>Vendors and their devices.</li>
               <li>Devices with codenames, model names, and aliases.</li>
               <li>ROMs and their status.</li>
-              <li>Device–ROM mappings with a source URL.</li>
-              <li>Vendor bootloader-unlock policies, with a source URL.</li>
+              <li>Device–ROM matches with a source link.</li>
+              <li>Vendor bootloader-unlock policies, with a source link.</li>
             </ul>
           </div>
           <div className="flex flex-col gap-1">
@@ -315,27 +315,26 @@ export default function DataRoute() {
               </li>
               <li>
                 For the projects that document it: that their builds include the
-                Android security bulletins, and which platform mitigations they
+                Android security updates, and which exploit protections they
                 ship.
               </li>
-              <li>Name confidence and the sources behind it.</li>
+              <li>How sure each name is, and the sources behind it.</li>
             </ul>
           </div>
         </div>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
           Not included: ROM downloads, device specifications, or install
-          instructions. Catalogue-only ROMs have no device data yet.
+          instructions. Some ROMs have no device data yet.
         </p>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
-          A mapping says a project reports a build for a device. Where the
-          source publishes them, the mapping also carries the newest build's
-          date and the security patch level that build reports. Most sources
-          publish neither: empty means not published, not unpatched. Relock
-          statements are the projects' own wording, quoted with a source; a
-          missing one means no project statement covers the pair, not that
-          relocking fails. Still no check that a build is reproducible and no
-          signing-key details. ROM status records whether a project still ships
-          builds.
+          A match says a project reports a build for a device. Where the source
+          publishes them, the match also carries the newest build's date and the
+          security patch level that build reports. Most sources publish neither:
+          empty means not published, not unpatched. Relock statements are the
+          projects' own wording, quoted with a source; a missing one means no
+          project statement covers that device and ROM, not that relocking
+          fails. Still no check that a build is reproducible and no signing-key
+          details. ROM status records whether a project still ships builds.
         </p>
       </section>
 
@@ -344,14 +343,14 @@ export default function DataRoute() {
           id="provenance"
           className="font-heading text-xl font-bold tracking-tight"
         >
-          Provenance and license
+          Sources and license
         </h2>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
           unrom is open source: the code is AGPL-3.0-only and the dataset is
-          ODbL-1.0. Each mapping keeps the source URL it came from. Device lists
-          are read from ROM projects&apos; own sources, with catalogue coverage
-          from ROMDB.tel, Customrombay, and the awesome list. Raw snapshots live
-          in <code>data/</code>.
+          ODbL-1.0. Each match keeps the source link it came from. Device lists
+          are read from ROM projects&apos; own sources, with ROM coverage from
+          ROMDB.tel, Customrombay, and the awesome list. Raw snapshots live in{" "}
+          <code>data/</code>.
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <li>
@@ -444,7 +443,7 @@ export default function DataRoute() {
           Corrections
         </h2>
         <p className="max-w-[68ch] text-sm text-muted-foreground">
-          Found a wrong mapping or a missing device? Open an issue or read the
+          Found a wrong match or a missing device? Open an issue or read the
           contribution guide. Changes require a DCO sign-off.
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">

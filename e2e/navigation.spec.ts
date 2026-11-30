@@ -305,7 +305,10 @@ test("device group pages list their property", async ({ page }) => {
 
   await page.goto("/device-groups/hardened");
   await expect(
-    page.getByRole("heading", { name: "Hardened devices", level: 1 }),
+    page.getByRole("heading", {
+      name: "Devices with a hardened ROM",
+      level: 1,
+    }),
   ).toBeVisible();
   await expect(page.locator("a.device-row").first()).toBeVisible();
 });
@@ -443,7 +446,7 @@ test("the ROMs index separates covered from catalogue", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "With device data" }),
   ).toBeVisible();
-  await expect(page.getByText(/Catalogue only/)).toBeVisible();
+  await expect(page.getByText(/No device data yet/)).toBeVisible();
   await expect(
     page.locator('main a[href="/roms/lineageos"]').first(),
   ).toBeVisible();
@@ -502,7 +505,10 @@ test("the hardened filter opens the documented devices", async ({ page }) => {
   await page.goto("/devices?hardened=1");
   await page.waitForLoadState("networkidle");
 
-  const toggle = page.getByRole("link", { name: "Hardened", exact: true });
+  const toggle = page.getByRole("link", {
+    name: "Hardened ROM",
+    exact: true,
+  });
   await expect(toggle).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("link", { name: /Pixel 9/ }).first(),
@@ -510,7 +516,7 @@ test("the hardened filter opens the documented devices", async ({ page }) => {
   // The row says why it matched, with the pages that state each fact.
   await expect(page.getByText("GrapheneOS").first()).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "patches", exact: true }).first(),
+    page.getByRole("link", { name: "security updates", exact: true }).first(),
   ).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",

@@ -49,7 +49,7 @@ test("device rows mark a citation the pipeline derived", async ({ page }) => {
   await page.goto("/devices/xiaomi/peridot");
 
   const marker = (row: import("@playwright/test").Locator) =>
-    row.getByRole("link", { name: "Derived citation: how this works" });
+    row.getByRole("link", { name: "Derived link: how this works" });
 
   // PixelOS publishes no per-device page, so its link is built from the
   // codename; crDroid publishes one.

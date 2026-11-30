@@ -263,7 +263,7 @@ function DeviceIdentity({ device }: { device: DeviceDetail }) {
           to="/methodology"
           className="underline underline-offset-4 hover:text-foreground"
         >
-          How names and citations are checked
+          How names and source links are checked
         </Link>
       </p>
     </section>

@@ -115,7 +115,7 @@ test("a group page carries its property as one removable chip", async ({
   await page.goto("/device-groups/hardened");
 
   await expect(
-    page.getByRole("link", { name: "Remove filter: Hardened" }),
+    page.getByRole("link", { name: "Remove filter: Hardened ROMs" }),
   ).toHaveAttribute("href", "/devices");
   // The duplicate switcher between groups is gone.
   await expect(

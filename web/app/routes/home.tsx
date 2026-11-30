@@ -9,8 +9,6 @@ import { MENU_ROMS } from "@/lib/nav";
 import { StatusPill } from "@/components/StatusPill";
 import {
   fetchBrands,
-  fetchCurrentSupportDevices,
-  fetchDevice,
   fetchDevicesPage,
   fetchRecentBuilds,
   fetchRomSummaries,
@@ -24,28 +22,23 @@ import {
   pageMeta,
   updatedAtFromMatches,
 } from "@/lib/seo";
-import { formatDate } from "@/lib/dates";
 import { VENDOR_MARKS } from "@/lib/vendor-marks";
 import { formatNumber } from "@/lib/utils";
 import type {
   BrandSummary,
   BrowseDevice,
-  CurrentSupportDevice,
-  DeviceDetail,
   RecentBuild,
   RomSummary,
 } from "@/lib/types";
 import type { Route } from "./+types/home";
 
 async function load() {
-  const [summary, roms, brands, recentBuilds, currentSupport] =
-    await Promise.all([
-      fetchSummary(),
-      fetchRomSummaries().catch(() => [] as RomSummary[]),
-      fetchBrands().catch(() => [] as BrandSummary[]),
-      fetchRecentBuilds(5).catch(() => [] as RecentBuild[]),
-      fetchCurrentSupportDevices(6).catch(() => [] as CurrentSupportDevice[]),
-    ]);
+  const [summary, roms, brands, recentBuilds] = await Promise.all([
+    fetchSummary(),
+    fetchRomSummaries().catch(() => [] as RomSummary[]),
+    fetchBrands().catch(() => [] as BrandSummary[]),
+    fetchRecentBuilds(3).catch(() => [] as RecentBuild[]),
+  ]);
 
   const [hardened, relockSupported] = await Promise.all([
     fetchDevicesPage({
@@ -62,40 +55,10 @@ async function load() {
     }).catch(() => ({ devices: [] as BrowseDevice[], total: 0 })),
   ]);
 
-  const rankedRoms = [...roms].sort((a, b) => b.deviceCount - a.deviceCount);
-  const romCounts = new Map(rankedRoms.map((rom) => [rom.id, rom.deviceCount]));
-
   // The ROMs the hero phone steps through, led by the hardened build.
   const slides = ["grapheneos", "eos", "lineageos"]
     .map((id) => roms.find((rom) => rom.id === id))
     .filter((rom): rom is RomSummary => rom !== undefined);
-
-  // The summary only carries ROM ids, so the example needs one detail request
-  // to show the reference behind each ROM. A failure must not take the page
-  // down; without it the example block is simply omitted.
-  const featured = summary.topDevices[0] ?? null;
-  const example = featured
-    ? await fetchDevice(featured.vendor, featured.codename).catch(() => null)
-    : null;
-
-  // Lead the example with the ROMs people know, not the alphabetically first,
-  // and don't let a branded variant (LineageOS for microG) take a second slot
-  // from the plain project.
-  const exampleRoms: DeviceDetail["roms"] = [];
-  const shownNames: string[] = [];
-  for (const rom of example
-    ? [...example.roms].sort(
-        (a, b) =>
-          (romCounts.get(b.id) ?? 0) - (romCounts.get(a.id) ?? 0) ||
-          a.name.localeCompare(b.name),
-      )
-    : []) {
-    const name = rom.name.toLowerCase();
-    if (shownNames.some((shown) => name.startsWith(shown))) continue;
-    shownNames.push(name);
-    exampleRoms.push(rom);
-    if (exampleRoms.length === 3) break;
-  }
 
   // The brands people reach for, not the largest catalogues: the device
   // pages' traffic leans to these names, and a catalogue-ordered strip would
@@ -126,15 +89,6 @@ async function load() {
       roms: summary.romCount,
       coveredRoms: summary.coveredRomCount,
     },
-    // The example already shows this device, so leave it out of the list.
-    currentSupportDevices: currentSupport.filter(
-      (device) =>
-        !example ||
-        device.vendor !== example.vendor ||
-        device.codename !== example.codename,
-    ),
-    example,
-    exampleRoms,
     slides,
     roms: browseRoms,
     featuredBrands,
@@ -151,8 +105,8 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
     ...pageMeta({
       title: "Custom ROMs for your device, with sources | unrom",
       description: counts
-        ? `Device-to-ROM compatibility for ${formatNumber(counts.devices)} devices, ${formatNumber(counts.brands)} brands and ${formatNumber(counts.roms)} custom ROMs (${formatNumber(counts.coveredRoms)} with device data). Every mapping links its source.`
-        : "Device-to-ROM compatibility data, with the source behind every mapping.",
+        ? `Custom ROM support for ${formatNumber(counts.devices)} Android devices, ${formatNumber(counts.brands)} brands and ${formatNumber(counts.roms)} ROMs (${formatNumber(counts.coveredRoms)} with device data). Every match links its source.`
+        : "Custom ROM support data, with the source behind every match.",
       path: "/",
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
@@ -168,43 +122,27 @@ export async function clientLoader() {
   return load();
 }
 
-// The three facts behind the catalogue, in the order a reader needs them:
-// where a mapping comes from, how sure it is, and how fresh the build is.
-const PROVENANCE = [
-  {
-    title: "Each mapping links its source",
-    body: "Every device–ROM pair points at the page that reports it. Links built from a codename are checked before they are published.",
-  },
-  {
-    title: "Confidence is labelled",
-    body: "Curated device names carry a confidence: verified, inferred, manual or unverified, shown on the device page with the ROMs that back it.",
-  },
-  {
-    title: "Rebuilt from the sources",
-    body: "The catalogue is rebuilt from each project's snapshots, and the last build date is in the footer.",
-  },
-];
-
 export default function Home() {
-  const {
-    counts,
-    currentSupportDevices,
-    example,
-    exampleRoms,
-    slides,
-    roms,
-    featuredBrands,
-    recentBuilds,
-    groups,
-  } = useLoaderData<typeof loader>();
+  const { counts, slides, roms, featuredBrands, recentBuilds, groups } =
+    useLoaderData<typeof loader>();
 
   const [slideIndex, setSlideIndex] = useState(0);
+
+  // The feed and its directory link share one card, so they share one grid:
+  // the index is what decides the row and column rules.
+  const recentCells: Array<{ key: string; build: RecentBuild | null }> = [
+    ...recentBuilds.map((build) => ({
+      key: `${build.vendor}/${build.codename}`,
+      build,
+    })),
+    { key: "all", build: null },
+  ];
 
   return (
     <section className="flex flex-col gap-10 lg:gap-14">
       <div
         data-motion
-        className="hero-panel relative overflow-hidden rounded-3xl bg-panel p-[clamp(24px,4vw,52px)] text-panel-foreground ring-1 ring-black/[0.03] transition-colors sm:rounded-4xl lg:flex lg:min-h-[400px] lg:items-center dark:ring-white/[0.08]"
+        className="hero-panel relative overflow-hidden rounded-3xl bg-panel p-[clamp(24px,4vw,52px)] text-panel-foreground transition-colors sm:rounded-4xl lg:flex lg:min-h-[400px] lg:items-center"
       >
         <div className="grid w-full gap-8 lg:grid-cols-[minmax(0,590px)_minmax(0,1fr)]">
           <div className="flex w-full min-w-0 max-w-[590px] flex-col gap-6">
@@ -212,8 +150,8 @@ export default function Home() {
               Find the ROMs your device can run
             </h1>
             <p className="max-sm:order-3 max-w-[44ch] text-[15.5px] leading-relaxed text-panel-foreground/75 sm:text-[1.06rem]">
-              Device-to-ROM mappings taken from each project's own build pages,
-              with the source behind every one.
+              Which custom ROMs work on which devices, taken from each project's
+              own build pages — with a source link you can check.
             </p>
             {/* On phones the field follows the headline: at 320px wide the lead
                 paragraph pushed it to the bottom of the first screen. From
@@ -323,55 +261,6 @@ export default function Home() {
         </section>
       )}
 
-      <section
-        aria-labelledby="top-devices"
-        className="grid gap-x-3 gap-y-5 lg:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)]"
-      >
-        <div className="flex flex-col gap-2 self-start">
-          <h2
-            id="top-devices"
-            className="font-heading text-[1.6rem] leading-[1.1] font-extrabold tracking-[-0.035em]"
-          >
-            Devices with the widest current support
-          </h2>
-          <p className="max-w-[26ch] text-[14px] leading-relaxed text-muted-foreground">
-            Ranked by the number of projects that still publish a build in the
-            last 90 days.
-          </p>
-        </div>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {currentSupportDevices.map((device) => (
-            <li key={`${device.vendor}/${device.codename}`}>
-              <Link
-                to={`/devices/${device.vendor}/${device.codename}`}
-                prefetch="intent"
-                className="group flex h-full min-h-[56px] items-center rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="truncate text-[14.5px] font-[650]">
-                  {brandedDeviceName(device)}{" "}
-                  <span className="font-mono text-[14px] font-normal text-muted-foreground">
-                    ({device.codename})
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-          <li>
-            <Link
-              to="/devices"
-              prefetch="intent"
-              className="group flex h-full min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span className="text-[14.5px] font-[650]">All devices</span>
-              <ArrowRight
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        </ul>
-      </section>
-
       {recentBuilds.length > 0 && (
         <section
           aria-labelledby="recently-updated"
@@ -384,94 +273,81 @@ export default function Home() {
             >
               Recently updated
             </h2>
-            <p className="max-w-[26ch] text-[14px] leading-relaxed text-muted-foreground">
-              The newest build each project reports for a device, newest first.
-            </p>
           </div>
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {recentBuilds.map((build) => (
-              <li key={`${build.vendor}/${build.codename}`}>
-                <div className="group relative flex h-full min-h-[72px] flex-col justify-between gap-2 rounded-2xl border border-border bg-card p-4 transition-colors hover:border-foreground/25 focus-within:ring-3 focus-within:ring-ring/50">
-                  <span className="flex items-baseline justify-between gap-3">
-                    <Link
-                      to={`/roms/${build.romId}`}
-                      prefetch="intent"
-                      className="relative z-10 truncate text-[14.5px] font-[650] outline-none hover:text-brand focus-visible:underline"
-                    >
-                      {build.romName}
-                    </Link>
-                    <time
-                      dateTime={build.buildDate}
-                      className="shrink-0 font-mono text-[14px] text-muted-foreground"
-                    >
-                      {formatDate(build.buildDate)}
-                    </time>
-                  </span>
-                  <span className="truncate text-[14px] text-muted-foreground">
-                    for{" "}
-                    <Link
-                      to={`/devices/${build.vendor}/${build.codename}`}
-                      prefetch="intent"
-                      className="outline-none after:absolute after:inset-0 after:rounded-2xl hover:text-foreground"
-                    >
-                      {brandedDeviceName({
-                        name: build.deviceName,
-                        vendorName: build.vendorName,
-                        codename: build.codename,
-                      })}
-                    </Link>{" "}
-                    <span className="font-mono">({build.codename})</span>
-                  </span>
-                </div>
-              </li>
-            ))}
-            <li>
-              <Link
-                to="/device-groups/recently-updated"
-                prefetch="intent"
-                className="group flex h-full min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="text-[14.5px] font-[650]">
-                  Updated in the last 90 days
-                </span>
-                <ArrowRight
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-              </Link>
-            </li>
-          </ul>
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <ul className="grid grid-cols-1 sm:grid-cols-2">
+              {recentCells.map(({ key, build }, index) => {
+                // Borders draw the row and column dividers: every row but the
+                // last has a bottom rule, and the left column a right rule.
+                const lastRowStart =
+                  (Math.ceil(recentCells.length / 2) - 1) * 2;
+                const rule =
+                  index === recentCells.length - 1
+                    ? ""
+                    : index >= lastRowStart
+                      ? "border-b border-border sm:border-b-0"
+                      : "border-b border-border";
+                const divider =
+                  index % 2 === 0 && index + 1 < recentCells.length
+                    ? " sm:border-r sm:border-border"
+                    : "";
+                return (
+                  <li key={key} className={`${rule}${divider}`}>
+                    {build ? (
+                      <div className="group relative flex h-full min-h-[56px] items-center gap-3 px-4 transition-colors hover:bg-muted/40 focus-within:ring-3 focus-within:ring-ring/50 focus-within:ring-inset">
+                        <Link
+                          to={`/devices/${build.vendor}/${build.codename}`}
+                          prefetch="intent"
+                          className="min-w-0 flex-1 truncate font-[650] outline-none after:absolute after:inset-0"
+                        >
+                          {brandedDeviceName({
+                            name: build.deviceName,
+                            vendorName: build.vendorName,
+                            codename: build.codename,
+                          })}
+                        </Link>
+                        <Link
+                          to={`/roms/${build.romId}`}
+                          prefetch="intent"
+                          className="relative z-10 shrink-0 text-[14px] text-muted-foreground outline-none hover:text-brand focus-visible:underline"
+                        >
+                          {build.romName}
+                        </Link>
+                      </div>
+                    ) : (
+                      <Link
+                        to="/device-groups/recently-updated"
+                        prefetch="intent"
+                        className="group flex h-full min-h-[56px] items-center justify-between gap-3 px-4 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                      >
+                        <span className="text-[14.5px] font-[650]">
+                          Updated in the last 90 days
+                        </span>
+                        <ArrowRight
+                          className="size-4 shrink-0 text-muted-foreground"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         </section>
       )}
 
-      {/* The one real mapping, kept as proof once there are paths to act on. */}
-      {example && <ExampleMapping device={example} roms={exampleRoms} />}
-
       {roms.length > 0 && (
         <section aria-labelledby="browse-roms" className="flex flex-col gap-5">
-          <SectionHeader
-            id="browse-roms"
-            title="Custom ROMs"
-            description={
-              <>
-                <span className="font-mono text-[14px] text-foreground">
-                  {formatNumber(counts.coveredRoms)}
-                </span>{" "}
-                of{" "}
-                <span className="font-mono text-[14px] text-foreground">
-                  {formatNumber(counts.roms)}
-                </span>{" "}
-                ROMs have device data.
-              </>
-            }
-          />
+          <SectionHeader id="browse-roms" title="Custom ROMs" />
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {roms.map((rom) => (
               <li key={rom.id}>
                 <Link
                   to={`/roms/${rom.id}`}
                   prefetch="intent"
-                  className="group flex h-full min-h-0 flex-col gap-3.5 rounded-2xl border border-border bg-card p-[18px] outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[124px]"
+                  data-rom={rom.id}
+                  className="rom-card group flex h-full min-h-0 flex-col gap-3.5 rounded-2xl border border-border p-[18px] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[124px]"
                 >
                   <span className="flex items-start justify-between gap-2">
                     <RomIcon rom={rom} />
@@ -509,7 +385,7 @@ export default function Home() {
                     All {formatNumber(counts.roms)} ROMs
                   </span>
                   <span className="mt-0.5 block text-[14px] text-muted-foreground">
-                    Every project in the catalogue
+                    Every project in the index
                   </span>
                 </span>
               </Link>
@@ -518,21 +394,28 @@ export default function Home() {
         </section>
       )}
 
-      <section aria-labelledby="provenance" className="flex flex-col gap-5">
-        <SectionHeader
-          id="provenance"
-          title="Where this data comes from"
-          description="Every mapping is source-linked, and confidence is labelled."
-        />
-        <div className="grid divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          {PROVENANCE.map((item) => (
-            <div key={item.title} className="flex flex-col gap-1.5 p-6">
-              <h3 className="text-[14.5px] font-bold">{item.title}</h3>
-              <p className="text-[14px] leading-relaxed text-muted-foreground">
-                {item.body}
-              </p>
-            </div>
-          ))}
+      <section aria-labelledby="provenance">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl border border-border bg-card px-6 py-5">
+          <div className="max-w-[62ch]">
+            <h2
+              id="provenance"
+              className="font-heading text-[1.5rem] leading-[1.15] font-extrabold tracking-[-0.035em]"
+            >
+              Where this data comes from
+            </h2>
+            <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
+              Every match links the page it came from, so you can check it. The
+              list is rebuilt from each project's own sources.
+            </p>
+          </div>
+          <Link
+            to="/methodology"
+            prefetch="intent"
+            className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-medium outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            How the data works
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
@@ -543,7 +426,7 @@ export default function Home() {
               The dataset is open
             </h2>
             <p className="mt-1 text-[14px] text-muted-foreground">
-              The whole catalogue downloads as JSON or SQLite.
+              The whole dataset downloads as JSON or SQLite.
             </p>
           </div>
           <Link
@@ -601,7 +484,7 @@ function RomIcon({ rom }: { rom: RomSummary }) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-[42px] shrink-0 items-center justify-center rounded-full bg-secondary ring-1 ring-border ring-inset"
+      className="rom-card-mark flex size-[42px] shrink-0 items-center justify-center rounded-full ring-1 ring-border ring-inset"
     >
       {ROM_LOGOS[rom.id] ? (
         <RomLogo id={rom.id} className="size-[21px]" />
@@ -609,72 +492,6 @@ function RomIcon({ rom }: { rom: RomSummary }) {
         <span className="text-sm font-bold">{rom.name.charAt(0)}</span>
       )}
     </span>
-  );
-}
-
-/**
- * A real mapping from the dataset: one device, three of its ROMs and the page
- * each one was taken from. It is the home page's proof that the numbers above
- * stand for source-linked data, not just a catalogue.
- */
-function ExampleMapping({
-  device,
-  roms,
-}: {
-  device: DeviceDetail;
-  roms: DeviceDetail["roms"];
-}) {
-  const total = device.roms.length;
-
-  return (
-    <section
-      aria-labelledby="example-device"
-      className="grid gap-x-3 gap-y-5 lg:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
-    >
-      <div className="flex flex-col justify-center self-start rounded-2xl border border-border bg-secondary p-6">
-        <h2
-          id="example-device"
-          className="font-heading text-[1.6rem] leading-[1.1] font-extrabold tracking-[-0.035em]"
-        >
-          {brandedDeviceName(device)}
-        </h2>
-      </div>
-
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {roms.map((rom) => (
-          <li key={rom.id}>
-            <Link
-              to={`/roms/${rom.id}`}
-              prefetch="intent"
-              className="group flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              <span className="truncate text-[14.5px] font-[650]">
-                {rom.name}
-              </span>
-              <ArrowRight
-                className="size-4 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        ))}
-        <li>
-          <Link
-            to={`/devices/${device.vendor}/${device.codename}`}
-            prefetch="intent"
-            className="group flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <span className="text-[14.5px] font-[650]">
-              See all {formatNumber(total)} {total === 1 ? "ROM" : "ROMs"}
-            </span>
-            <ArrowRight
-              className="size-4 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </Link>
-        </li>
-      </ul>
-    </section>
   );
 }
 
@@ -691,6 +508,21 @@ function FeaturedGroup({
   const group = deviceGroup(groupId);
   if (!group || devices.length === 0) return null;
 
+  // When one project carries the group's fact for every featured device, the
+  // same ROM name repeated under each card reads as noise. State it once in
+  // the section copy and leave the cards to the devices; groups whose ROMs
+  // differ (relock) lean on their summary the same way.
+  const sharedRom = (() => {
+    if (!group.romSummary) return null;
+    const names = new Set(
+      devices.flatMap((device) => device.match.map((match) => match.romName)),
+    );
+    return names.size === 1 ? [...names][0] : null;
+  })();
+  const summary = sharedRom
+    ? group.romSummary?.replace("{rom}", sharedRom)
+    : group.summary;
+
   return (
     <section
       aria-labelledby={`group-${group.id}`}
@@ -704,7 +536,7 @@ function FeaturedGroup({
           {group.heading}
         </h2>
         <p className="max-w-[26ch] text-[14px] leading-relaxed text-muted-foreground">
-          {group.description}
+          {summary}
         </p>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
