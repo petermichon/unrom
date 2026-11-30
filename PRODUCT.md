@@ -29,8 +29,9 @@ They want a shortlist ordered by support.
 Everything else is opportunistic: the full device directory, brands, custom
 ROMs, the compatibility explorer, and the data/API. Keep them accessible and
 indexable; do not let them displace the two jobs. A secondary surface may be
-promoted or removed, but only with evidence of real use (Umami, Search
-Console, query data), not intuition.
+promoted or removed, but not on intuition. Usage analytics is deferred for now;
+until it exists, decisions follow the documented focus and the observable data,
+and are revisited when measurements are available.
 
 ## Decision rules
 
@@ -44,8 +45,9 @@ Console, query data), not intuition.
 - **Deployed URLs stay.** Navigation and labels may change, but an existing
   URL is kept, or redirected deliberately for SEO. It is not removed as
   cleanup.
-- **Evidence before promotion.** A new primary surface needs real usage data
-  (Umami, Search Console, query data), not a hunch.
+- **Evidence before promotion.** A new primary surface needs evidence, not a
+  hunch. Usage analytics (Umami, Search Console) is deferred for now; until it
+  exists, the documented focus and the observable data are the evidence.
 
 ## Pair pages
 
@@ -65,8 +67,9 @@ indexable page. The decision is a hybrid:
 - **Evidence first.** Before a pair page is published, the hardening source and
   the project status are exposed on the pair surface. A “hardened” claim without
   the project’s own link does not meet the site’s standard.
-- **Measure, then expand.** Search Console decides whether the dated pairs earn
-  more pages. Indexing all options at once is rejected as a doorway risk.
+- **Measure, then expand.** Expansion waits for usage evidence; analytics is
+  deferred for now, so the gated set stands until it exists. Indexing all
+  options at once is rejected as a doorway risk.
 
 At the 2026-11-30 snapshot: 4,392 pairs, of which 1,964 have a date, relock or
 hardening, and 2,428 have only a reference. Those numbers decide the initial
@@ -76,3 +79,6 @@ indexable set, not the ambition.
 
 Install instructions, Play Integrity and banking status, hardware or price
 advice. The dataset does not support them, and they are separate products.
+
+Usage analytics (Umami, Google Search Console) is deferred: no
+analytics-driven promotion or demotion until it returns.
