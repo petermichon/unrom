@@ -104,9 +104,6 @@ code (`server/src/ingest/sources.ts` for fetchers,
       source on the API and the ROM page needs a contract decision (a field on
       the ROM or a separate source-health resource).
 
-- [ ] Date the frozen rosters before their claims can count again. See
-      [Parked](#parked): the snapshots name a branch, not a date.
-
 Site crawl (2026-11-30): a breadth-first crawl from `/` reached every
 `/sitemap-pages.xml`, `/sitemap-devices.xml`, `/sitemap-brands.xml` and
 `/sitemap-roms.xml` URL within three links. Device pages divide 850 at depth 2
@@ -705,7 +702,8 @@ for microG (446), the frozen `/e/OS` CI snapshots (599) and DerpFest's index
 mappings are observed.
 
 Class B is checked by `npm run check:references --workspace server` (part of
-`bash scripts/refresh-data.sh`, which commits the result). It probes every`derived` URL; **404/410 means dead** and the build drops the citation, because
+`bash scripts/refresh-data.sh`, which commits the result). It probes every
+`derived` URL; **404/410 means dead** and the build drops the citation, because
 an unverifiable citation is worse than none. 403/429/5xx/timeouts are unknown
 and never demote. Results are committed
 in `server/reference-overrides.json`; the build consumes them offline. A URL the
