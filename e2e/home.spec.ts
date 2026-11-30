@@ -1,28 +1,31 @@
 import { expect, test } from "@playwright/test";
 
-test("featured groups lead, then the device finder", async ({ page }) => {
+test("the most supported path leads, then the device finder", async ({
+  page,
+}) => {
   await page.goto("/");
 
   const hero = await page.locator(".hero-panel").boundingBox();
-  const hardened = await page
-    .locator("section[aria-labelledby='group-hardened']")
-    .boundingBox();
-  const relock = await page
-    .locator("section[aria-labelledby='group-relock-supported']")
+  const most = await page
+    .locator("section[aria-labelledby='most-supported']")
     .boundingBox();
   const finder = await page
     .locator("section[aria-labelledby='find-device']")
     .boundingBox();
 
   expect(hero).not.toBeNull();
-  expect(hardened).not.toBeNull();
-  expect(relock).not.toBeNull();
+  expect(most).not.toBeNull();
   expect(finder).not.toBeNull();
-  if (!hero || !hardened || !relock || !finder) return;
+  if (!hero || !most || !finder) return;
 
-  expect(hardened.y).toBeGreaterThan(hero.y + hero.height);
-  expect(relock.y).toBeGreaterThan(hardened.y);
-  expect(finder.y).toBeGreaterThan(relock.y);
+  expect(most.y).toBeGreaterThan(hero.y + hero.height);
+  expect(finder.y).toBeGreaterThan(most.y);
+  await expect(
+    page.getByRole("link", { name: "See the most supported devices" }),
+  ).toHaveAttribute("href", "/choose-device");
+  await expect(
+    page.getByRole("link", { name: /See all [\d,]+ devices/ }),
+  ).toHaveAttribute("href", "/choose-device");
   await expect(
     page.getByRole("link", { name: /All [\d,]+ brands/ }).first(),
   ).toHaveAttribute("href", "/brands");

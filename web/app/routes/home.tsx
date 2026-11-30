@@ -9,12 +9,11 @@ import { MENU_ROMS } from "@/lib/nav";
 import { StatusPill } from "@/components/StatusPill";
 import {
   fetchBrands,
-  fetchDevicesPage,
+  fetchCurrentSupportDevices,
   fetchRecentBuilds,
   fetchRomSummaries,
   fetchSummary,
 } from "@/lib/data";
-import { deviceGroup } from "@/lib/device-groups";
 import { brandedDeviceName } from "@/lib/devices";
 import {
   errorMeta,
@@ -26,34 +25,24 @@ import { VENDOR_MARKS } from "@/lib/vendor-marks";
 import { formatNumber } from "@/lib/utils";
 import type {
   BrandSummary,
-  BrowseDevice,
+  CurrentSupportDevice,
   RecentBuild,
   RomSummary,
 } from "@/lib/types";
 import type { Route } from "./+types/home";
 
 async function load() {
-  const [summary, roms, brands, recentBuilds] = await Promise.all([
-    fetchSummary(),
-    fetchRomSummaries().catch(() => [] as RomSummary[]),
-    fetchBrands().catch(() => [] as BrandSummary[]),
-    fetchRecentBuilds(3).catch(() => [] as RecentBuild[]),
-  ]);
-
-  const [hardened, relockSupported] = await Promise.all([
-    fetchDevicesPage({
-      hardened: true,
-      sort: "roms",
-      limit: 3,
-      offset: 0,
-    }).catch(() => ({ devices: [] as BrowseDevice[], total: 0 })),
-    fetchDevicesPage({
-      relock: "supported",
-      sort: "roms",
-      limit: 3,
-      offset: 0,
-    }).catch(() => ({ devices: [] as BrowseDevice[], total: 0 })),
-  ]);
+  const [summary, roms, brands, recentBuilds, mostSupported] =
+    await Promise.all([
+      fetchSummary(),
+      fetchRomSummaries().catch(() => [] as RomSummary[]),
+      fetchBrands().catch(() => [] as BrandSummary[]),
+      fetchRecentBuilds(3).catch(() => [] as RecentBuild[]),
+      fetchCurrentSupportDevices({ limit: 3 }).catch(() => ({
+        devices: [] as CurrentSupportDevice[],
+        total: 0,
+      })),
+    ]);
 
   // The ROMs the hero phone steps through, led by the hardened build.
   const slides = ["grapheneos", "eos", "lineageos"]
@@ -93,7 +82,7 @@ async function load() {
     roms: browseRoms,
     featuredBrands,
     recentBuilds,
-    groups: { hardened, relockSupported },
+    mostSupported,
   };
 }
 
@@ -123,7 +112,7 @@ export async function clientLoader() {
 }
 
 export default function Home() {
-  const { counts, slides, roms, featuredBrands, recentBuilds, groups } =
+  const { counts, slides, roms, featuredBrands, recentBuilds, mostSupported } =
     useLoaderData<typeof loader>();
 
   const [slideIndex, setSlideIndex] = useState(0);
@@ -160,6 +149,17 @@ export default function Home() {
             <div className="max-sm:order-2 max-w-[540px]">
               <DeviceSearch />
             </div>
+            <p className="max-sm:order-4 text-[14px] text-panel-foreground/75">
+              Choosing a phone?{" "}
+              <Link
+                to="/choose-device"
+                prefetch="intent"
+                className="font-semibold text-panel-foreground underline underline-offset-4 outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                See the most supported devices
+              </Link>
+              .
+            </p>
           </div>
 
           {slides.length > 0 && (
@@ -182,15 +182,9 @@ export default function Home() {
         )}
       </div>
 
-      <FeaturedGroup
-        groupId="hardened"
-        devices={groups.hardened.devices}
-        total={groups.hardened.total}
-      />
-      <FeaturedGroup
-        groupId="relock-supported"
-        devices={groups.relockSupported.devices}
-        total={groups.relockSupported.total}
+      <MostSupportedSection
+        devices={mostSupported.devices}
+        total={mostSupported.total}
       />
 
       {/* The first step after the promise: a brand grid catches the visitor
@@ -495,48 +489,30 @@ function RomIcon({ rom }: { rom: RomSummary }) {
   );
 }
 
-/** A device group surfaced on the home page: a few devices, then its index. */
-function FeaturedGroup({
-  groupId,
+/** The second job on the home page: a preview of the support ranking. */
+function MostSupportedSection({
   devices,
   total,
 }: {
-  groupId: string;
-  devices: BrowseDevice[];
+  devices: CurrentSupportDevice[];
   total: number;
 }) {
-  const group = deviceGroup(groupId);
-  if (!group || devices.length === 0) return null;
-
-  // When one project carries the group's fact for every featured device, the
-  // same ROM name repeated under each card reads as noise. State it once in
-  // the section copy and leave the cards to the devices; groups whose ROMs
-  // differ (relock) lean on their summary the same way.
-  const sharedRom = (() => {
-    if (!group.romSummary) return null;
-    const names = new Set(
-      devices.flatMap((device) => device.match.map((match) => match.romName)),
-    );
-    return names.size === 1 ? [...names][0] : null;
-  })();
-  const summary = sharedRom
-    ? group.romSummary?.replace("{rom}", sharedRom)
-    : group.summary;
+  if (devices.length === 0) return null;
 
   return (
     <section
-      aria-labelledby={`group-${group.id}`}
+      aria-labelledby="most-supported"
       className="grid gap-x-3 gap-y-5 lg:gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.15fr)]"
     >
       <div className="flex flex-col gap-2 self-start">
         <h2
-          id={`group-${group.id}`}
+          id="most-supported"
           className="font-heading text-[1.6rem] leading-[1.1] font-extrabold tracking-[-0.035em]"
         >
-          {group.heading}
+          Most supported devices
         </h2>
         <p className="max-w-[26ch] text-[14px] leading-relaxed text-muted-foreground">
-          {summary}
+          Ranked by active projects with a build in the last 90 days.
         </p>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -547,10 +523,16 @@ function FeaturedGroup({
               prefetch="intent"
               className="group flex h-full min-h-[56px] items-center rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              <span className="truncate text-[14.5px] font-[650]">
-                {brandedDeviceName(device)}{" "}
-                <span className="font-mono text-[14px] font-normal text-muted-foreground">
-                  ({device.codename})
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className="truncate text-[14.5px] font-[650]">
+                  {brandedDeviceName(device)}{" "}
+                  <span className="font-mono text-[14px] font-normal text-muted-foreground">
+                    ({device.codename})
+                  </span>
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {formatNumber(device.romCount)} current{" "}
+                  {device.romCount === 1 ? "ROM" : "ROMs"}
                 </span>
               </span>
             </Link>
@@ -558,7 +540,7 @@ function FeaturedGroup({
         ))}
         <li>
           <Link
-            to={group.path}
+            to="/choose-device"
             prefetch="intent"
             className="group flex h-full min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
           >

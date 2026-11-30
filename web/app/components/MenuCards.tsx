@@ -1,6 +1,7 @@
 import {
   Database,
   FileText,
+  Layers,
   LayoutGridCircles,
   Link2,
   Package,
@@ -50,6 +51,13 @@ export function BrowseMenuCards({ onNavigate, className }: MenuCardsProps) {
         title="ROM compatibility"
         subtitle="Every device–ROM option"
         icon={<Link2 className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/device-groups"
+        title="Device groups"
+        subtitle="Hardened, relock and recent"
+        icon={<Layers className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
         onNavigate={onNavigate}
       />
       <PanelCard
