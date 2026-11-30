@@ -38,20 +38,10 @@ stated support end, matched from the committed `server/vendor-support.json`
 on the vendor's own domain are published; Pixel is absent because its entries
 cite Wikipedia. 652 devices have a date (Samsung 545, Motorola 94, OnePlus 8,
 Fairphone 5). A missing date means untracked, not unsupported, and region,
-carrier or model variant can change it.
+carrier or model variant can change it. `bash scripts/refresh-data.sh` fetches
+the snapshot, fails when it is older than 30 days, and exports the dates in
+`unrom.json`.
 
-- [ ] Keep vendor support dates fresh. `npm run vendor:support` rewrites the
-      snapshot, but nothing schedules it and `check:sources` does not read it.
-      Add it to the refresh path and fail when the snapshot is older than the
-      interval the sources justify. The page shows `checkedAt`, so decay is
-      visible, but only to a reader who looks.
-- [ ] Publish vendor support in the JSON export. The SQLite file and
-      `/api/devices/{vendor}/{codename}` carry it; `unrom.json` does not, so a
-      consumer of the JSON download cannot get a fact the site shows.
-- [ ] Probe install-guide links. LineageOS, CalyxOS and /e/OS guides are built
-      from codenames; if a project moves one, every pair page keeps a dead link
-      until a reader reports it. Check one known device per project in the
-      refresh, and remove the template when it stops resolving.
 - [ ] Emit a vendor-support match report. 652 devices matched; 61 entries had no
       vendor link and many Samsung and Motorola labels did not match a catalogue
       name. Record the near misses and the reason, then curate an alias only
@@ -97,12 +87,15 @@ were the whole.
       then decide from those whether a page or the data page is under-discovered
       or correctly niche. Deferred: usage analytics is on hold until further
       notice (see `PRODUCT.md`).
-      Install router (2026-12-01): `/install` is the device-first router — search, device
-      page, ROM page, then the project's own guide. unrom publishes no steps. A pair
-      page links the per-device guide for LineageOS, CalyxOS and /e/OS, whose guide
-      addresses are stable and codename-based; a project without one gets no link
-      rather than a guessed address. The "router, never steps" rule is in
-      [`PRODUCT.md`](./PRODUCT.md).
+
+Install router (2026-12-01): `/install` is the device-first router — search,
+device page, ROM page, then the project's own guide. unrom publishes no steps. A
+pair page links the per-device guide for LineageOS, CalyxOS and /e/OS, whose
+guide addresses are stable and codename-based; a project without one gets no
+link rather than a guessed address. `bash scripts/refresh-data.sh` probes one
+guide per project and fails on 404/410. The "router, never steps" rule is in
+[`PRODUCT.md`](./PRODUCT.md).
+
 - [ ] Add ROM-vs-ROM comparison pages only where the data supports one.
       "GrapheneOS vs CalyxOS" is answered by shops, blogs and Reddit because no
       project page does. Generate a page only for pairs that share enough

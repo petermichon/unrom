@@ -159,6 +159,23 @@ test("an unofficial build keeps its label through the API", async ({
   );
 });
 
+test("the JSON export carries vendor support dates", async ({ request }) => {
+  type Export = {
+    vendorSupport: {
+      vendor: string;
+      codename: string;
+      endsAt: string;
+    }[];
+  };
+  const body = (await (await request.get("/api/export/json")).json()) as Export;
+  expect(Array.isArray(body.vendorSupport)).toBe(true);
+  expect(
+    body.vendorSupport.find(
+      (row) => row.vendor === "fairphone" && row.codename === "FP5",
+    )?.endsAt,
+  ).toBe("2031-09-14");
+});
+
 test("a pair exposes the project's install guide when it has one", async ({
   request,
 }) => {

@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { matchVendorSupport } from "../src/data/vendor-support.ts";
+import {
+  matchVendorSupport,
+  auditVendorSupport,
+} from "../src/data/vendor-support.ts";
 import type { VendorSupportSnapshot } from "../src/data/vendor-support.ts";
 
 const snapshot: VendorSupportSnapshot = {
@@ -44,6 +47,13 @@ const snapshot: VendorSupportSnapshot = {
         label: "Galaxy A16",
         eol: "2031-11-20",
         link: "https://doc.samsungmobile.com/a16-other",
+      },
+    ],
+    motorola: [
+      {
+        label: "Moto G",
+        eol: "2029-04-30",
+        link: "https://en-us.support.motorola.com/g",
       },
     ],
   },
@@ -89,4 +99,30 @@ test("a non-Latin variant is left unrecorded rather than stripped to a match", (
     matchVendorSupport(snapshot, "oneplus", "OnePlus 11 5G 中国版"),
     null,
   );
+});
+
+test("the snapshot audit accepts a fresh, complete snapshot", () => {
+  const audit = auditVendorSupport(
+    snapshot,
+    new Date("2026-12-05T00:00:00.000Z"),
+    30,
+  );
+  assert.deepEqual(audit.problems, []);
+  assert.equal(audit.ageDays, 4);
+});
+
+test("the snapshot audit fails when it goes stale or loses a product", () => {
+  const stale = auditVendorSupport(
+    snapshot,
+    new Date("2027-02-01T00:00:00.000Z"),
+    30,
+  );
+  assert.ok(stale.problems.some((problem) => problem.includes("days old")));
+
+  const missing = auditVendorSupport(
+    { ...snapshot, products: { ...snapshot.products, fairphone: [] } },
+    new Date("2026-12-05T00:00:00.000Z"),
+    30,
+  );
+  assert.ok(missing.problems.some((problem) => problem.includes("fairphone")));
 });

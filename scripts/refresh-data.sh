@@ -87,7 +87,7 @@ only_snapshots() {
   touched="$(git diff --name-only "${upstream}...HEAD")"
   [ -n "$touched" ] || return 1
   if printf '%s\n' "$touched" | grep -Ev \
-    '^(data/|server/reference-overrides\.json$|server/source-health\.json$)' >/dev/null; then
+    '^(data/|server/reference-overrides\.json$|server/source-health\.json$|server/vendor-support\.json$)' >/dev/null; then
     return 1
   fi
   return 0
@@ -155,8 +155,21 @@ set -e
 if [ "$observed_status" -ne 0 ]; then
   log "observed reference check failed; a citation no longer resolves"
 fi
+
+vendor_log="$(mktemp "${TMPDIR:-/tmp}/unrom-vendor.XXXXXX")"
+trap 'rm -f "$ingest_log" "$references_log" "$observed_log" "$vendor_log"' EXIT
+
+log "refreshing vendor support dates"
+set +e
+npm run vendor:support 2>&1 | tee "$vendor_log"
+vendor_fetch_status=${PIPESTATUS[0]}
+set -e
+if [ "$vendor_fetch_status" -ne 0 ]; then
+  log "vendor support fetch failed; keeping the previous snapshot"
+fi
+
 # Keep the committed reports Prettier-clean for `npm run verify`.
-for report in server/reference-overrides.json server/source-health.json; do
+for report in server/reference-overrides.json server/source-health.json server/vendor-support.json; do
   if [ -f "$report" ]; then
     npx --no-install prettier --write "$report" >/dev/null
   fi
@@ -177,28 +190,53 @@ if [ "$health_status" -ne 0 ]; then
   log "source health check failed; the snapshots that refreshed are still published"
 fi
 
-# A dead citation and a quiet source are both failures worth a non-zero exit, so
-# the scheduler can tell a complete refresh from one that published bad claims.
+log "checking vendor support freshness"
+set +e
+npm run check:vendor-support
+vendor_status=$?
+set -e
+if [ "$vendor_status" -ne 0 ]; then
+  log "vendor support check failed; the page shows the snapshot's checked date"
+fi
+
+log "checking install guide links"
+set +e
+npm run check:install-guides
+guides_status=$?
+set -e
+if [ "$guides_status" -ne 0 ]; then
+  log "install guide check failed; a linked guide no longer resolves"
+fi
+
+# A dead citation, a quiet source, a stale vendor snapshot and a dead install
+# guide are all failures worth a non-zero exit, so the scheduler can tell a
+# complete refresh from one that published bad claims.
 refresh_status=$health_status
 if [ "$observed_status" -ne 0 ]; then
   refresh_status=$observed_status
 fi
+if [ "$vendor_status" -ne 0 ]; then
+  refresh_status=$vendor_status
+fi
+if [ "$guides_status" -ne 0 ]; then
+  refresh_status=$guides_status
+fi
 
-if [ -z "$(git status --porcelain -- data/ server/reference-overrides.json server/source-health.json)" ]; then
+if [ -z "$(git status --porcelain -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json)" ]; then
   log "no snapshot changes; nothing to commit"
   exit "$refresh_status"
 fi
 
 if [ "$do_commit" = 0 ]; then
   log "changed files"
-  git status --short -- data/ server/reference-overrides.json server/source-health.json
+  git status --short -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
   log "refresh complete; nothing committed (--no-commit)"
   exit "$refresh_status"
 fi
 
 log "committing data changes"
-git add -- data/ server/reference-overrides.json server/source-health.json
-git commit -s -m "chore(data): refresh source snapshots" -- data/ server/reference-overrides.json server/source-health.json
+git add -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
+git commit -s -m "chore(data): refresh source snapshots" -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
 
 if [ "$do_push" = 1 ]; then
   log "pushing"
@@ -213,5 +251,11 @@ if [ "$health_status" -ne 0 ]; then
 fi
 if [ "$observed_status" -ne 0 ]; then
   log "published, but at least one observed citation no longer resolves (see above)"
+fi
+if [ "$vendor_status" -ne 0 ]; then
+  log "published, but the vendor-support snapshot is stale or malformed (see above)"
+fi
+if [ "$guides_status" -ne 0 ]; then
+  log "published, but a linked install guide no longer resolves (see above)"
 fi
 exit "$refresh_status"

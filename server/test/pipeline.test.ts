@@ -1249,6 +1249,17 @@ test("a device carries the vendor's stated support end", () => {
     // A date cited only by Wikipedia is not published as a vendor statement.
     assert.equal(api.getDevice("google", "cheetah")?.vendorSupport, null);
 
+    // The JSON export carries the same fact without a per-device request.
+    assert.deepEqual(api.listVendorSupport(), [
+      {
+        vendor: "fairphone",
+        codename: "FP5",
+        endsAt: "2031-09-14",
+        sourceUrl: "https://support.fairphone.com/5",
+        checkedAt: "2026-11-30",
+      },
+    ]);
+
     api.close();
   } finally {
     rmSync(dir, { recursive: true, force: true });

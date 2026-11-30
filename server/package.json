@@ -14,6 +14,8 @@
     "check:references": "node --disable-warning=ExperimentalWarning src/build/check-references.ts",
     "check:observed": "node --disable-warning=ExperimentalWarning src/build/check-observed.ts",
     "check:sources": "node --disable-warning=ExperimentalWarning src/build/check-sources.ts",
+    "check:vendor-support": "node --disable-warning=ExperimentalWarning src/build/check-vendor-support.ts",
+    "check:install-guides": "node --disable-warning=ExperimentalWarning src/build/check-install-guides.ts",
     "vendor:support": "node --disable-warning=ExperimentalWarning src/build/fetch-vendor-support.ts",
     "registry:suggest": "node --disable-warning=ExperimentalWarning src/build/registry-suggest.ts",
     "export:json": "node --disable-warning=ExperimentalWarning src/build/export-json.ts",

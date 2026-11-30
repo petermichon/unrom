@@ -83,6 +83,75 @@ function isVendorLink(vendor: string, link: string | null): link is string {
   }
 }
 
+/** The vendors whose snapshots the refresh expects to see. */
+export const VENDOR_SUPPORT_VENDORS = [
+  "google",
+  "oneplus",
+  "fairphone",
+  "motorola",
+  "samsung",
+] as const;
+
+export interface VendorSupportAudit {
+  /** Whole days since the snapshot was fetched; null when the date is invalid. */
+  ageDays: number | null;
+  /** Everything wrong with the snapshot, in report order. */
+  problems: string[];
+}
+
+/**
+ * Freshness and shape of the committed snapshot. A support end date is only
+ * useful while the page it came from is current, and a product that silently
+ * disappears from the fetch is a parser break, not a vendor decision.
+ */
+export function auditVendorSupport(
+  snapshot: VendorSupportSnapshot,
+  now: Date,
+  maxAgeDays: number,
+): VendorSupportAudit {
+  const problems: string[] = [];
+  const fetchedAt = Date.parse(snapshot.fetchedAt);
+  let ageDays: number | null = null;
+
+  if (Number.isNaN(fetchedAt)) {
+    problems.push("snapshot has no valid fetchedAt");
+  } else {
+    ageDays = Math.floor((now.getTime() - fetchedAt) / 86_400_000);
+    if (ageDays > maxAgeDays) {
+      problems.push(
+        `snapshot is ${ageDays} days old (last fetch ${snapshot.fetchedAt}); allowed ${maxAgeDays}`,
+      );
+    }
+  }
+
+  if (
+    !snapshot.products ||
+    typeof snapshot.products !== "object" ||
+    Array.isArray(snapshot.products)
+  ) {
+    problems.push("snapshot has no products object");
+    return { ageDays, problems };
+  }
+
+  for (const vendor of VENDOR_SUPPORT_VENDORS) {
+    const entries = snapshot.products[vendor];
+    if (!Array.isArray(entries) || entries.length === 0) {
+      problems.push(`${vendor}: no entries`);
+      continue;
+    }
+    const malformed = entries.filter(
+      (entry) =>
+        typeof entry?.label !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(entry?.eol ?? ""),
+    );
+    if (malformed.length > 0) {
+      problems.push(`${vendor}: ${malformed.length} malformed entr(ies)`);
+    }
+  }
+
+  return { ageDays, problems };
+}
+
 /**
  * The matched entry, or null when the name does not match exactly, no entry
  * cites the vendor, or two entries disagree about the date.

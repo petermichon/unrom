@@ -175,6 +175,12 @@ export interface VendorSupport {
   checkedAt: string;
 }
 
+/** A vendor support date keyed to the device it belongs to, for the export. */
+export interface VendorSupportRecord extends VendorSupport {
+  vendor: string;
+  codename: string;
+}
+
 /** A vendor's official position on unlocking its devices' bootloaders. */
 export type BootloaderPolicyStatus =
   "supported" | "conditional" | "unsupported" | "unknown";

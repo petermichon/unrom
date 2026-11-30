@@ -298,6 +298,7 @@ export default function DataRoute() {
               <li>ROMs and their status.</li>
               <li>Device–ROM matches with a source link.</li>
               <li>Vendor bootloader-unlock policies, with a source link.</li>
+              <li>Vendor support end dates, where the vendor states one.</li>
             </ul>
           </div>
           <div className="flex flex-col gap-1">
@@ -317,6 +318,10 @@ export default function DataRoute() {
                 For the projects that document it: that their builds include the
                 Android security updates, and which exploit protections they
                 ship.
+              </li>
+              <li>
+                The source&apos;s own official/unofficial statement per build,
+                and the vendor&apos;s support end date with its source.
               </li>
               <li>How sure each name is, and the sources behind it.</li>
             </ul>

@@ -30,6 +30,7 @@ import type {
   Summary,
   ReferenceKind,
   VendorSupport,
+  VendorSupportRecord,
 } from "@unrom/contract";
 
 import {
@@ -1164,6 +1165,26 @@ export function createApi(dbPath: string) {
     return buildRom(rom, edges, deviceByKey, romCountByDevice, variantsByMain);
   }
 
+  /** Every device with a vendor-stated support end, for the JSON export. */
+  function listVendorSupport(): VendorSupportRecord[] {
+    return db
+      .select()
+      .from(devices)
+      .where(isNotNull(devices.vendorSupport))
+      .all()
+      .flatMap((device) => {
+        const support = parseVendorSupport(device.vendorSupport);
+        return support
+          ? [{ vendor: device.vendor, codename: device.codename, ...support }]
+          : [];
+      })
+      .sort(
+        (a, b) =>
+          a.vendor.localeCompare(b.vendor) ||
+          a.codename.localeCompare(b.codename),
+      );
+  }
+
   function listMappings(): Mapping[] {
     const names = romNames();
     const deviceByKey = new Map(
@@ -1652,6 +1673,7 @@ export function createApi(dbPath: string) {
     listOptionsPage,
     search,
     listMappings,
+    listVendorSupport,
     listVariants,
     getMeta,
     close: () => sqlite.close(),
