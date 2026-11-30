@@ -178,6 +178,19 @@ export interface Summary {
 }
 
 /**
+ * A device ranked by how many projects still build for it, rather than by the
+ * full support count (which includes dormant ports). One row per device.
+ */
+export interface CurrentSupportDevice {
+  vendor: string;
+  vendorName: string;
+  codename: string;
+  name: string | null;
+  /** Distinct active projects with a build in the last 90 days. */
+  romCount: number;
+}
+
+/**
  * One device's newest build, for the home page's freshness list. One row per
  * device: when several projects report the same newest date, the first ROM by
  * name carries it.

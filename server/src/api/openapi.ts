@@ -572,6 +572,23 @@ const romSummarySchema = {
   },
 };
 
+const currentSupportDeviceSchema = {
+  type: "object",
+  required: ["vendor", "vendorName", "codename", "name", "romCount"],
+  properties: {
+    vendor: { type: "string" },
+    vendorName: { type: "string" },
+    codename: { type: "string" },
+    name: { ...nullableString, description: "Primary marketing name." },
+    romCount: {
+      type: "integer",
+      minimum: 0,
+      description:
+        "Distinct active projects with a build for the device in the last 90 days.",
+    },
+  },
+};
+
 const recentBuildSchema = {
   type: "object",
   required: [
@@ -921,6 +938,32 @@ export const openapi = {
         },
       },
     },
+    "/api/devices/current-support": {
+      get: {
+        tags: ["devices"],
+        summary: "Devices with the widest current support",
+        description:
+          "Ranked by distinct active projects that report a build for the " +
+          "device in the last 90 days, so dormant ports do not count. " +
+          "`limit` defaults to 6 (max 50).",
+        operationId: "listCurrentSupportDevices",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 50, default: 6 },
+          },
+        ],
+        responses: {
+          200: jsonResponse({
+            type: "array",
+            items: { $ref: "#/components/schemas/CurrentSupportDevice" },
+          }),
+          400: badRequest,
+        },
+      },
+    },
     "/api/registry": {
       get: {
         tags: ["registry"],
@@ -1052,6 +1095,7 @@ export const openapi = {
       RomSummary: romSummarySchema,
       Summary: summarySchema,
       RecentBuild: recentBuildSchema,
+      CurrentSupportDevice: currentSupportDeviceSchema,
       SearchResponse: searchResponseSchema,
       DeviceDetail: deviceDetailSchema,
       BootloaderPolicy: bootloaderPolicySchema,

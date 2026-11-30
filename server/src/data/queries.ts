@@ -7,6 +7,7 @@ import type {
   BootloaderPolicyStatus,
   BrandSummary,
   BrowseDevice,
+  CurrentSupportDevice,
   BuildInfo,
   DeviceDetail,
   DeviceVariant,
@@ -1137,6 +1138,55 @@ export function createApi(dbPath: string) {
   }
 
   /**
+   * Devices with the widest current support: distinct active projects that
+   * report a build for the device in the last 90 days. A device with many
+   * dormant ports does not outrank one several projects still build for.
+   */
+  function listCurrentSupportDevices(limit = 6): CurrentSupportDevice[] {
+    const cap = Math.min(Math.max(1, Math.trunc(limit)), 50);
+    const current = sql<number>`count(distinct ${romDevices.romId})`.as(
+      "current_support",
+    );
+    const rows = db
+      .select({
+        vendor: devices.vendor,
+        codename: devices.codename,
+        name: devices.name,
+        current,
+      })
+      .from(devices)
+      .innerJoin(
+        romDevices,
+        and(
+          eq(romDevices.vendor, devices.vendor),
+          eq(romDevices.codename, devices.codename),
+        ),
+      )
+      .innerJoin(roms, eq(roms.id, romDevices.romId))
+      .where(
+        and(
+          eq(roms.status, "active"),
+          sql`${romDevices.buildDate} >= date('now', '-90 days')`,
+        ),
+      )
+      .groupBy(devices.vendor, devices.codename, devices.name)
+      .orderBy(
+        desc(current),
+        asc(sql`lower(coalesce(${devices.name}, ${devices.codename}))`),
+      )
+      .limit(cap)
+      .all();
+
+    return rows.map((row) => ({
+      vendor: row.vendor,
+      vendorName: vendorName(row.vendor),
+      codename: row.codename,
+      name: row.name,
+      romCount: Number(row.current),
+    }));
+  }
+
+  /**
    * One row per device with the newest build date any project reports for it.
    * The home page uses it as the freshness signal: a static support list cannot
    * answer "is this still maintained?".
@@ -1281,6 +1331,7 @@ export function createApi(dbPath: string) {
     getRom,
     getSummary,
     listRecentBuilds,
+    listCurrentSupportDevices,
     search,
     listMappings,
     listVariants,

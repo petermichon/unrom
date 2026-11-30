@@ -123,6 +123,7 @@ app.get("/api", (c) =>
       "GET /api/summary",
       "GET /api/devices?q=&vendor=&letter=&limit=&offset=&all=",
       "GET /api/devices/letters",
+      "GET /api/devices/current-support?limit=",
       "GET /api/builds/recent?limit=",
       "GET /api/brands",
       "GET /api/bootloader-policies",
@@ -158,6 +159,16 @@ app.get("/api/meta", (c) => c.json(api.getMeta()));
 app.get("/api/summary", (c) => c.json(api.getSummary()));
 
 app.get("/api/devices/letters", (c) => c.json(api.letterCounts()));
+
+// Devices with the widest current support, not the widest historical roster.
+app.get("/api/devices/current-support", (c) => {
+  const raw = c.req.query("limit");
+  const limit = raw === undefined ? 6 : Number(raw);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
+    return c.json({ error: `invalid limit: ${raw}` }, 400);
+  }
+  return c.json(api.listCurrentSupportDevices(limit));
+});
 
 // The home page's freshness list: one row per device, newest build first.
 app.get("/api/builds/recent", (c) => {

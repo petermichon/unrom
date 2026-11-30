@@ -11,6 +11,7 @@ const CACHED_PATHS = [
   "/api/bootloader-policies",
   "/api/roms/summary",
   "/api/builds/recent",
+  "/api/devices/current-support",
 ];
 
 test("dataset endpoints carry cache validators", async ({ request }) => {
@@ -109,4 +110,23 @@ test("recent builds are one per device, newest first", async ({ request }) => {
   }
 
   expect((await request.get("/api/builds/recent?limit=0")).status()).toBe(400);
+});
+
+test("current support counts active recent builds", async ({ request }) => {
+  type Device = { vendor: string; codename: string; romCount: number };
+  const response = await request.get("/api/devices/current-support?limit=10");
+  expect(response.ok()).toBe(true);
+  const devices = (await response.json()) as Device[];
+  expect(devices.length).toBeGreaterThan(0);
+
+  const counts = devices.map((device) => device.romCount);
+  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  for (const device of devices) expect(device.romCount).toBeGreaterThan(0);
+
+  const keys = devices.map((device) => `${device.vendor}/${device.codename}`);
+  expect(new Set(keys).size).toBe(keys.length);
+
+  expect(
+    (await request.get("/api/devices/current-support?limit=0")).status(),
+  ).toBe(400);
 });

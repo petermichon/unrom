@@ -2,6 +2,7 @@ import type {
   BootloaderPolicy,
   BrandSummary,
   BrowseDevice,
+  CurrentSupportDevice,
   DeviceDetail,
   LetterSummary,
   Meta,
@@ -101,6 +102,15 @@ export function fetchSummary(): Promise<Summary> {
 /** One row per device, newest build first (the home page's freshness list). */
 export function fetchRecentBuilds(limit = 6): Promise<RecentBuild[]> {
   return get<RecentBuild[]>(`/api/builds/recent?limit=${limit}`);
+}
+
+/** Devices ranked by active projects with a build in the last 90 days. */
+export function fetchCurrentSupportDevices(
+  limit = 6,
+): Promise<CurrentSupportDevice[]> {
+  return get<CurrentSupportDevice[]>(
+    `/api/devices/current-support?limit=${limit}`,
+  );
 }
 
 /** The API's own index, used by the data page to list endpoints. */
