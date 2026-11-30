@@ -1062,6 +1062,68 @@ test("the hardened filter keeps documented ROMs on relockable devices", () => {
   }
 });
 
+test("the options index lists device–ROM pairs and filters them", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    buildDatabase(
+      [
+        buildRecord({
+          romId: "grapheneos",
+          romName: "GrapheneOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+        }),
+        buildRecord({
+          romId: "calyxos",
+          romName: "CalyxOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+        }),
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "heart",
+          name: "Lenovo Z5 Pro GT",
+          brand: "Lenovo",
+        }),
+      ],
+      dbPath,
+    );
+    const api = createApi(dbPath);
+
+    const all = api.listOptionsPage({});
+    assert.equal(all.total, 3);
+    assert.deepEqual(
+      all.options.map((option) => `${option.codename}/${option.romId}`).sort(),
+      ["heart/lineageos", "tokay/calyxos", "tokay/grapheneos"],
+    );
+
+    const hardened = api.listOptionsPage({ hardened: true });
+    assert.equal(hardened.total, 1);
+    assert.equal(hardened.options[0]?.romId, "grapheneos");
+    assert.equal(hardened.options[0]?.hardened, true);
+
+    const relock = api.listOptionsPage({ relock: "supported" });
+    assert.ok(relock.total > 0);
+    assert.ok(
+      relock.options.every((option) => option.relock?.status === "supported"),
+    );
+
+    // Pagination reports the filtered total, not the page length.
+    const page = api.listOptionsPage({ limit: 1, offset: 1 });
+    assert.equal(page.options.length, 1);
+    assert.equal(page.total, 3);
+
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("renamed codenames resolve to the canonical device", async () => {
   const records = await parseAllSources();
   const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));

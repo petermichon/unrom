@@ -2,12 +2,13 @@ import {
   DIRECTORY_PAGE_SIZE,
   fetchBrands,
   fetchDevicesPage,
+  fetchOptionsPage,
   fetchRoms,
   fetchRomSummaries,
   fetchSummary,
 } from "@/lib/data";
 
-export type NavKind = "devices" | "brands" | "roms";
+export type NavKind = "devices" | "brands" | "roms" | "compatibility";
 
 export interface NavItem {
   to: string;
@@ -17,6 +18,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { to: "/devices", label: "Devices", kind: "devices" },
+  { to: "/rom-compatibility", label: "Compatibility", kind: "compatibility" },
   { to: "/brands", label: "Brands", kind: "brands" },
   { to: "/roms", label: "Custom ROMs", kind: "roms" },
 ];
@@ -73,6 +75,8 @@ export const NAV_PRELOADS: Record<string, () => Promise<unknown>> = {
         offset: 0,
       }),
     ]),
+  "/rom-compatibility": () =>
+    fetchOptionsPage({ limit: DIRECTORY_PAGE_SIZE, offset: 0 }),
   "/brands": () => fetchBrands(),
   "/roms": () => Promise.all([fetchRoms(), fetchRomSummaries()]),
 };

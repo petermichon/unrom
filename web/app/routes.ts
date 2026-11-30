@@ -12,6 +12,7 @@ export default [
   route("devices/letter/:letter", "routes/device-letter.tsx"),
   route("devices/:vendor", "routes/vendor.tsx"),
   route("roms", "routes/roms.tsx"),
+  route("rom-compatibility", "routes/rom-compatibility.tsx"),
   route("devices/:vendor/:codename", "routes/device.tsx"),
   route("roms/:id", "routes/rom.tsx"),
   route("sitemap.xml", "routes/sitemap.ts"),

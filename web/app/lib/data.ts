@@ -3,6 +3,7 @@ import type {
   BrandSummary,
   BrowseDevice,
   DeviceDetail,
+  DeviceOption,
   LetterSummary,
   Meta,
   RecentBuild,
@@ -203,6 +204,51 @@ export async function fetchDevicesPage(options: {
     }
     return {
       devices: (await response.json()) as BrowseDevice[],
+      total: Number(response.headers.get("x-total-count") ?? 0),
+    };
+  });
+}
+
+/** One page of device–ROM options, with the total for the active filters. */
+export function fetchOptionsPage(options: {
+  q?: string;
+  vendor?: string;
+  rom?: string;
+  hardened?: boolean;
+  relock?: "supported";
+  updatedWithinDays?: number;
+  patchWithinDays?: number;
+  sort?: "build" | "device" | "rom";
+  limit: number;
+  offset: number;
+}): Promise<{ options: DeviceOption[]; total: number }> {
+  const params = new URLSearchParams({
+    limit: String(options.limit),
+    offset: String(options.offset),
+  });
+  if (options.q) params.set("q", options.q);
+  if (options.vendor) params.set("vendor", options.vendor);
+  if (options.rom) params.set("rom", options.rom);
+  if (options.hardened !== undefined) {
+    params.set("hardened", String(options.hardened));
+  }
+  if (options.relock) params.set("relock", options.relock);
+  if (options.updatedWithinDays !== undefined) {
+    params.set("updated", String(options.updatedWithinDays));
+  }
+  if (options.patchWithinDays !== undefined) {
+    params.set("patch", String(options.patchWithinDays));
+  }
+  if (options.sort) params.set("sort", options.sort);
+  return cached(`/api/options?${params}`, async () => {
+    const response = await fetch(`${apiBase()}/api/options?${params}`);
+    if (!response.ok) {
+      throw new Response("API request failed: /api/options", {
+        status: response.status,
+      });
+    }
+    return {
+      options: (await response.json()) as DeviceOption[],
       total: Number(response.headers.get("x-total-count") ?? 0),
     };
   });

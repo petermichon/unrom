@@ -92,6 +92,31 @@ export interface DeviceDetail {
   sources: string[];
 }
 
+/**
+ * One device–ROM option: the atomic fact the compatibility index lists. The
+ * same facts as a `RomSupport`, with the device and ROM names attached so the
+ * option can stand alone in a list.
+ */
+export interface DeviceOption {
+  vendor: string;
+  vendorName: string;
+  codename: string;
+  name: string | null;
+  romId: string;
+  romName: string;
+  romStatus: RomStatus;
+  /** Null when the source publishes no build metadata. */
+  build: BuildInfo | null;
+  /** Null when no project statement covers this ROM on this device. */
+  relock: RelockInfo | null;
+  /** Set when the build is inherited from a sibling codename. */
+  inheritedFrom: string | null;
+  /** The page that reports this option, when one is recorded. */
+  referenceUrl: string | null;
+  /** Documented security updates and exploit protections, on a relockable pair. */
+  hardened: boolean;
+}
+
 /** A vendor's official position on unlocking its devices' bootloaders. */
 export type BootloaderPolicyStatus =
   "supported" | "conditional" | "unsupported" | "unknown";

@@ -10,6 +10,7 @@ const PAGES = [
   "/device-groups/hardened",
   "/devices",
   "/devices/xiaomi",
+  "/rom-compatibility",
   "/roms",
   "/roms/projectinfinityx",
   "/devices/samsung/a52sxq",
@@ -179,6 +180,7 @@ test("section sitemaps list only canonical, indexable pages", async ({
     "<loc>https://unrom.com/device-groups/hardened</loc>",
   );
   expect(pageXml).toContain("<loc>https://unrom.com/devices</loc>");
+  expect(pageXml).toContain("<loc>https://unrom.com/rom-compatibility</loc>");
   expect(pageXml).not.toContain("<loc>https://unrom.com/devices?letter=");
   expect(pageXml).not.toContain("<loc>https://unrom.com/registry</loc>");
 
@@ -211,6 +213,11 @@ test("index titles name the search intent", async ({ page }) => {
 
   await page.goto("/device-groups/hardened");
   await expect(page).toHaveTitle("Devices with hardened Android ROMs | unrom");
+
+  await page.goto("/rom-compatibility");
+  await expect(page).toHaveTitle(
+    "Android ROM compatibility: which ROMs work on which devices | unrom",
+  );
 
   await page.goto("/roms");
   await expect(page).toHaveTitle(

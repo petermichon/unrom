@@ -87,6 +87,14 @@ function MobileMenu() {
             listHasMore ? "fade-scroll" : ""
           } ${listHasAbove ? "fade-scroll-top" : ""}`}
         >
+          <Link
+            to="/rom-compatibility"
+            onClick={close}
+            className="mx-2 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            ROM compatibility
+          </Link>
+
           <SheetSection label="Devices">
             <DeviceMenuCards onNavigate={close} />
           </SheetSection>

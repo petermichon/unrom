@@ -80,12 +80,14 @@ export function DirectorySearch({
   action,
   q,
   placeholder = "Search name, codename or brand",
+  ariaLabel = "Search devices",
   hidden = {},
   inputRef,
 }: {
   action: string;
   q: string;
   placeholder?: string;
+  ariaLabel?: string;
   hidden?: Record<string, string | undefined>;
   inputRef?: Ref<HTMLInputElement>;
 }) {
@@ -109,7 +111,7 @@ export function DirectorySearch({
           spellCheck={false}
           defaultValue={q}
           placeholder={placeholder}
-          aria-label="Search devices"
+          aria-label={ariaLabel}
         />
       </InputGroup>
     </Form>

@@ -124,6 +124,7 @@ app.get("/api", (c) =>
       "GET /api/devices?q=&vendor=&letter=&limit=&offset=&all=",
       "GET /api/devices/letters",
       "GET /api/devices/current-support?limit=",
+      "GET /api/options?q=&vendor=&rom=&hardened=&relock=&updated=&patch=&sort=&limit=&offset=",
       "GET /api/builds/recent?limit=",
       "GET /api/brands",
       "GET /api/bootloader-policies",
@@ -284,6 +285,74 @@ app.get("/api/devices", (c) => {
   };
   c.header("x-total-count", String(api.countDevices(options)));
   return c.json(api.listDevicesPage(options));
+});
+
+app.get("/api/options", (c) => {
+  const parse = (name: string): number | undefined => {
+    const raw = c.req.query(name);
+    if (raw === undefined) return undefined;
+    const value = Number(raw);
+    return Number.isInteger(value) ? value : Number.NaN;
+  };
+  const hardenedRaw = c.req.query("hardened");
+  if (
+    hardenedRaw !== undefined &&
+    hardenedRaw !== "true" &&
+    hardenedRaw !== "false"
+  ) {
+    return c.json({ error: `invalid hardened: ${hardenedRaw}` }, 400);
+  }
+  const relockRaw = c.req.query("relock");
+  if (relockRaw !== undefined && relockRaw !== "supported") {
+    return c.json({ error: `invalid relock: ${relockRaw}` }, 400);
+  }
+  const sortRaw = c.req.query("sort");
+  if (
+    sortRaw !== undefined &&
+    sortRaw !== "build" &&
+    sortRaw !== "device" &&
+    sortRaw !== "rom"
+  ) {
+    return c.json({ error: `invalid sort: ${sortRaw}` }, 400);
+  }
+  const updated = parse("updated");
+  const patch = parse("patch");
+  const limit = parse("limit");
+  const offset = parse("offset");
+  for (const [name, value] of [
+    ["updated", updated],
+    ["patch", patch],
+  ] as const) {
+    if (
+      value !== undefined &&
+      (Number.isNaN(value) || value < 1 || value > 3650)
+    ) {
+      return c.json({ error: `invalid ${name}` }, 400);
+    }
+  }
+  if (
+    Number.isNaN(limit) ||
+    Number.isNaN(offset) ||
+    (limit !== undefined && (limit < 1 || limit > 200)) ||
+    (offset !== undefined && offset < 0)
+  ) {
+    return c.json({ error: "invalid pagination" }, 400);
+  }
+
+  const page = api.listOptionsPage({
+    query: c.req.query("q") ?? undefined,
+    vendor: c.req.query("vendor") ?? undefined,
+    rom: c.req.query("rom") ?? undefined,
+    relock: relockRaw === "supported" ? "supported" : undefined,
+    hardened: hardenedRaw === "true" ? true : undefined,
+    updatedWithinDays: updated,
+    patchWithinDays: patch,
+    sort: sortRaw as "build" | "device" | "rom" | undefined,
+    limit: limit ?? 50,
+    offset,
+  });
+  c.header("x-total-count", String(page.total));
+  return c.json(page.options);
 });
 
 app.get("/api/devices/:vendor/:codename", (c) => {

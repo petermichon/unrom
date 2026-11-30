@@ -85,6 +85,7 @@ export default function SiteNav() {
   };
 
   const open = (kind: NavKind) => {
+    if (kind === "compatibility") return;
     clearClose();
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = null;
@@ -122,6 +123,9 @@ export default function SiteNav() {
     >
       {NAV_ITEMS.map((item) => {
         const isOpen = active === item.kind && !closing;
+        // The compatibility index is a page, not a directory family: it has
+        // no mega-menu shortcuts of its own.
+        const opensPanel = item.kind !== "compatibility";
         return (
           <div key={item.to} className="flex items-center">
             <NavLink
@@ -130,19 +134,20 @@ export default function SiteNav() {
               }}
               to={item.to}
               prefetch="viewport"
-              aria-expanded={isOpen}
-              aria-controls={isOpen ? "mega-menu" : undefined}
+              aria-expanded={opensPanel ? isOpen : undefined}
+              aria-controls={opensPanel && isOpen ? "mega-menu" : undefined}
               onClick={close}
               // Open on real pointer movement, not `mouseenter`: browsers re-fire
               // hover when layout or scroll changes under a stationary pointer,
               // which made the panel pop open after navigation.
               onPointerMove={() => {
-                if (active === item.kind) return;
+                if (!opensPanel || active === item.kind) return;
                 open(item.kind);
                 void NAV_PRELOADS[item.to]?.().catch(() => {});
               }}
               onKeyDown={(event) => {
                 if (event.key === "ArrowDown") {
+                  if (!opensPanel) return;
                   event.preventDefault();
                   focusOnOpen.current = true;
                   open(item.kind);

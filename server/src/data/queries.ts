@@ -10,6 +10,7 @@ import type {
   CurrentSupportDevice,
   BuildInfo,
   DeviceDetail,
+  DeviceOption,
   DeviceVariant,
   LetterSummary,
   DeviceMatch,
@@ -1304,6 +1305,178 @@ export function createApi(dbPath: string) {
     };
   }
 
+  interface OptionsQuery {
+    query?: string;
+    vendor?: string;
+    rom?: string;
+    relock?: "supported";
+    updatedWithinDays?: number;
+    patchWithinDays?: number;
+    hardened?: boolean;
+    sort?: "build" | "device" | "rom";
+    limit?: number;
+    offset?: number;
+  }
+
+  /**
+   * Every device–ROM option, including the ones a device inherits from a
+   * sibling build target. The catalogue is small enough to build this in
+   * memory: the alternative is a variant-aware SQL union that repeats the
+   * coverage rules already kept here.
+   */
+  function allDeviceOptions(): DeviceOption[] {
+    const names = romNames();
+    const romById = new Map(
+      db
+        .select()
+        .from(roms)
+        .all()
+        .map((rom) => [rom.id, rom]),
+    );
+    const edgesByDevice = new Map<string, Edge[]>();
+    for (const edge of db.select().from(romDevices).all()) {
+      const key = deviceKey(edge.vendor, edge.codename);
+      const list = edgesByDevice.get(key);
+      if (list) list.push(edge);
+      else edgesByDevice.set(key, [edge]);
+    }
+    const coverage = deviceCoverage();
+    const all: DeviceOption[] = [];
+
+    for (const device of db.select().from(devices).all()) {
+      const key = deviceKey(device.vendor, device.codename);
+      const direct = edgesByDevice.get(key) ?? [];
+      const seen = new Set(direct.map((edge) => edge.romId));
+      const pairs: Array<{ edge: Edge; from: string | null }> = direct.map(
+        (edge) => ({ edge, from: null }),
+      );
+      for (const mainKey of coverage.mainsByVariant.get(key) ?? []) {
+        const [mainVendor, mainCodename] = mainKey.split("\0");
+        for (const edge of edgesByDevice.get(
+          deviceKey(mainVendor, mainCodename),
+        ) ?? []) {
+          if (seen.has(edge.romId)) continue;
+          seen.add(edge.romId);
+          pairs.push({ edge, from: mainCodename });
+        }
+      }
+
+      for (const { edge, from } of pairs) {
+        const rom = romById.get(edge.romId);
+        if (!rom) continue;
+        const relock = relockInfo(edge);
+        all.push({
+          vendor: device.vendor,
+          vendorName: vendorName(device.vendor),
+          codename: device.codename,
+          name: device.name,
+          romId: rom.id,
+          romName: names.get(rom.id) ?? rom.name,
+          romStatus: rom.status as RomStatus,
+          build: buildInfo(edge),
+          relock,
+          inheritedFrom: from,
+          referenceUrl: edge.referenceUrl,
+          hardened:
+            edge.relockStatus === "supported" &&
+            HARDENED_ROMS[rom.id] !== undefined,
+        });
+      }
+    }
+    return all;
+  }
+
+  function isoDaysAgo(days: number): string {
+    return new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+  }
+
+  function filterOptions(options: OptionsQuery): DeviceOption[] {
+    const terms = options.query?.trim() ? searchTerms(options.query) : [];
+    const updatedCutoff =
+      options.updatedWithinDays === undefined
+        ? null
+        : isoDaysAgo(Math.max(1, Math.trunc(options.updatedWithinDays)));
+    const patchCutoff =
+      options.patchWithinDays === undefined
+        ? null
+        : isoDaysAgo(Math.max(1, Math.trunc(options.patchWithinDays)));
+
+    return allDeviceOptions().filter((option) => {
+      if (
+        options.vendor &&
+        option.vendor.toLowerCase() !== options.vendor.toLowerCase()
+      ) {
+        return false;
+      }
+      if (options.rom && option.romId !== options.rom) return false;
+      if (
+        options.relock === "supported" &&
+        option.relock?.status !== "supported"
+      ) {
+        return false;
+      }
+      if (options.hardened && !option.hardened) return false;
+      if (
+        updatedCutoff &&
+        (!option.build?.date || option.build.date < updatedCutoff)
+      ) {
+        return false;
+      }
+      if (
+        patchCutoff &&
+        (!option.build?.securityPatch ||
+          option.build.securityPatch < patchCutoff)
+      ) {
+        return false;
+      }
+      if (terms.length > 0) {
+        const haystack =
+          `${option.vendorName} ${option.name ?? ""} ${option.codename} ${option.romName}`.toLowerCase();
+        if (!terms.every((term) => haystack.includes(term))) return false;
+      }
+      return true;
+    });
+  }
+
+  function sortOptions(
+    options: DeviceOption[],
+    sort: OptionsQuery["sort"] = "build",
+  ): DeviceOption[] {
+    return [...options].sort((a, b) => {
+      if (sort === "device") {
+        return (
+          bySortKey(a.name ?? a.codename, b.name ?? b.codename) ||
+          bySortKey(a.vendorName, b.vendorName) ||
+          bySortKey(a.romName, b.romName)
+        );
+      }
+      if (sort === "rom") {
+        return (
+          bySortKey(a.romName, b.romName) ||
+          bySortKey(a.name ?? a.codename, b.name ?? b.codename)
+        );
+      }
+      return (
+        (b.build?.date ?? "").localeCompare(a.build?.date ?? "") ||
+        bySortKey(a.name ?? a.codename, b.name ?? b.codename) ||
+        bySortKey(a.romName, b.romName)
+      );
+    });
+  }
+
+  function listOptionsPage(options: OptionsQuery = {}): {
+    options: DeviceOption[];
+    total: number;
+  } {
+    const sorted = sortOptions(filterOptions(options), options.sort);
+    const limit = Math.min(Math.max(1, options.limit ?? 50), 200);
+    const offset = Math.max(0, options.offset ?? 0);
+    return {
+      options: sorted.slice(offset, offset + limit),
+      total: sorted.length,
+    };
+  }
+
   function getMeta(): Meta {
     const values = Object.fromEntries(
       db
@@ -1335,6 +1508,7 @@ export function createApi(dbPath: string) {
     getSummary,
     listRecentBuilds,
     listCurrentSupportDevices,
+    listOptionsPage,
     search,
     listMappings,
     listVariants,
