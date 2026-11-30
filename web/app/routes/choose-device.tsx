@@ -25,7 +25,7 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
 
   return [
     ...pageMeta({
-      title: "Choose a device with current custom ROM support | unrom",
+      title: "Devices with the most current custom ROM support | unrom",
       description:
         "Devices ranked by how many projects still publish a build in the last 90 days. Support facts, not a phone review: no price, hardware or availability.",
       path: "/choose-device",
@@ -61,11 +61,11 @@ export default function ChooseDeviceRoute() {
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
-        items={[{ label: "Home", to: "/" }, { label: "Choose a device" }]}
+        items={[{ label: "Home", to: "/" }, { label: "Most supported" }]}
       />
 
       <PageHeader
-        title="Choose a device"
+        title="Most supported devices"
         description="Ranked by how many active projects still publish a build in the last 90 days. These are support facts, not a phone review: price, hardware and availability are not covered."
       />
 

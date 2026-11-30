@@ -159,20 +159,20 @@ test("the primary nav links the two jobs", async ({ page }) => {
     .click();
   await expect(page).toHaveURL(/\/devices$/);
 
-  await nav.getByRole("link", { name: "Choose a device", exact: true }).click();
+  await nav.getByRole("link", { name: "Most supported", exact: true }).click();
   await expect(page).toHaveURL(/\/choose-device$/);
 });
 
-test("choose a device opens the support ranking", async ({ page }) => {
+test("most supported opens the support ranking", async ({ page }) => {
   await page.goto("/");
   await page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Choose a device", exact: true })
+    .getByRole("link", { name: "Most supported", exact: true })
     .click();
 
   await expect(page).toHaveURL(/\/choose-device$/);
   await expect(
-    page.getByRole("heading", { name: "Choose a device", level: 1 }),
+    page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
   await expect(page.locator("main ol > li").first()).toBeVisible();
 });

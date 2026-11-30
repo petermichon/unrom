@@ -16,7 +16,7 @@ test("choose a device ranks devices by current support", async ({
   await page.goto("/choose-device");
 
   await expect(
-    page.getByRole("heading", { name: "Choose a device", level: 1 }),
+    page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
   const first = page.locator("main ol > li").first();
   await expect(first).toContainText(String(ranked[0].romCount));
