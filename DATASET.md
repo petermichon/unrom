@@ -64,7 +64,8 @@ code (`server/src/ingest/sources.ts` for fetchers,
       measures one page rather than how the data is consumed. Record device→ROM
       outbound clicks, filter use, export downloads and search→page arrivals,
       then decide from those whether a page or the data page is under-discovered
-      or correctly niche.
+      or correctly niche. Deferred: usage analytics is on hold until further
+      notice (see `PRODUCT.md`).
 - [ ] Own the device-agnostic install query. The SEO audit found no
       authoritative page for "how to install a custom rom": the lowest
       cross-engine agreement of the set (J=0.07), no official project docs in
@@ -92,7 +93,8 @@ code (`server/src/ingest/sources.ts` for fetchers,
       installing a custom ROM), and record each gap. A gap that needs data goes
       to the coverage list; one an existing page already answers becomes a
       title or copy fix, not a new page. Needs Search Console access; the export
-      is small, the credentials are the blocker.
+      is small, the credentials are the blocker. Deferred: usage analytics is on
+      hold until further notice (see `PRODUCT.md`).
 - [ ] Publish source freshness, not only build dates. `ingest` now records when
       each source was last reached and why the last attempt failed
       (`server/source-health.json`), and `check:sources` fails a refresh while a
