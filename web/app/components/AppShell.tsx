@@ -255,6 +255,13 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
                   >
                     Custom ROMs
                   </Link>
+                  <Link
+                    to="/install"
+                    prefetch="intent"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
+                  >
+                    Install
+                  </Link>
                 </nav>
                 <nav
                   aria-label="Project"

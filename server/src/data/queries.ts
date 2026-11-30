@@ -45,6 +45,7 @@ import {
 import { vendorName } from "./identity.ts";
 import { BUILD_SOURCES } from "./build-sources.ts";
 import { HARDENED_ROMS } from "./hardening.ts";
+import { installGuide } from "./install-guides.ts";
 
 // Order by the first letter/digit so leading punctuation (e.g. "/e/OS") does not
 // push a name to the top. Display names are left untouched.
@@ -252,6 +253,10 @@ export function createApi(dbPath: string) {
         HARDENED_ROMS[edge.romId] !== undefined,
       hardening: HARDENED_ROMS[edge.romId] ?? null,
       status: statuses.get(edge.romId) ?? "unknown",
+      installUrl: installGuide(
+        edge.romId,
+        edge.reportedCodename ?? edge.codename,
+      ),
     };
   }
 

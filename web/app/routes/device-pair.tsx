@@ -235,6 +235,17 @@ export default function DevicePairRoute() {
                 as the source lists it.
               </p>
             )}
+            {rom.installUrl && (
+              <a
+                href={rom.installUrl}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex w-fit items-center gap-1 font-medium text-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                Official install guide
+                <ExternalLink className="size-3" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </Fact>
       </div>

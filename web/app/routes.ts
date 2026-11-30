@@ -6,6 +6,7 @@ export default [
   route("data", "routes/data.tsx"),
   route("legal", "routes/legal.tsx"),
   route("methodology", "routes/methodology.tsx"),
+  route("install", "routes/install.tsx"),
   route("brands", "routes/brands.tsx"),
   route("device-groups", "routes/device-groups.tsx"),
   route("device-groups/:group", "routes/device-group.tsx"),

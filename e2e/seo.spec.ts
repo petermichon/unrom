@@ -6,6 +6,7 @@ const PAGES = [
   "/data",
   "/legal",
   "/methodology",
+  "/install",
   "/brands",
   "/device-groups",
   "/device-groups/hardened",
@@ -186,6 +187,7 @@ test("section sitemaps list only canonical, indexable pages", async ({
   expect(pageXml).toContain("<loc>https://unrom.com/devices</loc>");
   expect(pageXml).toContain("<loc>https://unrom.com/rom-compatibility</loc>");
   expect(pageXml).toContain("<loc>https://unrom.com/choose-device</loc>");
+  expect(pageXml).toContain("<loc>https://unrom.com/install</loc>");
   expect(pageXml).toContain("<loc>https://unrom.com/browse</loc>");
   expect(pageXml).not.toContain("<loc>https://unrom.com/devices?letter=");
   expect(pageXml).not.toContain("<loc>https://unrom.com/registry</loc>");

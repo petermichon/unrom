@@ -22,6 +22,7 @@ const PATHS = [
   "/rom-compatibility",
   "/choose-device",
   "/methodology",
+  "/install",
   "/devices",
   "/devices/xiaomi",
   "/roms",

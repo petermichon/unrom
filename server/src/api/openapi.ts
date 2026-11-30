@@ -112,6 +112,7 @@ const romSupportSchema = {
     "hardened",
     "hardening",
     "status",
+    "installUrl",
   ],
   properties: {
     id: { type: "string" },
@@ -155,6 +156,12 @@ const romSupportSchema = {
     status: {
       type: "string",
       enum: ["active", "discontinued", "unknown"],
+    },
+    installUrl: {
+      ...nullableString,
+      format: "uri",
+      description:
+        "The install guide the project publishes for this device; null when it publishes none. unrom links it and never reproduces the steps.",
     },
   },
 };

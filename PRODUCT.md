@@ -77,8 +77,11 @@ indexable set, not the ambition.
 
 ## Not now
 
-Install instructions, Play Integrity and banking status, hardware or price
-advice. The dataset does not support them, and they are separate products.
+Install instructions: unrom does not publish flashing steps. `/install` routes a
+reader to the guide the ROM project publishes for the device, and a pair page
+links that guide where the project has one. Play Integrity and banking status,
+hardware or price advice are also out: the dataset does not support them, and
+they are separate products.
 
 Usage analytics (Umami, Google Search Console) is deferred: no
 analytics-driven promotion or demotion until it returns.

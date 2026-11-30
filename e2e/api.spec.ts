@@ -159,6 +159,23 @@ test("an unofficial build keeps its label through the API", async ({
   );
 });
 
+test("a pair exposes the project's install guide when it has one", async ({
+  request,
+}) => {
+  type Device = {
+    roms: { id: string; installUrl: string | null }[];
+  };
+  const device = (await (
+    await request.get("/api/devices/google/cheetah")
+  ).json()) as Device;
+  expect(device.roms.find((rom) => rom.id === "lineageos")?.installUrl).toBe(
+    "https://wiki.lineageos.org/devices/cheetah/install",
+  );
+  expect(device.roms.find((rom) => rom.id === "grapheneos")?.installUrl).toBe(
+    null,
+  );
+});
+
 test("a device exposes the vendor's support end only when it is stated", async ({
   request,
 }) => {

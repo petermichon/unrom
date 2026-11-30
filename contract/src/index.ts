@@ -110,6 +110,11 @@ export interface RomSupport {
   hardening: HardeningInfo | null;
   /** Whether the project still ships builds. */
   status: RomStatus;
+  /**
+   * The install guide the project publishes for this device; null when the
+   * project has none. unrom links it and never reproduces the steps.
+   */
+  installUrl: string | null;
 }
 
 export interface DeviceDetail {

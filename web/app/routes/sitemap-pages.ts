@@ -11,6 +11,7 @@ export async function loader() {
       "/data",
       "/legal",
       "/methodology",
+      "/install",
       "/devices",
       "/rom-compatibility",
       "/choose-device",
