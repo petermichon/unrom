@@ -48,13 +48,11 @@ the snapshot, fails when it is older than 30 days, and exports the dates in
       where the model is the same. Coverage is the blocker for the long-support
       and legacy groups, not the field.
 
-- [ ] Record the per-device facts a "which build for this device" filter needs,
-      each with a source: relock / verified-boot support (a different question
-      from whether the vendor allows unlocking). Relock is recorded per pair
-      from project statements, and the newest build date and patch level from
-      every roster that publishes them. "Hardened" is not a facet until it is
-      defined as checkable predicates (patch level, relock, support end), not a
-      label.
+- [ ] Record verified-boot support per device–ROM pair, with a source. Relock is
+      already recorded per pair from project statements, and the newest build
+      date and patch level from every roster that publishes them. Verified boot
+      is the missing fact for a "which build for this device" filter, and it is
+      a different question from whether the vendor allows unlocking.
 
 Build kind (2026-11-30): a pair carries the source's own official/unofficial
 statement, and the device, compatibility and pair surfaces label an unofficial
@@ -93,21 +91,10 @@ its pair page labels that link as a project guide. `bash scripts/refresh-data.sh
 probes one guide per project and fails on 404/410. The "router, never steps"
 rule is in [`PRODUCT.md`](./PRODUCT.md).
 
-- [ ] Add ROM-vs-ROM comparison pages only where the data supports one.
-      "GrapheneOS vs CalyxOS" is answered by shops, blogs and Reddit because no
-      project page does. Generate a page only for pairs that share enough
-      devices to state something checkable, so the result is not a thin doorway
-      page.
 - [ ] Reconsider the data page once reach is instrumented. It already carries
       JSON, SQLite and OpenAPI; whether it needs to become a clearer entry point
       or is correctly niche depends on the measurement above, not on taste.
-- [ ] Check click depth across the site, as a UX and as a crawl: every page
-      should be at most three links from the home page, and no indexable page
-      should need a search to reach. Start from `/`, follow the links the
-      sitemap lists and record the depth per route; fix the deepest ones in the
-      navigation or the hubs (devices, brands, ROMs, groups, data, methodology)
-      rather than by adding links to every page. Device and ROM pages are the
-      long tail and may sit one hop further than their hub.
+      Deferred with reach instrumentation.
 - [ ] Find the queries the site receives impressions for without a page that
       answers them. Export Search Console queries with impressions and no
       matching URL, group them by intent (a device model, a ROM, a task such as
@@ -116,12 +103,13 @@ rule is in [`PRODUCT.md`](./PRODUCT.md).
       title or copy fix, not a new page. Needs Search Console access; the export
       is small, the credentials are the blocker. Deferred: usage analytics is on
       hold until further notice (see `PRODUCT.md`).
-      Source freshness (2026-11-30): `RomDetail.sourceHealth` carries each source's
-      last success and last error, built from the committed `source-health.json`, and
-      the ROM page shows the newest successful fetch. It is a field on the ROM rather
-      than a separate resource because the freshness question and the ROM's claims are
-      read together; a separate join would make them easy to read apart. A successful
-      fetch means the roster was read, not that the project published a new build.
+
+Source freshness (2026-11-30): `RomDetail.sourceHealth` carries each source's
+last success and last error, built from the committed `source-health.json`, and
+the ROM page shows the newest successful fetch. It is a field on the ROM rather
+than a separate resource because the freshness question and the ROM's claims are
+read together; a separate join would make them easy to read apart. A successful
+fetch means the roster was read, not that the project published a new build.
 
 Site crawl (2026-11-30): a breadth-first crawl from `/` reached every
 `/sitemap-pages.xml`, `/sitemap-devices.xml`, `/sitemap-brands.xml` and
@@ -134,6 +122,12 @@ as the device page itself. No indexable page needs a search to reach.
 
 Revisit when the blocker changes, not before.
 
+- [ ] Add ROM-vs-ROM comparison pages only where the data supports one.
+      "GrapheneOS vs CalyxOS" is answered by shops, blogs and Reddit because no
+      project page does. Generate a page only for pairs that share enough
+      devices to state something checkable, so the result is not a thin doorway
+      page. Blocker: no evidence of demand, and few pairs share enough devices
+      for a checkable comparison.
 - [ ] Date the frozen `/e/OS` rosters before their claims can count again.
       `eos-v1-s/a14/a15/a16/v1-t.yml` are committed branch snapshots that
       `ingest` no longer fetches, and they carry no date. The build drops a
