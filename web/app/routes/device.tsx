@@ -175,7 +175,12 @@ export default function DeviceRoute() {
 
       <div className="flex flex-col gap-4">
         <SupportSummary roms={device.roms} />
-        <DeviceRomsTable roms={device.roms} recentCutoff={recentCutoff} />
+        <DeviceRomsTable
+          roms={device.roms}
+          vendor={device.vendor}
+          codename={device.codename}
+          recentCutoff={recentCutoff}
+        />
       </div>
 
       <DeviceIdentity device={device} />

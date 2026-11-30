@@ -11,6 +11,7 @@ const PAGES = [
   "/device-groups/hardened",
   "/devices",
   "/devices/xiaomi",
+  "/devices/google/cheetah/grapheneos",
   "/rom-compatibility",
   "/choose-device",
   "/roms",
@@ -151,7 +152,7 @@ test("sitemap index points at each section sitemap", async ({ request }) => {
 
   const xml = await response.text();
   expect(xml).toContain("<sitemapindex");
-  for (const section of ["pages", "devices", "brands", "roms"]) {
+  for (const section of ["pages", "devices", "brands", "roms", "pairs"]) {
     expect(xml).toContain(
       `<loc>https://unrom.com/sitemap-${section}.xml</loc>`,
     );
@@ -167,7 +168,8 @@ test("section sitemaps list only canonical, indexable pages", async ({
   const devices = await request.get("/sitemap-devices.xml");
   const brands = await request.get("/sitemap-brands.xml");
   const roms = await request.get("/sitemap-roms.xml");
-  for (const response of [pages, devices, brands, roms]) {
+  const pairs = await request.get("/sitemap-pairs.xml");
+  for (const response of [pages, devices, brands, roms, pairs]) {
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("application/xml");
   }
@@ -203,6 +205,15 @@ test("section sitemaps list only canonical, indexable pages", async ({
   expect(romXml).toContain("<loc>https://unrom.com/roms/lineageos</loc>");
   expect(romXml).toContain("<loc>https://unrom.com/roms/alphadroid</loc>");
   expect(romXml).not.toContain("<loc>https://unrom.com/roms/aokp</loc>");
+
+  const pairXml = await pairs.text();
+  expect(pairXml).toContain(
+    "<loc>https://unrom.com/devices/google/cheetah/grapheneos</loc>",
+  );
+  // Reference-only pairs are reachable but not indexable.
+  expect(pairXml).not.toContain(
+    "<loc>https://unrom.com/devices/google/cheetah/axionaosp</loc>",
+  );
 });
 
 test("index titles name the search intent", async ({ page }) => {

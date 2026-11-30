@@ -239,6 +239,20 @@ export function fetchCurrentSupportDevices(options: {
   });
 }
 
+/** Every device–ROM option, for the sitemap's pair pages. */
+export async function fetchAllOptions(): Promise<DeviceOption[]> {
+  const all: DeviceOption[] = [];
+  for (;;) {
+    const { options, total } = await fetchOptionsPage({
+      limit: 200,
+      offset: all.length,
+    });
+    all.push(...options);
+    if (all.length >= total || options.length === 0) break;
+  }
+  return all;
+}
+
 /** One page of device–ROM options, with the total for the active filters. */
 export function fetchOptionsPage(options: {
   q?: string;

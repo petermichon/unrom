@@ -9,6 +9,7 @@ export async function loader() {
       "/sitemap-devices.xml",
       "/sitemap-brands.xml",
       "/sitemap-roms.xml",
+      "/sitemap-pairs.xml",
     ],
     meta,
   );

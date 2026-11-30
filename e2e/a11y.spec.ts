@@ -28,6 +28,7 @@ const PATHS = [
   "/devices/lenovo/A6020",
   "/devices/huawei/madrid",
   "/devices/google/cheetah",
+  "/devices/google/cheetah/grapheneos",
   "/roms/pixelos",
 ];
 

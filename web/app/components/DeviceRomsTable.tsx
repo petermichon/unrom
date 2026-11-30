@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatMonth } from "@/lib/dates";
 import { bySortKey, referenceLabel } from "@/lib/sort";
 import { useTableUrlState } from "@/lib/use-table-url-state";
+import { pairPath } from "@/lib/pairs";
 import { cn } from "@/lib/utils";
 import type { RomSupport } from "@/lib/types";
 
@@ -55,11 +56,18 @@ const SUPPORT_FILTERS: Array<{
 
 interface Props {
   roms: RomSupport[];
+  vendor: string;
+  codename: string;
   /** `YYYY-MM-DD`; a build on or after this date is recent. */
   recentCutoff: string;
 }
 
-export default function DeviceRomsTable({ roms, recentCutoff }: Props) {
+export default function DeviceRomsTable({
+  roms,
+  vendor,
+  codename,
+  recentCutoff,
+}: Props) {
   const {
     sorting,
     onSortingChange,
@@ -111,9 +119,9 @@ export default function DeviceRomsTable({ roms, recentCutoff }: Props) {
           >
             <span className="flex min-w-0 items-center gap-2">
               <Link
-                to={`/roms/${row.original.id}`}
+                to={pairPath(vendor, codename, row.original.id)}
                 prefetch="intent"
-                title={row.original.name}
+                title={`${row.original.name} on this device`}
                 className="w-fit max-w-full truncate font-medium hover:underline"
               >
                 {row.original.name}
@@ -213,7 +221,7 @@ export default function DeviceRomsTable({ roms, recentCutoff }: Props) {
         ),
       },
     ],
-    [],
+    [vendor, codename],
   );
 
   if (roms.length === 0) {
