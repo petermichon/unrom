@@ -348,9 +348,9 @@ export default function DataRoute() {
         <p className="max-w-[68ch] text-sm text-muted-foreground">
           unrom is open source: the code is AGPL-3.0-only and the dataset is
           ODbL-1.0. Each match keeps the source link it came from. Device lists
-          are read from ROM projects&apos; own sources, with ROM coverage from
-          ROMDB.tel, Customrombay, and the awesome list. Raw snapshots live in{" "}
-          <code>data/</code>.
+          are read from ROM projects&apos; own sources; the full list, including
+          the coverage references, is in the attribution file. Raw snapshots
+          live in <code>data/</code>.
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           <li>

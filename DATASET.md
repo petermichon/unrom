@@ -156,9 +156,8 @@ is exactly the false claim the project refuses to publish.
 
 ## Coverage
 
-Index of Android ROM projects from
-[musabcel/android_rom_list](https://github.com/musabcel/android_rom_list) and
-[devadigax/awesome-android-custom-rom](https://github.com/devadigax/awesome-android-custom-rom).
+Index of Android ROM projects from the coverage references in
+[ATTRIBUTION.md](./ATTRIBUTION.md).
 🟢 = implemented · ❌ = evaluated, not implemented · unmarked = not yet evaluated.
 Implemented ROMs use unrom's canonical names.
 
@@ -806,9 +805,7 @@ the gate _and_ is unique to one device.
 
 Which of the ROMs with no device data have a public, machine-readable roster.
 Produced on 2026-11-10 from the catalogue in `server/src/data/roms.ts` and the
-source links in
-[musabcel/android_rom_list](https://github.com/musabcel/android_rom_list) and
-[devadigax/awesome-android-custom-rom](https://github.com/devadigax/awesome-android-custom-rom).
+source links in [ATTRIBUTION.md](./ATTRIBUTION.md).
 
 ### Method
 

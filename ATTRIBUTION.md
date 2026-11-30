@@ -81,6 +81,19 @@ they are not ROM compatibility data.
 Google's list is used as an upstream reference under Google's terms; it is not
 relicensed here. Brand and model names remain the trademarks of their owners.
 
+## Coverage references
+
+These public lists were used to find projects and assess coverage. They are not
+the source of the device–ROM facts: those come from each project's own pages in
+the table above. Two of the GitHub lists publish no licence, so no text from
+them is reproduced.
+
+| Reference                              | Used for      | Upstream                                                |
+| -------------------------------------- | ------------- | ------------------------------------------------------- |
+| ROMDB.tel                              | ROM coverage  | https://romdb.tel/roms                                  |
+| `musabcel/android_rom_list`            | project index | https://github.com/musabcel/android_rom_list            |
+| `devadigax/awesome-android-custom-rom` | project index | https://github.com/devadigax/awesome-android-custom-rom |
+
 ## Brand assets
 
 The home page illustration and the ROM pages show the marks of twelve ROM
