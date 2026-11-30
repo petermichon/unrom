@@ -170,9 +170,20 @@ export function createApi(dbPath: string) {
     );
   }
 
+  function romStatuses(): Map<string, RomStatus> {
+    return new Map(
+      db
+        .select()
+        .from(roms)
+        .all()
+        .map((rom) => [rom.id, rom.status as RomStatus]),
+    );
+  }
+
   function toRomSupport(
     edge: Edge,
     names: Map<string, string>,
+    statuses: Map<string, RomStatus>,
     inheritedFrom: string | null = null,
   ): RomSupport {
     return {
@@ -186,6 +197,8 @@ export function createApi(dbPath: string) {
       hardened:
         edge.relockStatus === "supported" &&
         HARDENED_ROMS[edge.romId] !== undefined,
+      hardening: HARDENED_ROMS[edge.romId] ?? null,
+      status: statuses.get(edge.romId) ?? "unknown",
     };
   }
 
@@ -652,6 +665,7 @@ export function createApi(dbPath: string) {
     const { device, aliases: deviceAliases } = resolved;
 
     const names = romNames();
+    const statuses = romStatuses();
     const direct = db
       .select()
       .from(romDevices)
@@ -691,8 +705,10 @@ export function createApi(dbPath: string) {
     }
 
     const roms = [
-      ...direct.map((edge) => toRomSupport(edge, names)),
-      ...inherited.map(({ edge, from }) => toRomSupport(edge, names, from)),
+      ...direct.map((edge) => toRomSupport(edge, names, statuses)),
+      ...inherited.map(({ edge, from }) =>
+        toRomSupport(edge, names, statuses, from),
+      ),
     ].sort((a, b) => bySortKey(a.name, b.name));
 
     const provenance = registryByDevice().get(key);
@@ -1441,6 +1457,7 @@ export function createApi(dbPath: string) {
           hardened:
             edge.relockStatus === "supported" &&
             HARDENED_ROMS[rom.id] !== undefined,
+          hardening: HARDENED_ROMS[rom.id] ?? null,
         });
       }
     }

@@ -1107,6 +1107,12 @@ test("the options index lists device–ROM pairs and filters them", () => {
     assert.equal(hardened.options[0]?.romId, "grapheneos");
     assert.equal(hardened.options[0]?.hardened, true);
 
+    // The pair surface carries the evidence a pair page would need.
+    const detail = api.getDevice("google", "tokay");
+    const graphene = detail?.roms.find((rom) => rom.id === "grapheneos");
+    assert.equal(graphene?.status, "active");
+    assert.match(graphene?.hardening?.patches.sourceUrl ?? "", /grapheneos/);
+
     const relock = api.listOptionsPage({ relock: "supported" });
     assert.ok(relock.total > 0);
     assert.ok(

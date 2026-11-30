@@ -4,11 +4,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import DeviceRomsTable from "@/components/DeviceRomsTable";
 import { PageHeader } from "@/components/PageHeader";
 import { Badge } from "@/components/ui/badge";
-import {
-  fetchBootloaderPolicy,
-  fetchDevice,
-  fetchRomSummaries,
-} from "@/lib/data";
+import { fetchBootloaderPolicy, fetchDevice } from "@/lib/data";
 import { brandedDeviceName } from "@/lib/devices";
 import {
   SITE_URL,
@@ -19,32 +15,26 @@ import {
   summarizeNames,
   updatedAtFromMatches,
 } from "@/lib/seo";
-import type { DeviceDetail, RomStatus, RomSummary } from "@/lib/types";
+import type { DeviceDetail } from "@/lib/types";
 import { keepLoaderDataOnSearchChange } from "@/lib/revalidate";
 import type { Route } from "./+types/device";
 
 // An alternate codename (alias) resolves to the canonical device; redirect so
 // the URL and every generated link agree on one canonical address.
 async function loadDevice(params: { vendor: string; codename: string }) {
-  const [device, bootloaderPolicy, roms] = await Promise.all([
+  const [device, bootloaderPolicy] = await Promise.all([
     fetchDevice(params.vendor, params.codename),
     fetchBootloaderPolicy(params.vendor),
-    // The device response has no ROM status, and this is the page where a
-    // discontinued ROM is easiest to mistake for a current one. The catalogue
-    // carries it; a failure here must not take the page down.
-    fetchRomSummaries().catch(() => [] as RomSummary[]),
   ]);
   if (device.vendor !== params.vendor || device.codename !== params.codename) {
     throw redirect(`/devices/${device.vendor}/${device.codename}`, 301);
   }
-  const statuses: Record<string, RomStatus> = {};
-  for (const rom of roms) statuses[rom.id] = rom.status;
   // The table's "recent" filter compares against this date. Computing it in
   // the loader keeps the render pure and stable across hydration.
   const recentCutoff = new Date(Date.now() - 90 * 86_400_000)
     .toISOString()
     .slice(0, 10);
-  return { device, bootloaderPolicy, statuses, recentCutoff };
+  return { device, bootloaderPolicy, recentCutoff };
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -60,13 +50,10 @@ export async function clientLoader({ params }: Route.ClientLoaderArgs) {
 export const shouldRevalidate = keepLoaderDataOnSearchChange;
 
 /** Every listed ROM belongs to a project that stopped shipping builds. */
-function allRomsDiscontinued(
-  device: DeviceDetail,
-  statuses: Record<string, RomStatus> | undefined,
-): boolean {
+function allRomsDiscontinued(device: DeviceDetail): boolean {
   return (
     device.roms.length > 0 &&
-    device.roms.every((rom) => statuses?.[rom.id] === "discontinued")
+    device.roms.every((rom) => rom.status === "discontinued")
   );
 }
 
@@ -76,7 +63,7 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
 
   const updatedAt = updatedAtFromMatches(matches);
   const name = brandedDeviceName(device);
-  const discontinued = allRomsDiscontinued(device, loaderData?.statuses);
+  const discontinued = allRomsDiscontinued(device);
   const count = device.roms.length;
   const description =
     count === 0
@@ -132,9 +119,9 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
 };
 
 export default function DeviceRoute() {
-  const { device, bootloaderPolicy, statuses, recentCutoff } =
+  const { device, bootloaderPolicy, recentCutoff } =
     useLoaderData<typeof loader>();
-  const discontinued = allRomsDiscontinued(device, statuses);
+  const discontinued = allRomsDiscontinued(device);
   const count = device.roms.length;
   const description =
     count === 0
@@ -188,11 +175,7 @@ export default function DeviceRoute() {
 
       <div className="flex flex-col gap-4">
         <SupportSummary roms={device.roms} />
-        <DeviceRomsTable
-          roms={device.roms}
-          statuses={statuses}
-          recentCutoff={recentCutoff}
-        />
+        <DeviceRomsTable roms={device.roms} recentCutoff={recentCutoff} />
       </div>
 
       <DeviceIdentity device={device} />

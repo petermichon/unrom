@@ -70,7 +70,10 @@ export default function RomDevicesTable({ devices }: Props) {
         cell: ({ row }) => {
           const name = row.original.name ?? row.original.codename;
           return (
-            <div className="flex min-w-0 flex-col">
+            <div
+              id={`device-${row.original.vendor}-${row.original.codename}`}
+              className="flex min-w-0 scroll-mt-24 flex-col"
+            >
               <Link
                 to={`/devices/${row.original.vendor}/${row.original.codename}`}
                 prefetch="intent"

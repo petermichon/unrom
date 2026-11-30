@@ -24,7 +24,7 @@ import { formatDate, formatMonth } from "@/lib/dates";
 import { bySortKey, referenceLabel } from "@/lib/sort";
 import { useTableUrlState } from "@/lib/use-table-url-state";
 import { cn } from "@/lib/utils";
-import type { RomStatus, RomSupport } from "@/lib/types";
+import type { RomSupport } from "@/lib/types";
 
 const MOBILE_HIDDEN = new Set(["referenceUrl"]);
 const columnClassName = (id: string) =>
@@ -55,17 +55,11 @@ const SUPPORT_FILTERS: Array<{
 
 interface Props {
   roms: RomSupport[];
-  /** ROM id → catalogue status; only a discontinued project is called out. */
-  statuses?: Record<string, RomStatus>;
   /** `YYYY-MM-DD`; a build on or after this date is recent. */
   recentCutoff: string;
 }
 
-export default function DeviceRomsTable({
-  roms,
-  statuses = {},
-  recentCutoff,
-}: Props) {
+export default function DeviceRomsTable({ roms, recentCutoff }: Props) {
   const {
     sorting,
     onSortingChange,
@@ -111,7 +105,10 @@ export default function DeviceRomsTable({
         ),
         sortingFn: (a, b) => bySortKey(a.original.name, b.original.name),
         cell: ({ row }) => (
-          <span className="flex min-w-0 flex-col gap-0.5">
+          <span
+            id={`rom-${row.original.id}`}
+            className="flex min-w-0 scroll-mt-24 flex-col gap-0.5"
+          >
             <span className="flex min-w-0 items-center gap-2">
               <Link
                 to={`/roms/${row.original.id}`}
@@ -129,7 +126,7 @@ export default function DeviceRomsTable({
                   via {row.original.inheritedFrom}
                 </span>
               )}
-              {statuses[row.original.id] === "discontinued" && (
+              {row.original.status === "discontinued" && (
                 <StatusPill status="discontinued" />
               )}
             </span>
@@ -216,7 +213,7 @@ export default function DeviceRomsTable({
         ),
       },
     ],
-    [statuses],
+    [],
   );
 
   if (roms.length === 0) {
@@ -364,14 +361,26 @@ function SupportCell({ rom }: { rom: RomSupport }) {
       : "";
   return (
     <span className="flex flex-wrap items-center gap-1.5">
-      {rom.hardened && (
-        <span
-          title="The project documents security updates and exploit protections"
-          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-        >
-          hardened
-        </span>
-      )}
+      {rom.hardened &&
+        (rom.hardening ? (
+          <a
+            href={rom.hardening.mitigations.sourceUrl}
+            target="_blank"
+            rel="noopener"
+            title={`${rom.hardening.patches.summary} ${rom.hardening.mitigations.summary}`}
+            aria-label={`Hardening source for ${rom.name}`}
+            className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            hardened
+          </a>
+        ) : (
+          <span
+            title="The project documents security updates and exploit protections"
+            className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+          >
+            hardened
+          </span>
+        ))}
       {relock?.status === "supported" && (
         <a
           href={relock.sourceUrl}

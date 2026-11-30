@@ -70,6 +70,27 @@ const relockInfoSchema = {
   },
 };
 
+const hardeningStatementSchema = {
+  type: "object",
+  required: ["summary", "sourceUrl", "verifiedAt"],
+  properties: {
+    summary: { type: "string" },
+    sourceUrl: { type: "string", format: "uri" },
+    verifiedAt: { type: "string", format: "date" },
+  },
+};
+
+const hardeningInfoSchema = {
+  type: "object",
+  required: ["patches", "mitigations"],
+  description:
+    "Project-level statements about the builds: the security updates they include and the exploit protections they ship.",
+  properties: {
+    patches: { $ref: "#/components/schemas/HardeningStatement" },
+    mitigations: { $ref: "#/components/schemas/HardeningStatement" },
+  },
+};
+
 const romSupportSchema = {
   type: "object",
   required: [
@@ -81,6 +102,8 @@ const romSupportSchema = {
     "build",
     "relock",
     "hardened",
+    "hardening",
+    "status",
   ],
   properties: {
     id: { type: "string" },
@@ -113,6 +136,16 @@ const romSupportSchema = {
       type: "boolean",
       description:
         "The project documents security updates and exploit protections, and this pair documents relocking.",
+    },
+    hardening: {
+      ...hardeningInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when the project publishes no hardening statement for its builds.",
+    },
+    status: {
+      type: "string",
+      enum: ["active", "discontinued", "unknown"],
     },
   },
 };
@@ -1114,6 +1147,8 @@ export const openapi = {
       },
       RomChip: romChipSchema,
       RomSupport: romSupportSchema,
+      HardeningStatement: hardeningStatementSchema,
+      HardeningInfo: hardeningInfoSchema,
       DeviceSummary: deviceSummarySchema,
       BrowseDevice: browseDeviceSchema,
       LetterSummary: letterSummarySchema,

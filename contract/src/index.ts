@@ -62,6 +62,23 @@ export interface RelockInfo {
   scope: "rom" | "device";
 }
 
+/** A project-level statement about its builds, with the page that states it. */
+export interface HardeningStatement {
+  summary: string;
+  sourceUrl: string;
+  verifiedAt: string;
+}
+
+/**
+ * What a project documents about its own builds: the security updates they
+ * include and the exploit protections they ship. Project-level facts, applied
+ * to a pair only when the pair also documents relocking.
+ */
+export interface HardeningInfo {
+  patches: HardeningStatement;
+  mitigations: HardeningStatement;
+}
+
 export interface RomSupport {
   id: string;
   name: string;
@@ -78,6 +95,10 @@ export interface RomSupport {
    * pair documents relocking. A project-level fact applied to this pair.
    */
   hardened: boolean;
+  /** The project's own hardening statements, when it publishes them. */
+  hardening: HardeningInfo | null;
+  /** Whether the project still ships builds. */
+  status: RomStatus;
 }
 
 export interface DeviceDetail {
@@ -120,6 +141,8 @@ export interface DeviceOption {
   referenceUrl: string | null;
   /** Documented security updates and exploit protections, on a relockable pair. */
   hardened: boolean;
+  /** The project's own hardening statements, when it publishes them. */
+  hardening: HardeningInfo | null;
 }
 
 /** A vendor's official position on unlocking its devices' bootloaders. */

@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { formatDate } from "@/lib/dates";
+import { cn } from "@/lib/utils";
 import type { DeviceDetail, RomSupport } from "@/lib/types";
 
 /**
@@ -21,14 +22,40 @@ function buildText(rom: RomSupport): string {
   return `updated ${formatDate(rom.build.date)}`;
 }
 
-function Chip({ label, title }: { label: string; title: string }) {
+function Chip({
+  label,
+  title,
+  href,
+  ariaLabel,
+}: {
+  label: string;
+  title: string;
+  href?: string;
+  ariaLabel?: string;
+}) {
+  const className =
+    "rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground";
+  if (!href) {
+    return (
+      <span title={title} className={className}>
+        {label}
+      </span>
+    );
+  }
   return (
-    <span
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
       title={title}
-      className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+      aria-label={ariaLabel}
+      className={cn(
+        className,
+        "underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50",
+      )}
     >
       {label}
-    </span>
+    </a>
   );
 }
 
@@ -57,6 +84,8 @@ function OptionRow({ rom }: { rom: RomSupport }) {
         {relock && (
           <Chip
             label="relock"
+            href={rom.relock?.sourceUrl}
+            ariaLabel={`Relock source for ${rom.name}`}
             title={
               rom.relock?.scope === "rom"
                 ? "The project documents relocking the bootloader for the devices it builds"
@@ -67,7 +96,13 @@ function OptionRow({ rom }: { rom: RomSupport }) {
         {rom.hardened && (
           <Chip
             label="hardened"
-            title="The project documents security updates and exploit protections"
+            href={rom.hardening?.mitigations.sourceUrl}
+            ariaLabel={`Hardening source for ${rom.name}`}
+            title={
+              rom.hardening
+                ? `${rom.hardening.patches.summary} ${rom.hardening.mitigations.summary}`
+                : "The project documents security updates and exploit protections"
+            }
           />
         )}
         {rom.referenceUrl && (

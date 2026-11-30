@@ -16,7 +16,7 @@ import {
   pageMeta,
   updatedAtFromMatches,
 } from "@/lib/seo";
-import { formatNumber } from "@/lib/utils";
+import { cn, formatNumber } from "@/lib/utils";
 import type { DeviceOption } from "@/lib/types";
 import type { Route } from "./+types/rom-compatibility";
 
@@ -129,14 +129,40 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
   ];
 };
 
-function Chip({ label, title }: { label: string; title: string }) {
+function Chip({
+  label,
+  title,
+  href,
+  ariaLabel,
+}: {
+  label: string;
+  title: string;
+  href?: string;
+  ariaLabel?: string;
+}) {
+  const className =
+    "rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground";
+  if (!href) {
+    return (
+      <span title={title} className={className}>
+        {label}
+      </span>
+    );
+  }
   return (
-    <span
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
       title={title}
-      className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+      aria-label={ariaLabel}
+      className={cn(
+        className,
+        "underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50",
+      )}
     >
       {label}
-    </span>
+    </a>
   );
 }
 
@@ -181,13 +207,21 @@ function OptionRow({ option }: { option: DeviceOption }) {
         {option.relock?.status === "supported" && (
           <Chip
             label="relock"
+            href={option.relock.sourceUrl}
+            ariaLabel={`Relock source for ${option.romName}`}
             title="The project documents locking the bootloader again"
           />
         )}
         {option.hardened && (
           <Chip
             label="hardened"
-            title="The project documents security updates and exploit protections"
+            href={option.hardening?.mitigations.sourceUrl}
+            ariaLabel={`Hardening source for ${option.romName}`}
+            title={
+              option.hardening
+                ? `${option.hardening.patches.summary} ${option.hardening.mitigations.summary}`
+                : "The project documents security updates and exploit protections"
+            }
           />
         )}
         {option.referenceUrl && (

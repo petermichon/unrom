@@ -18,12 +18,24 @@ test("a device page shows the support facts for each ROM", async ({ page }) => {
     .first();
   await expect(graphene).toContainText("hardened");
   await expect(graphene).toContainText("relock");
+  await expect(
+    graphene.getByRole("link", { name: "Hardening source for GrapheneOS" }),
+  ).toHaveAttribute("href", /grapheneos\.org/);
 
   const lineage = page
     .locator("tbody tr")
     .filter({ hasText: "LineageOS" })
     .first();
   await expect(lineage).not.toContainText("hardened");
+});
+
+test("a ROM row and a device row have stable anchors", async ({ page }) => {
+  await page.goto("/devices/google/cheetah#rom-grapheneos");
+  await expect(page.locator("#rom-grapheneos")).toBeVisible();
+  await expect(page.locator("#rom-grapheneos")).toContainText("GrapheneOS");
+
+  await page.goto("/roms/grapheneos#device-google-cheetah");
+  await expect(page.locator("#device-google-cheetah")).toBeVisible();
 });
 
 test("the support filters narrow the device's ROM list", async ({ page }) => {
