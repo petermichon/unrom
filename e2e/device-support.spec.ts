@@ -1,0 +1,53 @@
+import { expect, test } from "@playwright/test";
+
+test("a device page shows the support facts for each ROM", async ({ page }) => {
+  await page.goto("/devices/google/cheetah");
+
+  await expect(
+    page.getByRole("heading", { name: "Pixel 7 Pro", level: 1 }),
+  ).toBeVisible();
+  const summary = page
+    .locator("p")
+    .filter({ hasText: "relock supported" })
+    .first();
+  await expect(summary).toContainText("hardened");
+
+  const graphene = page
+    .locator("tbody tr")
+    .filter({ hasText: "GrapheneOS" })
+    .first();
+  await expect(graphene).toContainText("hardened");
+  await expect(graphene).toContainText("relock");
+
+  const lineage = page
+    .locator("tbody tr")
+    .filter({ hasText: "LineageOS" })
+    .first();
+  await expect(lineage).not.toContainText("hardened");
+});
+
+test("the support filters narrow the device's ROM list", async ({ page }) => {
+  await page.goto("/devices/google/cheetah");
+
+  const rows = page.locator("tbody tr");
+  const total = await rows.count();
+
+  await page.getByRole("button", { name: "Hardened", exact: true }).click();
+  const hardened = page.locator("tbody tr");
+  const hardenedCount = await hardened.count();
+  expect(hardenedCount).toBeGreaterThan(0);
+  expect(hardenedCount).toBeLessThan(total);
+  await expect(hardened.first()).toContainText("GrapheneOS");
+  await expect(hardened.first()).toContainText("hardened");
+
+  await page.getByRole("button", { name: "Relock", exact: true }).click();
+  const relock = page.locator("tbody tr");
+  const relockCount = await relock.count();
+  expect(relockCount).toBeGreaterThan(0);
+  for (let i = 0; i < relockCount; i++) {
+    await expect(relock.nth(i)).toContainText("relock");
+  }
+
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(total);
+});

@@ -39,7 +39,12 @@ async function loadDevice(params: { vendor: string; codename: string }) {
   }
   const statuses: Record<string, RomStatus> = {};
   for (const rom of roms) statuses[rom.id] = rom.status;
-  return { device, bootloaderPolicy, statuses };
+  // The table's "recent" filter compares against this date. Computing it in
+  // the loader keeps the render pure and stable across hydration.
+  const recentCutoff = new Date(Date.now() - 90 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  return { device, bootloaderPolicy, statuses, recentCutoff };
 }
 
 export async function loader({ params }: Route.LoaderArgs) {
@@ -127,7 +132,8 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
 };
 
 export default function DeviceRoute() {
-  const { device, bootloaderPolicy, statuses } = useLoaderData<typeof loader>();
+  const { device, bootloaderPolicy, statuses, recentCutoff } =
+    useLoaderData<typeof loader>();
   const discontinued = allRomsDiscontinued(device, statuses);
   const count = device.roms.length;
   const description =
@@ -180,10 +186,43 @@ export default function DeviceRoute() {
         )}
       />
 
-      <DeviceRomsTable roms={device.roms} statuses={statuses} />
+      <div className="flex flex-col gap-4">
+        <SupportSummary roms={device.roms} />
+        <DeviceRomsTable
+          roms={device.roms}
+          statuses={statuses}
+          recentCutoff={recentCutoff}
+        />
+      </div>
 
       <DeviceIdentity device={device} />
     </div>
+  );
+}
+
+/** The support facts at a glance, before the full option table. */
+function SupportSummary({ roms }: { roms: DeviceDetail["roms"] }) {
+  if (roms.length === 0) return null;
+  const hardened = roms.filter((rom) => rom.hardened).length;
+  const relock = roms.filter(
+    (rom) => rom.relock?.status === "supported",
+  ).length;
+  return (
+    <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-muted-foreground">
+      <span>
+        <strong className="font-semibold text-foreground tabular-nums">
+          {hardened}
+        </strong>{" "}
+        hardened
+      </span>
+      <span aria-hidden="true">·</span>
+      <span>
+        <strong className="font-semibold text-foreground tabular-nums">
+          {relock}
+        </strong>{" "}
+        relock supported
+      </span>
+    </p>
   );
 }
 

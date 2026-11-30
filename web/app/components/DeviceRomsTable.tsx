@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type {
   ColumnDef,
   SortingState,
@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { formatDate, formatMonth } from "@/lib/dates";
 import { bySortKey, referenceLabel } from "@/lib/sort";
 import { useTableUrlState } from "@/lib/use-table-url-state";
+import { cn } from "@/lib/utils";
 import type { RomStatus, RomSupport } from "@/lib/types";
 
 const MOBILE_HIDDEN = new Set(["referenceUrl"]);
@@ -31,17 +32,40 @@ const columnClassName = (id: string) =>
 
 // Module-level so the table state keeps its identity between renders.
 const DEFAULT_SORTING: SortingState = [{ id: "name", desc: false }];
-const SORTABLE = ["name", "status", "build"] as const;
-const HIDEABLE = ["name", "status", "build", "referenceUrl"] as const;
+const SORTABLE = ["name", "build", "support"] as const;
+const HIDEABLE = ["name", "build", "support", "referenceUrl"] as const;
 const ALWAYS_HIDDEN: VisibilityState = { search: false };
+
+type SupportFilter = "all" | "relock" | "hardened" | "recent";
+
+const SUPPORT_FILTERS: Array<{
+  value: SupportFilter;
+  label: string;
+  title?: string;
+}> = [
+  { value: "all", label: "All" },
+  { value: "relock", label: "Relock" },
+  { value: "hardened", label: "Hardened" },
+  {
+    value: "recent",
+    label: "Recent",
+    title: "A build published in the last 90 days",
+  },
+];
 
 interface Props {
   roms: RomSupport[];
   /** ROM id → catalogue status; only a discontinued project is called out. */
   statuses?: Record<string, RomStatus>;
+  /** `YYYY-MM-DD`; a build on or after this date is recent. */
+  recentCutoff: string;
 }
 
-export default function DeviceRomsTable({ roms, statuses = {} }: Props) {
+export default function DeviceRomsTable({
+  roms,
+  statuses = {},
+  recentCutoff,
+}: Props) {
   const {
     sorting,
     onSortingChange,
@@ -53,6 +77,21 @@ export default function DeviceRomsTable({ roms, statuses = {} }: Props) {
     defaultSorting: DEFAULT_SORTING,
     alwaysHidden: ALWAYS_HIDDEN,
   });
+
+  const [supportFilter, setSupportFilter] = useState<SupportFilter>("all");
+  const filteredRoms = useMemo(() => {
+    if (supportFilter === "all") return roms;
+    if (supportFilter === "relock") {
+      return roms.filter((rom) => rom.relock?.status === "supported");
+    }
+    if (supportFilter === "hardened") {
+      return roms.filter((rom) => rom.hardened);
+    }
+    return roms.filter((rom) => {
+      const date = rom.build?.date;
+      return date !== null && date !== undefined && date >= recentCutoff;
+    });
+  }, [roms, supportFilter, recentCutoff]);
 
   const columns = useMemo<ColumnDef<RomSupport>[]>(
     () => [
@@ -125,6 +164,17 @@ export default function DeviceRomsTable({ roms, statuses = {} }: Props) {
         cell: ({ row }) => <BuildCell build={row.original.build} />,
       },
       {
+        id: "support",
+        meta: { title: "Support" },
+        accessorFn: (row) =>
+          row.hardened ? 3 : row.relock?.status === "supported" ? 2 : 1,
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Support" />
+        ),
+        sortDescFirst: true,
+        cell: ({ row }) => <SupportCell rom={row.original} />,
+      },
+      {
         accessorKey: "referenceUrl",
         meta: { title: "Reference" },
         header: ({ column }) => (
@@ -132,7 +182,7 @@ export default function DeviceRomsTable({ roms, statuses = {} }: Props) {
         ),
         enableSorting: false,
         cell: ({ row }) => (
-          <span className="flex max-w-full items-center gap-1.5">
+          <span className="flex min-w-0 max-w-full items-center gap-1.5">
             {row.original.referenceUrl ? (
               <a
                 href={row.original.referenceUrl}
@@ -140,7 +190,7 @@ export default function DeviceRomsTable({ roms, statuses = {} }: Props) {
                 rel="noopener"
                 title={row.original.referenceUrl}
                 aria-label={`Open reference: ${row.original.referenceUrl}`}
-                className="inline-flex max-w-full items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                className="inline-flex min-w-0 max-w-full items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
                 <span className="truncate">
                   {referenceLabel(row.original.referenceUrl)}
@@ -193,21 +243,57 @@ export default function DeviceRomsTable({ roms, statuses = {} }: Props) {
   return (
     <DataTable
       columns={columns}
-      data={roms}
+      data={filteredRoms}
       columnClassName={columnClassName}
       columnWidths={{
-        name: "md:w-[34%]",
-        build: "md:w-[26%]",
-        referenceUrl: "md:w-[40%]",
+        name: "md:w-[28%]",
+        build: "md:w-[22%]",
+        support: "md:w-[26%]",
+        referenceUrl: "md:w-[24%]",
       }}
       paginate={false}
-      tableClassName="md:min-w-[36rem]"
+      tableClassName="md:min-w-[44rem]"
       sorting={sorting}
       onSortingChange={onSortingChange}
       columnVisibility={columnVisibility}
       onColumnVisibilityChange={onColumnVisibilityChange}
       toolbar={(table) => (
         <DataTableToolbar>
+          <div
+            role="group"
+            aria-label="Filter ROMs by support"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {SUPPORT_FILTERS.map((filter) => {
+              const active = supportFilter === filter.value;
+              return (
+                <button
+                  key={filter.value}
+                  type="button"
+                  onClick={() => setSupportFilter(filter.value)}
+                  aria-pressed={active}
+                  title={filter.title}
+                  className={cn(
+                    "inline-flex h-8 items-center rounded-full border px-3 text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+                    active
+                      ? "border-transparent bg-accent text-accent-foreground"
+                      : "border-border text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {filter.label}
+                </button>
+              );
+            })}
+            {supportFilter !== "all" && (
+              <span
+                role="status"
+                aria-live="polite"
+                className="text-xs text-muted-foreground tabular-nums"
+              >
+                {filteredRoms.length} of {roms.length} ROMs
+              </span>
+            )}
+          </div>
           <SearchInput
             id="device-roms-search"
             value={
@@ -261,6 +347,62 @@ function CountStatus({
       className="ml-auto shrink-0 text-xs text-muted-foreground tabular-nums"
     >
       {count} of {label(total)}
+    </span>
+  );
+}
+
+/**
+ * The pair facts behind a ROM option: documented relocking and hardening.
+ * Relock is a link to the project's statement because that is the claim being
+ * shown; hardening is the project-level fact applied to a relockable pair.
+ */
+function SupportCell({ rom }: { rom: RomSupport }) {
+  const relock = rom.relock;
+  const scope =
+    relock?.scope === "rom"
+      ? " (the statement covers every device it builds)"
+      : "";
+  return (
+    <span className="flex flex-wrap items-center gap-1.5">
+      {rom.hardened && (
+        <span
+          title="The project documents security updates and exploit protections"
+          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+        >
+          hardened
+        </span>
+      )}
+      {relock?.status === "supported" && (
+        <a
+          href={relock.sourceUrl}
+          target="_blank"
+          rel="noopener"
+          title={`${relock.summary}${scope}`}
+          aria-label={`Relock source for ${rom.name}`}
+          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          relock
+        </a>
+      )}
+      {relock?.status === "unsupported" && (
+        <span
+          title={`${relock.summary}${scope}`}
+          className="text-xs text-muted-foreground"
+        >
+          no relock
+        </span>
+      )}
+      {relock?.status === "unknown" && (
+        <span
+          title={`${relock.summary}${scope}`}
+          className="text-xs text-muted-foreground"
+        >
+          relock unknown
+        </span>
+      )}
+      {!rom.hardened && !relock && (
+        <span className="text-xs text-muted-foreground">—</span>
+      )}
     </span>
   );
 }
