@@ -223,7 +223,7 @@ export default function RomCompatibilityRoute() {
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
-        items={[{ label: "Home", to: "/" }, { label: "Compatibility" }]}
+        items={[{ label: "Home", to: "/" }, { label: "ROM compatibility" }]}
       />
 
       <PageHeader

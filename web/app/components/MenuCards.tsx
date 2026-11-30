@@ -3,7 +3,7 @@ import {
   LayoutGridCircles,
   Lock,
   Shield,
-  Smartphone,
+  ShieldCheck,
 } from "lucide-react";
 
 import { MENU_BRANDS, MENU_ROMS } from "@/lib/nav";
@@ -42,42 +42,13 @@ function Monogram({ name }: { name: string }) {
  * request and stays usable when the API is down. Live counts and statuses
  * belong to the pages it opens. Shared by the desktop mega panel and the phone
  * sheet so the two cannot drift.
+ *
+ * Devices are the directory itself, so this card exists only for the phone
+ * sheet, which has no trigger link.
  */
 export function DeviceMenuCards({ onNavigate, className }: MenuCardsProps) {
   return (
     <div className={cn(GRID, className)}>
-      <PanelCard
-        to="/device-groups/hardened"
-        title="Hardened ROMs"
-        subtitle="Security updates and relocking"
-        icon={<Shield className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
-        onNavigate={onNavigate}
-      />
-      <PanelCard
-        to="/device-groups/relock-supported"
-        title="Relock supported"
-        subtitle="A documented relock path"
-        icon={<Lock className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
-        onNavigate={onNavigate}
-      />
-      <PanelCard
-        to="/device-groups/recently-updated"
-        title="Recently updated"
-        subtitle="Newest build in the last 90 days"
-        icon={<Clock className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
-        onNavigate={onNavigate}
-      />
-      <PanelCard
-        to="/device-groups/with-roms"
-        title="Devices with ROMs"
-        subtitle="Only devices with ROM data"
-        icon={
-          <Smartphone className="size-5" strokeWidth={DEVICE_ICON_STROKE} />
-        }
-        onNavigate={onNavigate}
-      />
-      {/* The desktop trigger is the full index, so this card exists only for
-          the phone sheet, which has no trigger. */}
       <PanelCard
         to="/devices"
         title="All devices"
@@ -89,7 +60,63 @@ export function DeviceMenuCards({ onNavigate, className }: MenuCardsProps) {
           />
         }
         onNavigate={onNavigate}
+      />
+    </div>
+  );
+}
+
+/**
+ * The compatibility index is where the support properties belong: these cards
+ * filter device–ROM options, not the device directory.
+ */
+export function CompatibilityMenuCards({
+  onNavigate,
+  className,
+}: MenuCardsProps) {
+  return (
+    <div className={cn(GRID, className)}>
+      <PanelCard
+        to="/rom-compatibility"
+        title="All options"
+        subtitle="Every device and ROM"
+        icon={
+          <LayoutGridCircles
+            className="size-5"
+            strokeWidth={DEVICE_ICON_STROKE}
+          />
+        }
+        onNavigate={onNavigate}
         className="min-[961px]:hidden"
+      />
+      <PanelCard
+        to="/rom-compatibility?hardened=1"
+        title="Hardened"
+        subtitle="Security updates and relocking"
+        icon={<Shield className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/rom-compatibility?relock=supported"
+        title="Relockable"
+        subtitle="Bootloader can be locked again"
+        icon={<Lock className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/rom-compatibility?updated=1"
+        title="Recent builds"
+        subtitle="A build in the last 90 days"
+        icon={<Clock className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/rom-compatibility?patch=1"
+        title="Recent patches"
+        subtitle="Patch level from the last 90 days"
+        icon={
+          <ShieldCheck className="size-5" strokeWidth={DEVICE_ICON_STROKE} />
+        }
+        onNavigate={onNavigate}
       />
     </div>
   );

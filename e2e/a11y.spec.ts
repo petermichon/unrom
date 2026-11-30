@@ -39,13 +39,13 @@ for (const path of PATHS) {
 test("open mega menu has no accessibility violations", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const devices = page
+  const compatibility = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Devices", exact: true });
+    .getByRole("link", { name: "ROM compatibility", exact: true });
 
   // Hydration may land after the first pointer move; retry the hover.
   await expect(async () => {
-    await devices.hover();
+    await compatibility.hover();
     await expect(page.locator("#mega-menu")).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 

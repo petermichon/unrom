@@ -18,7 +18,11 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { to: "/devices", label: "Devices", kind: "devices" },
-  { to: "/rom-compatibility", label: "Compatibility", kind: "compatibility" },
+  {
+    to: "/rom-compatibility",
+    label: "ROM compatibility",
+    kind: "compatibility",
+  },
   { to: "/brands", label: "Brands", kind: "brands" },
   { to: "/roms", label: "Custom ROMs", kind: "roms" },
 ];

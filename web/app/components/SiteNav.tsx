@@ -3,15 +3,16 @@ import { NavLink } from "react-router";
 import { NAV_ITEMS, NAV_PRELOADS, type NavKind } from "@/lib/nav";
 import {
   BrandMenuCards,
-  DeviceMenuCards,
+  CompatibilityMenuCards,
   RomMenuCards,
 } from "@/components/MenuCards";
 import { cn } from "@/lib/utils";
 
 /**
- * One header-width panel shared by every section. The trigger opens the whole
- * directory, so Brands and Data are one hover away instead of living in a
- * submenu; the cards are the shortcuts and the All X card is the full index.
+ * One header-width panel shared by the sections that have shortcuts. The
+ * trigger opens the whole index, so Brands and Data are one hover away instead
+ * of living in a submenu; the cards are the shortcuts and the All X card is the
+ * full index. Devices is the directory itself and opens no panel.
  */
 export default function SiteNav() {
   const [active, setActive] = useState<NavKind | null>(null);
@@ -85,7 +86,7 @@ export default function SiteNav() {
   };
 
   const open = (kind: NavKind) => {
-    if (kind === "compatibility") return;
+    if (kind === "devices") return;
     clearClose();
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = null;
@@ -104,6 +105,11 @@ export default function SiteNav() {
       NAV_ITEMS[(index + direction + NAV_ITEMS.length) % NAV_ITEMS.length];
     linkRefs.current[next.kind]?.focus();
     if (!active) return;
+    // Devices has no panel; moving onto it closes the previous one.
+    if (next.kind === "devices") {
+      close();
+      return;
+    }
     open(next.kind);
   };
 
@@ -123,9 +129,9 @@ export default function SiteNav() {
     >
       {NAV_ITEMS.map((item) => {
         const isOpen = active === item.kind && !closing;
-        // The compatibility index is a page, not a directory family: it has
-        // no mega-menu shortcuts of its own.
-        const opensPanel = item.kind !== "compatibility";
+        // Devices is the directory itself; its trigger is the page. The other
+        // sections open their shortcut panels.
+        const opensPanel = item.kind !== "devices";
         return (
           <div key={item.to} className="flex items-center">
             <NavLink
@@ -221,18 +227,18 @@ function MegaPanel({
         closing && "is-closing",
       )}
     >
-      {active === "devices" && <DevicesPanel onNavigate={onNavigate} />}
+      {active === "compatibility" && (
+        <CompatibilityPanel onNavigate={onNavigate} />
+      )}
       {active === "brands" && <BrandsPanel onNavigate={onNavigate} />}
       {active === "roms" && <RomsPanel onNavigate={onNavigate} />}
     </div>
   );
 }
 
-function DevicesPanel({ onNavigate }: { onNavigate: () => void }) {
+function CompatibilityPanel({ onNavigate }: { onNavigate: () => void }) {
   return (
-    <div className="flex flex-col gap-3">
-      <DeviceMenuCards onNavigate={onNavigate} className="grid-cols-4" />
-    </div>
+    <CompatibilityMenuCards onNavigate={onNavigate} className="grid-cols-4" />
   );
 }
 

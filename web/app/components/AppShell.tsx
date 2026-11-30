@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigation } from "react-router";
 import {
   BrandMenuCards,
+  CompatibilityMenuCards,
   DeviceMenuCards,
   RomMenuCards,
 } from "@/components/MenuCards";
@@ -87,16 +88,12 @@ function MobileMenu() {
             listHasMore ? "fade-scroll" : ""
           } ${listHasAbove ? "fade-scroll-top" : ""}`}
         >
-          <Link
-            to="/rom-compatibility"
-            onClick={close}
-            className="mx-2 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            ROM compatibility
-          </Link>
-
           <SheetSection label="Devices">
             <DeviceMenuCards onNavigate={close} />
+          </SheetSection>
+
+          <SheetSection label="ROM compatibility">
+            <CompatibilityMenuCards onNavigate={close} />
           </SheetSection>
 
           <SheetSection label="Brands">

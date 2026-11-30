@@ -60,17 +60,17 @@ test("hovering a section opens the mega menu", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
 
-  const devices = page
+  const compatibility = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Devices", exact: true });
+    .getByRole("link", { name: "ROM compatibility", exact: true });
   // Hydration may land after the first pointer move; retry the hover.
   await expect(async () => {
-    await devices.hover();
+    await compatibility.hover();
     await expect(page.locator("#mega-menu")).toBeVisible({
       timeout: 1_000,
     });
   }).toPass({ timeout: 10_000 });
-  await expect(devices).toHaveAttribute("aria-expanded", "true");
+  await expect(compatibility).toHaveAttribute("aria-expanded", "true");
 });
 
 test("moving off the panel's sides closes the mega menu", async ({ page }) => {
@@ -81,7 +81,7 @@ test("moving off the panel's sides closes the mega menu", async ({ page }) => {
   await expect(async () => {
     await page
       .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Devices", exact: true })
+      .getByRole("link", { name: "ROM compatibility", exact: true })
       .hover();
     await expect(menu).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
@@ -135,15 +135,17 @@ test("each trigger opens its own panel", async ({ page }) => {
     await expect(menu).toBeVisible();
   };
 
-  await show("Devices");
-  await expect(
-    menu.getByRole("link", { name: /Relock supported/ }),
-  ).toHaveAttribute("href", "/device-groups/relock-supported");
-  await expect(
-    menu.getByRole("link", { name: /Devices with ROMs/ }),
-  ).toHaveAttribute("href", "/device-groups/with-roms");
+  await show("ROM compatibility");
+  await expect(menu.getByRole("link", { name: /Hardened/ })).toHaveAttribute(
+    "href",
+    "/rom-compatibility?hardened=1",
+  );
+  await expect(menu.getByRole("link", { name: /Relockable/ })).toHaveAttribute(
+    "href",
+    "/rom-compatibility?relock=supported",
+  );
   // The trigger is the full index; the panel holds the property filters.
-  await expect(menu.locator('a[href="/devices"]')).toBeHidden();
+  await expect(menu.locator('a[href="/rom-compatibility"]')).toBeHidden();
 
   await show("Brands");
   await expect(menu.getByRole("link", { name: /All brands/ })).toBeVisible();
@@ -181,7 +183,7 @@ test("the mega menu opens when the API is unreachable", async ({ page }) => {
     }).toPass({ timeout: 10_000 });
   };
 
-  await show("Devices");
+  await show("ROM compatibility");
   await expect(menu.getByRole("link", { name: /Hardened/ })).toBeVisible();
 
   await show("Brands");
@@ -197,10 +199,10 @@ test("mega menu opens from the keyboard and closes with Escape", async ({
 }) => {
   await page.goto("/");
 
-  const devices = page
+  const compatibility = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Devices", exact: true });
-  await devices.focus();
+    .getByRole("link", { name: "ROM compatibility", exact: true });
+  await compatibility.focus();
   await page.keyboard.press("ArrowDown");
 
   await expect(page.locator("#mega-menu")).toBeVisible();
@@ -208,18 +210,18 @@ test("mega menu opens from the keyboard and closes with Escape", async ({
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#mega-menu")).toHaveCount(0);
-  await expect(devices).toBeFocused();
+  await expect(compatibility).toBeFocused();
 });
 
 test("the mega menu paints above page content", async ({ page }) => {
   await page.goto("/roms/lineageos");
   await page.waitForLoadState("networkidle");
 
-  const devices = page
+  const compatibility = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Devices", exact: true });
+    .getByRole("link", { name: "ROM compatibility", exact: true });
   await expect(async () => {
-    await devices.hover();
+    await compatibility.hover();
     await expect(page.locator("#mega-menu")).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 
@@ -571,7 +573,7 @@ test("the mobile menu is a sheet with the directory shortcuts", async ({
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('a[href="/devices"]')).toBeVisible();
   await expect(
-    sheet.locator('a[href="/device-groups/relock-supported"]'),
+    sheet.locator('a[href="/rom-compatibility?relock=supported"]'),
   ).toBeVisible();
   await expect(sheet.locator('a[href="/roms/grapheneos"]')).toBeVisible();
 
