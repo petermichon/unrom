@@ -140,3 +140,24 @@ test("openapi documents the options endpoint", async ({ request }) => {
   expect(doc.paths["/api/options"]).toBeTruthy();
   expect(doc.components.schemas.DeviceOption).toBeTruthy();
 });
+
+test("a ROM reports when its sources were last reached", async ({
+  request,
+}) => {
+  type Rom = {
+    sourceHealth: {
+      file: string;
+      lastSuccessAt: string | null;
+      lastError: string | null;
+    }[];
+  };
+  const rom = (await (await request.get("/api/roms/grapheneos")).json()) as Rom;
+  expect(rom.sourceHealth.length).toBeGreaterThan(0);
+  expect(rom.sourceHealth[0]?.file).toContain("grapheneos");
+  expect(rom.sourceHealth[0]?.lastSuccessAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  expect(rom.sourceHealth[0]?.lastError).toBeNull();
+
+  // A tracked project with no fetcher has no record rather than a fake one.
+  const aokp = (await (await request.get("/api/roms/aokp")).json()) as Rom;
+  expect(aokp.sourceHealth).toEqual([]);
+});

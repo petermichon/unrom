@@ -11,8 +11,21 @@ test("ROM pages state the newest build when every device reports one", async ({
     page.getByText(new RegExp(`Newest build ${DATE.source}`)),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Source", exact: true }),
+    page.getByRole("link", { name: "Build feed", exact: true }),
   ).toHaveAttribute("href", "https://grapheneos.org/releases");
+});
+
+test("ROM pages state when their sources were last reached", async ({
+  page,
+}) => {
+  await page.goto("/roms/grapheneos");
+  await expect(
+    page.getByText(new RegExp(`Last source fetch ${DATE.source}`)),
+  ).toBeVisible();
+
+  // Silence is the right answer for a tracked project with no fetchable source.
+  await page.goto("/roms/aokp");
+  await expect(page.getByText(/Last source fetch/)).toHaveCount(0);
 });
 
 test("an active project with an old last build is labelled", async ({
@@ -42,6 +55,6 @@ test("ROM pages say how many devices report a build", async ({ page }) => {
     ),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Source", exact: true }),
+    page.getByRole("link", { name: "Build feed", exact: true }),
   ).toHaveAttribute("href", "https://download.lineageos.org/");
 });

@@ -95,14 +95,12 @@ code (`server/src/ingest/sources.ts` for fetchers,
       title or copy fix, not a new page. Needs Search Console access; the export
       is small, the credentials are the blocker. Deferred: usage analytics is on
       hold until further notice (see `PRODUCT.md`).
-- [ ] Publish source freshness, not only build dates. `ingest` now records when
-      each source was last reached and why the last attempt failed
-      (`server/source-health.json`), and `check:sources` fails a refresh while a
-      source is stale or unreachable. The record stops at the pipeline: a reader
-      cannot tell that a ROM's roster has not been reachable for a week, so
-      "no new builds" still has two meanings. Exposing the last success per
-      source on the API and the ROM page needs a contract decision (a field on
-      the ROM or a separate source-health resource).
+      Source freshness (2026-11-30): `RomDetail.sourceHealth` carries each source's
+      last success and last error, built from the committed `source-health.json`, and
+      the ROM page shows the newest successful fetch. It is a field on the ROM rather
+      than a separate resource because the freshness question and the ROM's claims are
+      read together; a separate join would make them easy to read apart. A successful
+      fetch means the roster was read, not that the project published a new build.
 
 Site crawl (2026-11-30): a breadth-first crawl from `/` reached every
 `/sitemap-pages.xml`, `/sitemap-devices.xml`, `/sitemap-brands.xml` and

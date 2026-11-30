@@ -300,6 +300,22 @@ export interface RomDetail extends RomSummary {
   devices: DeviceSummary[];
   /** Null when no device of this ROM reports build metadata. */
   build: RomBuildSummary | null;
+  /**
+   * When the pipeline last reached each source behind this ROM. Empty for a
+   * tracked project with no fetchable source. A successful fetch says the
+   * roster was read, not that it changed.
+   */
+  sourceHealth: RomSourceHealth[];
+}
+
+/** The pipeline's record of one source behind a ROM. */
+export interface RomSourceHealth {
+  /** Snapshot file the fetcher reads; the pipeline's name for the source. */
+  file: string;
+  /** When the source last returned data, ISO 8601; null when it never has. */
+  lastSuccessAt: string | null;
+  /** The most recent failed attempt, cleared by a successful one. */
+  lastError: string | null;
 }
 
 /** How current this ROM's builds are, across the devices it supports. */

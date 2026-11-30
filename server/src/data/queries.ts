@@ -21,6 +21,7 @@ import type {
   RegistryEntry,
   RomChip,
   RomDetail,
+  RomSourceHealth,
   RomStatus,
   RomSummary,
   RomSupport,
@@ -106,6 +107,26 @@ function parseStringArray(value: string | null): string[] {
     return Array.isArray(parsed)
       ? parsed.filter((name): name is string => typeof name === "string")
       : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * The stored JSON is written by the build from committed source health; a
+ * malformed value must not take a ROM page down, so it degrades to no record.
+ */
+function romSourceHealth(raw: string | null): RomSourceHealth[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    return value.filter(
+      (entry): entry is RomSourceHealth =>
+        Boolean(entry) &&
+        typeof entry === "object" &&
+        typeof (entry as RomSourceHealth).file === "string",
+    );
   } catch {
     return [];
   }
@@ -791,6 +812,7 @@ export function createApi(dbPath: string) {
       status: rom.status as RomStatus,
       tagline: rom.tagline,
       sourceUrl: rom.sourceUrl,
+      sourceHealth: romSourceHealth(rom.sourceHealth),
       deviceCount: devices.length,
       devices,
       build: newest

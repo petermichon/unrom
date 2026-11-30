@@ -1130,6 +1130,69 @@ test("the options index lists device–ROM pairs and filters them", () => {
   }
 });
 
+test("a ROM carries when its sources were last reached", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    buildDatabase(
+      [
+        buildRecord({
+          romId: "grapheneos",
+          romName: "GrapheneOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+        }),
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+        }),
+      ],
+      dbPath,
+      [],
+      new Set(),
+      undefined,
+      [],
+      [
+        {
+          id: "grapheneos",
+          file: "grapheneos.json",
+          lastSuccessAt: "2026-11-29T12:45:08.322Z",
+          lastError: null,
+        },
+        {
+          id: "grapheneos",
+          file: "grapheneos-old.json",
+          lastSuccessAt: null,
+          lastError: "HTTP 503",
+        },
+      ],
+    );
+    const api = createApi(dbPath);
+
+    const graphene = api.getRom("grapheneos");
+    assert.deepEqual(
+      graphene?.sourceHealth.map((source) => source.file),
+      ["grapheneos-old.json", "grapheneos.json"],
+    );
+    assert.equal(graphene?.sourceHealth[0]?.lastError, "HTTP 503");
+    assert.equal(
+      graphene?.sourceHealth[1]?.lastSuccessAt,
+      "2026-11-29T12:45:08.322Z",
+    );
+    // No fetchable source is an empty record, not a missing field.
+    assert.deepEqual(api.getRom("lineageos")?.sourceHealth, []);
+
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("renamed codenames resolve to the canonical device", async () => {
   const records = await parseAllSources();
   const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));

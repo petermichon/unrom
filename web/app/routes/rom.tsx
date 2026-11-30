@@ -51,6 +51,16 @@ function buildSummary(rom: RomDetail): string | null {
   )} of ${formatNumber(rom.deviceCount)} devices`;
 }
 
+/** The pipeline's last successful read of the sources behind this ROM. */
+function sourceReached(rom: RomDetail): string | null {
+  const successes = rom.sourceHealth
+    .map((source) => source.lastSuccessAt)
+    .filter((value): value is string => Boolean(value))
+    .sort();
+  const newest = successes.at(-1);
+  return newest ? `Last source fetch ${formatDate(newest.slice(0, 10))}` : null;
+}
+
 /** The page stays quiet about it, but a search result should say so. */
 function romMetaDescription(rom: RomDetail): string {
   const discontinued =
@@ -132,6 +142,8 @@ export default function RomRoute() {
 
   const description = romDescription(rom);
   const build = buildSummary(rom);
+  const reached = sourceReached(rom);
+  const failed = rom.sourceHealth.filter((source) => source.lastError);
   const stale = staleBuildLabel(rom.build?.newest, rom.status);
   const mark = ROM_MARKS[rom.id] ?? ROM_LOGOS[rom.id];
   useRomPalette(rom.id);
@@ -186,6 +198,14 @@ export default function RomRoute() {
           {description}
           {build && <span aria-hidden="true"> · </span>}
           {build}
+          {reached && (
+            <>
+              {" · "}
+              <span title="A successful fetch means the roster was read, not that the project published a new build.">
+                {reached}
+              </span>
+            </>
+          )}
           {rom.build?.sourceUrl && (
             <>
               {" · "}
@@ -195,12 +215,23 @@ export default function RomRoute() {
                 rel="noopener"
                 className="font-medium text-foreground hover:underline"
               >
-                Source
+                Build feed
               </a>
             </>
           )}
         </p>
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          {failed.length > 0 && (
+            <Badge
+              variant="outline"
+              className="text-xs font-normal"
+              title={failed
+                .map((source) => `${source.file}: ${source.lastError}`)
+                .join("\n")}
+            >
+              Last source fetch failed
+            </Badge>
+          )}
           {stale && (
             <Badge variant="outline" className="text-xs font-normal">
               {stale}

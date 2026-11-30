@@ -19,6 +19,7 @@ import {
 } from "../paths.ts";
 import { readBlockedHosts } from "../data/reference-blocklist.ts";
 import { readDeadReferences } from "../data/reference-overrides.ts";
+import { readSourceHealth } from "../ingest/health.ts";
 import { selectCatalog } from "../sources/catalog.ts";
 import {
   PLAY_DEVICES_FILE,
@@ -64,6 +65,7 @@ const result = buildDatabase(
   readDeadReferences(REFERENCE_OVERRIDES_PATH),
   generatedAt,
   readBlockedHosts(REFERENCE_BLOCKLIST_PATH),
+  await readSourceHealth(),
 );
 
 // Alias resolution is a generation-time normalization; the resolved mapping is

@@ -35,6 +35,7 @@ import { RELOCK_RULES, relockFor } from "../data/relock.ts";
 import { ROM_SOURCE_URLS } from "../data/rom-sources.ts";
 import { ROMS } from "../data/roms.ts";
 import type { RomCatalogEntry } from "../data/roms.ts";
+import type { SourceHealthEntry } from "../ingest/health.ts";
 import { generateDdl } from "../db/ddl.ts";
 import {
   aliases,
@@ -489,6 +490,7 @@ export function buildDatabase(
   deadReferences: ReadonlySet<string> = new Set(),
   generatedAt?: string,
   blockedHosts: readonly BlockedHost[] = [],
+  sourceHealth: readonly SourceHealthEntry[] = [],
 ): BuildResult {
   for (const suffix of ["", "-wal", "-shm"]) {
     rmSync(dbPath + suffix, { force: true });
@@ -550,6 +552,14 @@ export function buildDatabase(
   const romMap = new Map<string, RomCatalogEntry>(
     Object.entries(ROMS).map(([id, rom]) => [id, rom]),
   );
+  // Freshness travels with the ROM: a reader must be able to tell a roster
+  // that stopped being reachable from one that stopped shipping builds.
+  const healthByRom = new Map<string, SourceHealthEntry[]>();
+  for (const entry of sourceHealth) {
+    const list = healthByRom.get(entry.id);
+    if (list) list.push(entry);
+    else healthByRom.set(entry.id, [entry]);
+  }
   const edgeMap = new Map<string, Edge>();
   // Edges backed by at least one checkable record: a live citation, a build
   // date, or a relock statement.
@@ -1014,6 +1024,18 @@ export function buildDatabase(
           status: rom.status,
           tagline: rom.tagline ?? null,
           sourceUrl: ROM_SOURCE_URLS[id] ?? null,
+          sourceHealth: healthByRom.has(id)
+            ? JSON.stringify(
+                healthByRom
+                  .get(id)!
+                  .map((entry) => ({
+                    file: entry.file,
+                    lastSuccessAt: entry.lastSuccessAt,
+                    lastError: entry.lastError,
+                  }))
+                  .sort((a, b) => a.file.localeCompare(b.file)),
+              )
+            : null,
         })
         .run();
     }

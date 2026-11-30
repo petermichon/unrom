@@ -413,6 +413,29 @@ const registryEntrySchema = {
   },
 };
 
+const romSourceHealthSchema = {
+  type: "object",
+  required: ["file", "lastSuccessAt", "lastError"],
+  description:
+    "One source behind the ROM: when the pipeline last read it successfully and the most recent failure, if any.",
+  properties: {
+    file: {
+      type: "string",
+      description: "Snapshot file the fetcher reads.",
+    },
+    lastSuccessAt: {
+      ...nullableString,
+      format: "date-time",
+      description: "When the source last returned data.",
+    },
+    lastError: {
+      ...nullableString,
+      description:
+        "The most recent failed attempt, cleared by a successful one.",
+    },
+  },
+};
+
 const romDetailSchema = {
   type: "object",
   required: [
@@ -424,6 +447,7 @@ const romDetailSchema = {
     "deviceCount",
     "devices",
     "build",
+    "sourceHealth",
   ],
   properties: {
     id: { type: "string" },
@@ -477,6 +501,12 @@ const romDetailSchema = {
             "Where the newest build can be checked; null when the ROM publishes no build feed.",
         },
       },
+    },
+    sourceHealth: {
+      type: "array",
+      items: { $ref: "#/components/schemas/RomSourceHealth" },
+      description:
+        "When the pipeline last reached each source behind this ROM. Empty when the project has no fetchable source.",
     },
   },
 };
@@ -1288,6 +1318,7 @@ export const openapi = {
       BootloaderPolicy: bootloaderPolicySchema,
       RegistryEntry: registryEntrySchema,
       RomDetail: romDetailSchema,
+      RomSourceHealth: romSourceHealthSchema,
       Mapping: mappingSchema,
     },
   },
