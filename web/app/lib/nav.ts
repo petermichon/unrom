@@ -8,7 +8,7 @@ import {
   fetchSummary,
 } from "@/lib/data";
 
-export type NavKind = "devices" | "brands" | "roms" | "compatibility";
+export type NavKind = "compatibility" | "choose" | "browse";
 
 export interface NavItem {
   to: string;
@@ -17,14 +17,13 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { to: "/devices", label: "Devices", kind: "devices" },
   {
     to: "/rom-compatibility",
     label: "ROM compatibility",
     kind: "compatibility",
   },
-  { to: "/brands", label: "Brands", kind: "brands" },
-  { to: "/roms", label: "Custom ROMs", kind: "roms" },
+  { to: "/devices?updated=1", label: "Choose a device", kind: "choose" },
+  { to: "/devices", label: "Browse", kind: "browse" },
 ];
 
 /**
@@ -81,6 +80,13 @@ export const NAV_PRELOADS: Record<string, () => Promise<unknown>> = {
     ]),
   "/rom-compatibility": () =>
     fetchOptionsPage({ limit: DIRECTORY_PAGE_SIZE, offset: 0 }),
+  "/devices?updated=1": () =>
+    fetchDevicesPage({
+      updatedWithinDays: 90,
+      sort: "roms",
+      limit: DIRECTORY_PAGE_SIZE,
+      offset: 0,
+    }),
   "/brands": () => fetchBrands(),
   "/roms": () => Promise.all([fetchRoms(), fetchRomSummaries()]),
 };

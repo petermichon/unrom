@@ -2,10 +2,9 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigation } from "react-router";
 import {
-  BrandMenuCards,
+  BrowseMenuCards,
+  ChooseMenuCards,
   CompatibilityMenuCards,
-  DeviceMenuCards,
-  RomMenuCards,
 } from "@/components/MenuCards";
 import CommandPalette, { SearchProvider } from "@/components/CommandPalette";
 import SiteNav from "@/components/SiteNav";
@@ -88,20 +87,16 @@ function MobileMenu() {
             listHasMore ? "fade-scroll" : ""
           } ${listHasAbove ? "fade-scroll-top" : ""}`}
         >
-          <SheetSection label="Devices">
-            <DeviceMenuCards onNavigate={close} />
-          </SheetSection>
-
           <SheetSection label="ROM compatibility">
             <CompatibilityMenuCards onNavigate={close} />
           </SheetSection>
 
-          <SheetSection label="Brands">
-            <BrandMenuCards onNavigate={close} />
+          <SheetSection label="Choose a device">
+            <ChooseMenuCards onNavigate={close} />
           </SheetSection>
 
-          <SheetSection label="Custom ROMs">
-            <RomMenuCards onNavigate={close} />
+          <SheetSection label="Browse">
+            <BrowseMenuCards onNavigate={close} />
           </SheetSection>
         </div>
       </DialogContent>
@@ -226,6 +221,37 @@ export default function AppShell({ updatedAt, updatedAtIso, children }: Props) {
                 )}
               </p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                {/* The directory links stay in the server-rendered footer now
+                    that the entity sections live inside the Browse panel: the
+                    URLs keep a site-wide internal link, not just a sitemap
+                    entry. */}
+                <nav
+                  aria-label="Directory"
+                  data-nosnippet
+                  className="flex flex-wrap items-center gap-4"
+                >
+                  <Link
+                    to="/devices"
+                    prefetch="intent"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
+                  >
+                    Devices
+                  </Link>
+                  <Link
+                    to="/brands"
+                    prefetch="intent"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
+                  >
+                    Brands
+                  </Link>
+                  <Link
+                    to="/roms"
+                    prefetch="intent"
+                    className="inline-flex min-h-11 items-center hover:text-foreground sm:min-h-0 sm:py-1"
+                  >
+                    Custom ROMs
+                  </Link>
+                </nav>
                 <nav
                   aria-label="Project"
                   data-nosnippet

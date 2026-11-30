@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router";
 import { NAV_ITEMS, NAV_PRELOADS, type NavKind } from "@/lib/nav";
 import {
-  BrandMenuCards,
+  BrowseMenuCards,
+  ChooseMenuCards,
   CompatibilityMenuCards,
-  RomMenuCards,
 } from "@/components/MenuCards";
 import { cn } from "@/lib/utils";
 
@@ -86,7 +86,6 @@ export default function SiteNav() {
   };
 
   const open = (kind: NavKind) => {
-    if (kind === "devices") return;
     clearClose();
     if (hideTimer.current) window.clearTimeout(hideTimer.current);
     hideTimer.current = null;
@@ -105,11 +104,6 @@ export default function SiteNav() {
       NAV_ITEMS[(index + direction + NAV_ITEMS.length) % NAV_ITEMS.length];
     linkRefs.current[next.kind]?.focus();
     if (!active) return;
-    // Devices has no panel; moving onto it closes the previous one.
-    if (next.kind === "devices") {
-      close();
-      return;
-    }
     open(next.kind);
   };
 
@@ -129,9 +123,6 @@ export default function SiteNav() {
     >
       {NAV_ITEMS.map((item) => {
         const isOpen = active === item.kind && !closing;
-        // Devices is the directory itself; its trigger is the page. The other
-        // sections open their shortcut panels.
-        const opensPanel = item.kind !== "devices";
         return (
           <div key={item.to} className="flex items-center">
             <NavLink
@@ -140,20 +131,19 @@ export default function SiteNav() {
               }}
               to={item.to}
               prefetch="viewport"
-              aria-expanded={opensPanel ? isOpen : undefined}
-              aria-controls={opensPanel && isOpen ? "mega-menu" : undefined}
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? "mega-menu" : undefined}
               onClick={close}
               // Open on real pointer movement, not `mouseenter`: browsers re-fire
               // hover when layout or scroll changes under a stationary pointer,
               // which made the panel pop open after navigation.
               onPointerMove={() => {
-                if (!opensPanel || active === item.kind) return;
+                if (active === item.kind) return;
                 open(item.kind);
                 void NAV_PRELOADS[item.to]?.().catch(() => {});
               }}
               onKeyDown={(event) => {
                 if (event.key === "ArrowDown") {
-                  if (!opensPanel) return;
                   event.preventDefault();
                   focusOnOpen.current = true;
                   open(item.kind);
@@ -230,8 +220,8 @@ function MegaPanel({
       {active === "compatibility" && (
         <CompatibilityPanel onNavigate={onNavigate} />
       )}
-      {active === "brands" && <BrandsPanel onNavigate={onNavigate} />}
-      {active === "roms" && <RomsPanel onNavigate={onNavigate} />}
+      {active === "choose" && <ChoosePanel onNavigate={onNavigate} />}
+      {active === "browse" && <BrowsePanel onNavigate={onNavigate} />}
     </div>
   );
 }
@@ -242,10 +232,10 @@ function CompatibilityPanel({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function BrandsPanel({ onNavigate }: { onNavigate: () => void }) {
-  return <BrandMenuCards onNavigate={onNavigate} className="grid-cols-3" />;
+function ChoosePanel({ onNavigate }: { onNavigate: () => void }) {
+  return <ChooseMenuCards onNavigate={onNavigate} className="grid-cols-4" />;
 }
 
-function RomsPanel({ onNavigate }: { onNavigate: () => void }) {
-  return <RomMenuCards onNavigate={onNavigate} className="grid-cols-3" />;
+function BrowsePanel({ onNavigate }: { onNavigate: () => void }) {
+  return <BrowseMenuCards onNavigate={onNavigate} className="grid-cols-4" />;
 }

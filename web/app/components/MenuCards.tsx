@@ -1,9 +1,13 @@
 import {
   Clock,
+  Database,
+  FileText,
   LayoutGridCircles,
   Lock,
+  Package,
   Shield,
   ShieldCheck,
+  Tag,
 } from "lucide-react";
 
 import { MENU_BRANDS, MENU_ROMS } from "@/lib/nav";
@@ -116,6 +120,96 @@ export function CompatibilityMenuCards({
         icon={
           <ShieldCheck className="size-5" strokeWidth={DEVICE_ICON_STROKE} />
         }
+        onNavigate={onNavigate}
+      />
+    </div>
+  );
+}
+
+/** The second job: picking a device, not checking the one in hand. */
+export function ChooseMenuCards({ onNavigate, className }: MenuCardsProps) {
+  return (
+    <div className={cn(GRID, className)}>
+      <PanelCard
+        to="/devices?updated=1"
+        title="Current support"
+        subtitle="A build in the last 90 days"
+        icon={<Clock className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/devices?relock=supported"
+        title="Relockable devices"
+        subtitle="Bootloader can be locked again"
+        icon={<Lock className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/devices?hardened=1"
+        title="Hardened devices"
+        subtitle="Documented security work"
+        icon={<Shield className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/devices"
+        title="All devices"
+        subtitle="Search by name or codename"
+        icon={
+          <LayoutGridCircles
+            className="size-5"
+            strokeWidth={DEVICE_ICON_STROKE}
+          />
+        }
+        onNavigate={onNavigate}
+      />
+    </div>
+  );
+}
+
+/** The secondary, database-shaped surface: entities and data. */
+export function BrowseMenuCards({ onNavigate, className }: MenuCardsProps) {
+  return (
+    <div className={cn(GRID, className)}>
+      <PanelCard
+        to="/devices"
+        title="All devices"
+        subtitle="Search by name or codename"
+        icon={
+          <LayoutGridCircles
+            className="size-5"
+            strokeWidth={DEVICE_ICON_STROKE}
+          />
+        }
+        onNavigate={onNavigate}
+        className="min-[961px]:hidden"
+      />
+      <PanelCard
+        to="/brands"
+        title="Brands"
+        subtitle="Every vendor in the catalogue"
+        icon={<Tag className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/roms"
+        title="Custom ROMs"
+        subtitle="Every project unrom tracks"
+        icon={<Package className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/data"
+        title="Data & API"
+        subtitle="JSON, SQLite and the API"
+        icon={<Database className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
+        onNavigate={onNavigate}
+      />
+      <PanelCard
+        to="/methodology"
+        title="Methodology"
+        subtitle="How the data is checked"
+        icon={<FileText className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
         onNavigate={onNavigate}
       />
     </div>

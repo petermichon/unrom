@@ -17,7 +17,7 @@ test("repeat client navigations do not hit the network", async ({ page }) => {
     }
   });
 
-  const paths = ["/devices", "/roms", "/"];
+  const paths = ["/devices", "/rom-compatibility", "/"];
   const link = (path: string) =>
     page.locator(`a[href="${path}"]:visible`).first();
 
@@ -43,10 +43,13 @@ test("client navigation renders the destination table", async ({ page }) => {
   await proxyApi(page);
 
   await page.goto("/");
+  const menu = page.locator("#mega-menu");
   await page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Custom ROMs", exact: true })
-    .click();
+    .getByRole("link", { name: "Browse", exact: true })
+    .hover();
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: /Custom ROMs/ }).click();
   await page.waitForURL("**/roms");
   await expect(
     page.getByRole("heading", { name: "Custom ROMs", level: 1, exact: true }),
@@ -94,7 +97,7 @@ test("moving off the panel's sides closes the mega menu", async ({ page }) => {
   await expect(menu).toHaveCount(0);
 });
 
-test("the ROMs menu pins GrapheneOS in its own chip", async ({ page }) => {
+test("browse opens the database pages", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
 
@@ -102,26 +105,27 @@ test("the ROMs menu pins GrapheneOS in its own chip", async ({ page }) => {
   await expect(async () => {
     await page
       .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "Custom ROMs", exact: true })
+      .getByRole("link", { name: "Browse", exact: true })
       .hover();
     await expect(menu).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 
-  const featured = menu.getByRole("link", { name: /GrapheneOS/ });
-  await expect(featured).toHaveAttribute("href", "/roms/grapheneos");
-  await expect(menu.locator('[data-rom-glyph="grapheneos"]')).toBeVisible();
-
-  // The shortcut list is curated, not sorted by device count.
-  const hrefs = await menu
-    .locator('a[href^="/roms/"]')
-    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  expect(hrefs).toEqual([
-    "/roms/grapheneos",
-    "/roms/calyxos",
-    "/roms/iode",
-    "/roms/eos",
-    "/roms/lineageos",
-  ]);
+  await expect(menu.getByRole("link", { name: /Brands/ })).toHaveAttribute(
+    "href",
+    "/brands",
+  );
+  await expect(menu.getByRole("link", { name: /Custom ROMs/ })).toHaveAttribute(
+    "href",
+    "/roms",
+  );
+  await expect(menu.getByRole("link", { name: /Data & API/ })).toHaveAttribute(
+    "href",
+    "/data",
+  );
+  await expect(menu.getByRole("link", { name: /Methodology/ })).toHaveAttribute(
+    "href",
+    "/methodology",
+  );
 });
 
 test("each trigger opens its own panel", async ({ page }) => {
@@ -147,18 +151,32 @@ test("each trigger opens its own panel", async ({ page }) => {
   // The trigger is the full index; the panel holds the property filters.
   await expect(menu.locator('a[href="/rom-compatibility"]')).toBeHidden();
 
-  await show("Brands");
-  await expect(menu.getByRole("link", { name: /All brands/ })).toBeVisible();
+  await show("Choose a device");
+  await expect(
+    menu.getByRole("link", { name: /Current support/ }),
+  ).toHaveAttribute("href", "/devices?updated=1");
+  await expect(menu.getByRole("link", { name: /Hardened/ })).toHaveAttribute(
+    "href",
+    "/devices?hardened=1",
+  );
 
-  await show("Custom ROMs");
-  await expect(menu.getByRole("link", { name: /GrapheneOS/ })).toBeVisible();
-  await expect(menu.getByRole("link", { name: /All ROMs/ })).toBeVisible();
+  await show("Browse");
+  await expect(menu.getByRole("link", { name: /Brands/ })).toHaveAttribute(
+    "href",
+    "/brands",
+  );
+  await expect(menu.getByRole("link", { name: /Custom ROMs/ })).toHaveAttribute(
+    "href",
+    "/roms",
+  );
+  await expect(menu.getByRole("link", { name: /Data & API/ })).toHaveAttribute(
+    "href",
+    "/data",
+  );
 
-  // Data is a page, not a section, so it lives in the site footer: not in the
-  // trigger row and not in the open panel.
+  // Data is not a top-level section; it is one card in the browse panel.
   const triggers = nav.locator(":scope > div:not(#mega-menu)");
   await expect(triggers.locator('a[href="/data"]')).toHaveCount(0);
-  await expect(menu.locator('a[href="/data"]')).toHaveCount(0);
   await expect(
     page
       .getByRole("navigation", { name: "Project" })
@@ -186,12 +204,14 @@ test("the mega menu opens when the API is unreachable", async ({ page }) => {
   await show("ROM compatibility");
   await expect(menu.getByRole("link", { name: /Hardened/ })).toBeVisible();
 
-  await show("Brands");
-  await expect(menu.getByRole("link", { name: /Google/ })).toBeVisible();
+  await show("Choose a device");
+  await expect(
+    menu.getByRole("link", { name: /Current support/ }),
+  ).toBeVisible();
 
-  await show("Custom ROMs");
-  await expect(menu.getByRole("link", { name: /GrapheneOS/ })).toBeVisible();
-  await expect(menu.getByRole("link", { name: /All ROMs/ })).toBeVisible();
+  await show("Browse");
+  await expect(menu.getByRole("link", { name: /Brands/ })).toBeVisible();
+  await expect(menu.getByRole("link", { name: /Custom ROMs/ })).toBeVisible();
 });
 
 test("mega menu opens from the keyboard and closes with Escape", async ({
@@ -243,16 +263,19 @@ test("the mega menu paints above page content", async ({ page }) => {
 
 test("navigation closes the mega menu", async ({ page }) => {
   await page.goto("/");
+  const menu = page.locator("#mega-menu");
   await page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Custom ROMs", exact: true })
-    .click();
+    .getByRole("link", { name: "Browse", exact: true })
+    .hover();
+  await expect(menu).toBeVisible();
+  await menu.getByRole("link", { name: /Custom ROMs/ }).click();
   await page.waitForURL("**/roms");
 
   // Scroll restoration re-evaluates hover after the route settles; a
   // stationary pointer must not reopen the panel.
   await page.waitForTimeout(600);
-  await expect(page.locator("#mega-menu")).toHaveCount(0);
+  await expect(menu).toHaveCount(0, { timeout: 10_000 });
 });
 
 test("client navigation survives a failing /api index", async ({ page }) => {
@@ -571,11 +594,11 @@ test("the mobile menu is a sheet with the directory shortcuts", async ({
   await trigger.click();
   const sheet = page.getByRole("dialog", { name: "Menu" });
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('a[href="/devices"]')).toBeVisible();
+  await expect(sheet.locator('a[href="/devices"]').first()).toBeVisible();
   await expect(
     sheet.locator('a[href="/rom-compatibility?relock=supported"]'),
   ).toBeVisible();
-  await expect(sheet.locator('a[href="/roms/grapheneos"]')).toBeVisible();
+  await expect(sheet.locator('a[href="/brands"]')).toBeVisible();
 
   // Escape closes it and hands focus back to the trigger.
   await page.keyboard.press("Escape");
