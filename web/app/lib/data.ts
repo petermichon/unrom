@@ -211,12 +211,32 @@ export async function fetchDevicesPage(options: {
 }
 
 /** Devices ranked by active projects with a build in the last 90 days. */
-export function fetchCurrentSupportDevices(
-  limit = 50,
-): Promise<CurrentSupportDevice[]> {
-  return get<CurrentSupportDevice[]>(
-    `/api/devices/current-support?limit=${limit}`,
-  );
+export function fetchCurrentSupportDevices(options: {
+  limit: number;
+  offset?: number;
+  relock?: "supported";
+  hardened?: boolean;
+}): Promise<{ devices: CurrentSupportDevice[]; total: number }> {
+  const params = new URLSearchParams({ limit: String(options.limit) });
+  if (options.offset) params.set("offset", String(options.offset));
+  if (options.relock) params.set("relock", options.relock);
+  if (options.hardened !== undefined) {
+    params.set("hardened", String(options.hardened));
+  }
+  return cached(`/api/devices/current-support?${params}`, async () => {
+    const response = await fetch(
+      `${apiBase()}/api/devices/current-support?${params}`,
+    );
+    if (!response.ok) {
+      throw new Response("API request failed: /api/devices/current-support", {
+        status: response.status,
+      });
+    }
+    return {
+      devices: (await response.json()) as CurrentSupportDevice[],
+      total: Number(response.headers.get("x-total-count") ?? 0),
+    };
+  });
 }
 
 /** One page of device–ROM options, with the total for the active filters. */

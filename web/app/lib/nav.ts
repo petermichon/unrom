@@ -72,5 +72,5 @@ export const NAV_PRELOADS: Record<string, () => Promise<unknown>> = {
         offset: 0,
       }),
     ]),
-  "/choose-device": () => fetchCurrentSupportDevices(50),
+  "/choose-device": () => fetchCurrentSupportDevices({ limit: 50 }),
 };

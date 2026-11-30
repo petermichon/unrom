@@ -1144,13 +1144,54 @@ export function createApi(dbPath: string) {
       }));
   }
 
+  interface CurrentSupportQuery {
+    limit?: number;
+    offset?: number;
+    /** Only devices with a pair that documents relocking. */
+    relock?: "supported";
+    /** Only devices with a pair that documents hardening. */
+    hardened?: boolean;
+  }
+
+  function currentSupportWhere(options: CurrentSupportQuery) {
+    const filters = [];
+    if (options.relock === "supported") {
+      filters.push(
+        sql`exists (select 1 from rom_devices r where r.vendor = ${devices.vendor} and r.codename = ${devices.codename} and r.relock_status = 'supported')`,
+      );
+    }
+    if (options.hardened) {
+      const romIds = Object.keys(HARDENED_ROMS);
+      if (romIds.length > 0) {
+        filters.push(
+          sql`exists (select 1 from rom_devices r where r.vendor = ${devices.vendor} and r.codename = ${devices.codename} and r.relock_status = 'supported' and r.rom_id in (${sql.join(
+            romIds.map((id) => sql`${id}`),
+            sql`, `,
+          )}))`,
+        );
+      } else {
+        filters.push(sql`0`);
+      }
+    }
+    return and(
+      eq(roms.status, "active"),
+      sql`${romDevices.buildDate} >= date('now', '-90 days')`,
+      ...filters,
+    );
+  }
+
   /**
    * Devices with the widest current support: distinct active projects that
    * report a build for the device in the last 90 days. A device with many
    * dormant ports does not outrank one several projects still build for.
+   * The filters narrow which devices qualify; the count still ranks by total
+   * current support.
    */
-  function listCurrentSupportDevices(limit = 6): CurrentSupportDevice[] {
-    const cap = Math.min(Math.max(1, Math.trunc(limit)), 50);
+  function listCurrentSupportDevices(
+    options: CurrentSupportQuery = {},
+  ): CurrentSupportDevice[] {
+    const limit = Math.min(Math.max(1, Math.trunc(options.limit ?? 6)), 200);
+    const offset = Math.max(0, Math.trunc(options.offset ?? 0));
     const current = sql<number>`count(distinct ${romDevices.romId})`.as(
       "current_support",
     );
@@ -1170,18 +1211,14 @@ export function createApi(dbPath: string) {
         ),
       )
       .innerJoin(roms, eq(roms.id, romDevices.romId))
-      .where(
-        and(
-          eq(roms.status, "active"),
-          sql`${romDevices.buildDate} >= date('now', '-90 days')`,
-        ),
-      )
+      .where(currentSupportWhere(options))
       .groupBy(devices.vendor, devices.codename, devices.name)
       .orderBy(
         desc(current),
         asc(sql`lower(coalesce(${devices.name}, ${devices.codename}))`),
       )
-      .limit(cap)
+      .limit(limit)
+      .offset(offset)
       .all();
 
     return rows.map((row) => ({
@@ -1191,6 +1228,27 @@ export function createApi(dbPath: string) {
       name: row.name,
       romCount: Number(row.current),
     }));
+  }
+
+  function countCurrentSupportDevices(
+    options: CurrentSupportQuery = {},
+  ): number {
+    const row = db
+      .select({
+        count: sql<number>`count(distinct ${devices.vendor} || char(0) || ${devices.codename})`,
+      })
+      .from(devices)
+      .innerJoin(
+        romDevices,
+        and(
+          eq(romDevices.vendor, devices.vendor),
+          eq(romDevices.codename, devices.codename),
+        ),
+      )
+      .innerJoin(roms, eq(roms.id, romDevices.romId))
+      .where(currentSupportWhere(options))
+      .get();
+    return Number(row?.count ?? 0);
   }
 
   /**
@@ -1511,6 +1569,7 @@ export function createApi(dbPath: string) {
     getSummary,
     listRecentBuilds,
     listCurrentSupportDevices,
+    countCurrentSupportDevices,
     listOptionsPage,
     search,
     listMappings,

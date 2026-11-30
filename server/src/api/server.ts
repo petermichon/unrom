@@ -123,7 +123,7 @@ app.get("/api", (c) =>
       "GET /api/summary",
       "GET /api/devices?q=&vendor=&letter=&limit=&offset=&all=",
       "GET /api/devices/letters",
-      "GET /api/devices/current-support?limit=",
+      "GET /api/devices/current-support?limit=&offset=&relock=&hardened=",
       "GET /api/options?q=&vendor=&rom=&hardened=&relock=&updated=&patch=&sort=&limit=&offset=",
       "GET /api/builds/recent?limit=",
       "GET /api/brands",
@@ -163,12 +163,43 @@ app.get("/api/devices/letters", (c) => c.json(api.letterCounts()));
 
 // Devices with the widest current support, not the widest historical roster.
 app.get("/api/devices/current-support", (c) => {
-  const raw = c.req.query("limit");
-  const limit = raw === undefined ? 6 : Number(raw);
-  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
-    return c.json({ error: `invalid limit: ${raw}` }, 400);
+  const parse = (name: string): number | undefined => {
+    const raw = c.req.query(name);
+    if (raw === undefined) return undefined;
+    const value = Number(raw);
+    return Number.isInteger(value) ? value : Number.NaN;
+  };
+  const limit = parse("limit");
+  const offset = parse("offset");
+  if (
+    Number.isNaN(limit) ||
+    Number.isNaN(offset) ||
+    (limit !== undefined && (limit < 1 || limit > 200)) ||
+    (offset !== undefined && offset < 0)
+  ) {
+    return c.json({ error: "invalid pagination" }, 400);
   }
-  return c.json(api.listCurrentSupportDevices(limit));
+  const relockRaw = c.req.query("relock");
+  if (relockRaw !== undefined && relockRaw !== "supported") {
+    return c.json({ error: `invalid relock: ${relockRaw}` }, 400);
+  }
+  const hardenedRaw = c.req.query("hardened");
+  if (
+    hardenedRaw !== undefined &&
+    hardenedRaw !== "true" &&
+    hardenedRaw !== "false"
+  ) {
+    return c.json({ error: `invalid hardened: ${hardenedRaw}` }, 400);
+  }
+
+  const query = {
+    limit: limit ?? 6,
+    offset,
+    relock: relockRaw === "supported" ? ("supported" as const) : undefined,
+    hardened: hardenedRaw === "true" ? true : undefined,
+  };
+  c.header("x-total-count", String(api.countCurrentSupportDevices(query)));
+  return c.json(api.listCurrentSupportDevices(query));
 });
 
 // The home page's freshness list: one row per device, newest build first.

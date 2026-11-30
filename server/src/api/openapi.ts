@@ -951,14 +951,34 @@ export const openapi = {
         description:
           "Ranked by distinct active projects that report a build for the " +
           "device in the last 90 days, so dormant ports do not count. " +
-          "`limit` defaults to 6 (max 50).",
+          "`limit` defaults to 6 (max 200); the filtered total is in " +
+          "`x-total-count`. `relock` and `hardened` narrow which devices " +
+          "qualify without changing how the ranking is counted.",
         operationId: "listCurrentSupportDevices",
         parameters: [
           {
             name: "limit",
             in: "query",
             required: false,
-            schema: { type: "integer", minimum: 1, maximum: 50, default: 6 },
+            schema: { type: "integer", minimum: 1, maximum: 200, default: 6 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0 },
+          },
+          {
+            name: "relock",
+            in: "query",
+            required: false,
+            schema: { type: "string", enum: ["supported"] },
+          },
+          {
+            name: "hardened",
+            in: "query",
+            required: false,
+            schema: { type: "boolean" },
           },
         ],
         responses: {

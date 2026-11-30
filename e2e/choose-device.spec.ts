@@ -39,9 +39,35 @@ test("the ranking page is honest about what it covers", async ({ page }) => {
 
   await expect(page.getByText(/not a phone review/i)).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "relock support" }),
-  ).toHaveAttribute("href", "/devices?relock=supported");
+    page.getByRole("link", { name: "Relock support", exact: true }),
+  ).toHaveAttribute("href", "/choose-device?filter=relock");
   await expect(
-    page.getByRole("link", { name: "documented hardening" }),
-  ).toHaveAttribute("href", "/devices?hardened=1");
+    page.getByRole("link", { name: "Hardened", exact: true }),
+  ).toHaveAttribute("href", "/choose-device?filter=hardened");
+});
+
+test("the ranking paginates and keeps the rank", async ({ page }) => {
+  await page.goto("/choose-device");
+
+  await page.getByRole("link", { name: "Next", exact: true }).click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(page.getByRole("status").first()).toContainText("51–100");
+  await expect(page.locator("main ol > li").first()).toContainText("51");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex",
+  );
+});
+
+test("the support filters narrow the ranking", async ({ page }) => {
+  await page.goto("/choose-device?filter=hardened");
+
+  await expect(page.getByRole("status").first()).toContainText("19 devices");
+  await expect(
+    page.getByRole("link", { name: "Hardened", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    "content",
+    "noindex",
+  );
 });
