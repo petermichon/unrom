@@ -1,11 +1,7 @@
 import { Menu, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigation } from "react-router";
-import {
-  BrowseMenuCards,
-  ChooseMenuCards,
-  CompatibilityMenuCards,
-} from "@/components/MenuCards";
+import { BrowseMenuCards } from "@/components/MenuCards";
 import CommandPalette, { SearchProvider } from "@/components/CommandPalette";
 import SiteNav from "@/components/SiteNav";
 import { ModeToggle } from "@/components/mode-toggle";
@@ -87,13 +83,21 @@ function MobileMenu() {
             listHasMore ? "fade-scroll" : ""
           } ${listHasAbove ? "fade-scroll-top" : ""}`}
         >
-          <SheetSection label="ROM compatibility">
-            <CompatibilityMenuCards onNavigate={close} />
-          </SheetSection>
+          <Link
+            to="/devices"
+            onClick={close}
+            className="mx-2 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Find your device
+          </Link>
 
-          <SheetSection label="Choose a device">
-            <ChooseMenuCards onNavigate={close} />
-          </SheetSection>
+          <Link
+            to="/choose-device"
+            onClick={close}
+            className="mx-2 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            Choose a device
+          </Link>
 
           <SheetSection label="Browse">
             <BrowseMenuCards onNavigate={close} />

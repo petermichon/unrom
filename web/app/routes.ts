@@ -2,6 +2,7 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 export default [
   index("routes/home.tsx"),
+  route("browse", "routes/browse.tsx"),
   route("data", "routes/data.tsx"),
   route("legal", "routes/legal.tsx"),
   route("methodology", "routes/methodology.tsx"),
@@ -13,6 +14,7 @@ export default [
   route("devices/:vendor", "routes/vendor.tsx"),
   route("roms", "routes/roms.tsx"),
   route("rom-compatibility", "routes/rom-compatibility.tsx"),
+  route("choose-device", "routes/choose-device.tsx"),
   route("devices/:vendor/:codename", "routes/device.tsx"),
   route("roms/:id", "routes/rom.tsx"),
   route("sitemap.xml", "routes/sitemap.ts"),

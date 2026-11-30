@@ -7,11 +7,13 @@ export async function loader() {
   return sitemapResponse(
     [
       "/",
+      "/browse",
       "/data",
       "/legal",
       "/methodology",
       "/devices",
       "/rom-compatibility",
+      "/choose-device",
       "/brands",
       "/roms",
       "/device-groups",

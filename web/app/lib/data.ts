@@ -2,6 +2,7 @@ import type {
   BootloaderPolicy,
   BrandSummary,
   BrowseDevice,
+  CurrentSupportDevice,
   DeviceDetail,
   DeviceOption,
   LetterSummary,
@@ -207,6 +208,15 @@ export async function fetchDevicesPage(options: {
       total: Number(response.headers.get("x-total-count") ?? 0),
     };
   });
+}
+
+/** Devices ranked by active projects with a build in the last 90 days. */
+export function fetchCurrentSupportDevices(
+  limit = 50,
+): Promise<CurrentSupportDevice[]> {
+  return get<CurrentSupportDevice[]>(
+    `/api/devices/current-support?limit=${limit}`,
+  );
 }
 
 /** One page of device–ROM options, with the total for the active filters. */

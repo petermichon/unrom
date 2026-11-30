@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const PAGES = [
   "/",
+  "/browse",
   "/data",
   "/legal",
   "/methodology",
@@ -11,6 +12,7 @@ const PAGES = [
   "/devices",
   "/devices/xiaomi",
   "/rom-compatibility",
+  "/choose-device",
   "/roms",
   "/roms/projectinfinityx",
   "/devices/samsung/a52sxq",
@@ -181,6 +183,8 @@ test("section sitemaps list only canonical, indexable pages", async ({
   );
   expect(pageXml).toContain("<loc>https://unrom.com/devices</loc>");
   expect(pageXml).toContain("<loc>https://unrom.com/rom-compatibility</loc>");
+  expect(pageXml).toContain("<loc>https://unrom.com/choose-device</loc>");
+  expect(pageXml).toContain("<loc>https://unrom.com/browse</loc>");
   expect(pageXml).not.toContain("<loc>https://unrom.com/devices?letter=");
   expect(pageXml).not.toContain("<loc>https://unrom.com/registry</loc>");
 
@@ -217,6 +221,16 @@ test("index titles name the search intent", async ({ page }) => {
   await page.goto("/rom-compatibility");
   await expect(page).toHaveTitle(
     "Android ROM compatibility: which ROMs work on which devices | unrom",
+  );
+
+  await page.goto("/choose-device");
+  await expect(page).toHaveTitle(
+    "Choose a device with current custom ROM support | unrom",
+  );
+
+  await page.goto("/browse");
+  await expect(page).toHaveTitle(
+    "Browse the Android device and ROM data | unrom",
   );
 
   await page.goto("/roms");

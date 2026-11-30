@@ -17,7 +17,7 @@ test("repeat client navigations do not hit the network", async ({ page }) => {
     }
   });
 
-  const paths = ["/devices", "/rom-compatibility", "/"];
+  const paths = ["/devices", "/choose-device", "/"];
   const link = (path: string) =>
     page.locator(`a[href="${path}"]:visible`).first();
 
@@ -44,11 +44,14 @@ test("client navigation renders the destination table", async ({ page }) => {
 
   await page.goto("/");
   const menu = page.locator("#mega-menu");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Browse", exact: true })
-    .hover();
-  await expect(menu).toBeVisible();
+  // Hydration may land after the first pointer move; retry the hover.
+  await expect(async () => {
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Browse", exact: true })
+      .hover();
+    await expect(menu).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await menu.getByRole("link", { name: /Custom ROMs/ }).click();
   await page.waitForURL("**/roms");
   await expect(
@@ -63,17 +66,17 @@ test("hovering a section opens the mega menu", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
 
-  const compatibility = page
+  const browse = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "ROM compatibility", exact: true });
+    .getByRole("link", { name: "Browse", exact: true });
   // Hydration may land after the first pointer move; retry the hover.
   await expect(async () => {
-    await compatibility.hover();
+    await browse.hover();
     await expect(page.locator("#mega-menu")).toBeVisible({
       timeout: 1_000,
     });
   }).toPass({ timeout: 10_000 });
-  await expect(compatibility).toHaveAttribute("aria-expanded", "true");
+  await expect(browse).toHaveAttribute("aria-expanded", "true");
 });
 
 test("moving off the panel's sides closes the mega menu", async ({ page }) => {
@@ -84,7 +87,7 @@ test("moving off the panel's sides closes the mega menu", async ({ page }) => {
   await expect(async () => {
     await page
       .getByRole("navigation", { name: "Main" })
-      .getByRole("link", { name: "ROM compatibility", exact: true })
+      .getByRole("link", { name: "Browse", exact: true })
       .hover();
     await expect(menu).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
@@ -110,6 +113,13 @@ test("browse opens the database pages", async ({ page }) => {
     await expect(menu).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 
+  await expect(menu.getByRole("link", { name: /All devices/ })).toHaveAttribute(
+    "href",
+    "/devices",
+  );
+  await expect(
+    menu.getByRole("link", { name: /ROM compatibility/ }),
+  ).toHaveAttribute("href", "/rom-compatibility");
   await expect(menu.getByRole("link", { name: /Brands/ })).toHaveAttribute(
     "href",
     "/brands",
@@ -126,62 +136,45 @@ test("browse opens the database pages", async ({ page }) => {
     "href",
     "/methodology",
   );
-});
 
-test("each trigger opens its own panel", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForLoadState("networkidle");
-
-  const nav = page.getByRole("navigation", { name: "Main" });
-  const menu = page.locator("#mega-menu");
-  const show = async (name: string) => {
-    await nav.getByRole("link", { name, exact: true }).hover();
-    await expect(menu).toBeVisible();
-  };
-
-  await show("ROM compatibility");
-  await expect(menu.getByRole("link", { name: /Hardened/ })).toHaveAttribute(
-    "href",
-    "/rom-compatibility?hardened=1",
-  );
-  await expect(menu.getByRole("link", { name: /Relockable/ })).toHaveAttribute(
-    "href",
-    "/rom-compatibility?relock=supported",
-  );
-  // The trigger is the full index; the panel holds the property filters.
-  await expect(menu.locator('a[href="/rom-compatibility"]')).toBeHidden();
-
-  await show("Choose a device");
-  await expect(
-    menu.getByRole("link", { name: /Current support/ }),
-  ).toHaveAttribute("href", "/devices?updated=1");
-  await expect(menu.getByRole("link", { name: /Hardened/ })).toHaveAttribute(
-    "href",
-    "/devices?hardened=1",
-  );
-
-  await show("Browse");
-  await expect(menu.getByRole("link", { name: /Brands/ })).toHaveAttribute(
-    "href",
-    "/brands",
-  );
-  await expect(menu.getByRole("link", { name: /Custom ROMs/ })).toHaveAttribute(
-    "href",
-    "/roms",
-  );
-  await expect(menu.getByRole("link", { name: /Data & API/ })).toHaveAttribute(
-    "href",
-    "/data",
-  );
-
-  // Data is not a top-level section; it is one card in the browse panel.
-  const triggers = nav.locator(":scope > div:not(#mega-menu)");
+  // Data is not a top-level section; its card and the static footer both
+  // keep the URL reachable.
+  const triggers = page
+    .getByRole("navigation", { name: "Main" })
+    .locator(":scope > div:not(#mega-menu)");
   await expect(triggers.locator('a[href="/data"]')).toHaveCount(0);
   await expect(
     page
       .getByRole("navigation", { name: "Project" })
       .getByRole("link", { name: "Data & API", exact: true }),
   ).toBeVisible();
+});
+
+test("the primary nav links the two jobs", async ({ page }) => {
+  await page.goto("/");
+
+  const nav = page.getByRole("navigation", { name: "Main" });
+  await nav
+    .getByRole("link", { name: "Find your device", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/devices$/);
+
+  await nav.getByRole("link", { name: "Choose a device", exact: true }).click();
+  await expect(page).toHaveURL(/\/choose-device$/);
+});
+
+test("choose a device opens the support ranking", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Choose a device", exact: true })
+    .click();
+
+  await expect(page).toHaveURL(/\/choose-device$/);
+  await expect(
+    page.getByRole("heading", { name: "Choose a device", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator("main ol > li").first()).toBeVisible();
 });
 
 test("the mega menu opens when the API is unreachable", async ({ page }) => {
@@ -201,15 +194,10 @@ test("the mega menu opens when the API is unreachable", async ({ page }) => {
     }).toPass({ timeout: 10_000 });
   };
 
-  await show("ROM compatibility");
-  await expect(menu.getByRole("link", { name: /Hardened/ })).toBeVisible();
-
-  await show("Choose a device");
-  await expect(
-    menu.getByRole("link", { name: /Current support/ }),
-  ).toBeVisible();
-
   await show("Browse");
+  await expect(
+    menu.getByRole("link", { name: /ROM compatibility/ }),
+  ).toBeVisible();
   await expect(menu.getByRole("link", { name: /Brands/ })).toBeVisible();
   await expect(menu.getByRole("link", { name: /Custom ROMs/ })).toBeVisible();
 });
@@ -219,10 +207,10 @@ test("mega menu opens from the keyboard and closes with Escape", async ({
 }) => {
   await page.goto("/");
 
-  const compatibility = page
+  const browse = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "ROM compatibility", exact: true });
-  await compatibility.focus();
+    .getByRole("link", { name: "Browse", exact: true });
+  await browse.focus();
   await page.keyboard.press("ArrowDown");
 
   await expect(page.locator("#mega-menu")).toBeVisible();
@@ -230,18 +218,18 @@ test("mega menu opens from the keyboard and closes with Escape", async ({
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#mega-menu")).toHaveCount(0);
-  await expect(compatibility).toBeFocused();
+  await expect(browse).toBeFocused();
 });
 
 test("the mega menu paints above page content", async ({ page }) => {
   await page.goto("/roms/lineageos");
   await page.waitForLoadState("networkidle");
 
-  const compatibility = page
+  const browse = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "ROM compatibility", exact: true });
+    .getByRole("link", { name: "Browse", exact: true });
   await expect(async () => {
-    await compatibility.hover();
+    await browse.hover();
     await expect(page.locator("#mega-menu")).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 
@@ -264,11 +252,14 @@ test("the mega menu paints above page content", async ({ page }) => {
 test("navigation closes the mega menu", async ({ page }) => {
   await page.goto("/");
   const menu = page.locator("#mega-menu");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "Browse", exact: true })
-    .hover();
-  await expect(menu).toBeVisible();
+  // Hydration may land after the first pointer move; retry the hover.
+  await expect(async () => {
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Browse", exact: true })
+      .hover();
+    await expect(menu).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
   await menu.getByRole("link", { name: /Custom ROMs/ }).click();
   await page.waitForURL("**/roms");
 
@@ -595,9 +586,8 @@ test("the mobile menu is a sheet with the directory shortcuts", async ({
   const sheet = page.getByRole("dialog", { name: "Menu" });
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('a[href="/devices"]').first()).toBeVisible();
-  await expect(
-    sheet.locator('a[href="/rom-compatibility?relock=supported"]'),
-  ).toBeVisible();
+  await expect(sheet.locator('a[href="/rom-compatibility"]')).toBeVisible();
+  await expect(sheet.locator('a[href="/choose-device"]')).toBeVisible();
   await expect(sheet.locator('a[href="/brands"]')).toBeVisible();
 
   // Escape closes it and hands focus back to the trigger.

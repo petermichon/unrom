@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+test("choose a device ranks devices by current support", async ({
+  page,
+  request,
+}) => {
+  const ranked = (await (
+    await request.get("/api/devices/current-support?limit=3")
+  ).json()) as Array<{
+    vendor: string;
+    codename: string;
+    romCount: number;
+  }>;
+  expect(ranked.length).toBeGreaterThan(0);
+
+  await page.goto("/choose-device");
+
+  await expect(
+    page.getByRole("heading", { name: "Choose a device", level: 1 }),
+  ).toBeVisible();
+  const first = page.locator("main ol > li").first();
+  await expect(first).toContainText(String(ranked[0].romCount));
+  await expect(
+    first.locator(
+      `a[href="/devices/${ranked[0].vendor}/${ranked[0].codename}"]`,
+    ),
+  ).toBeVisible();
+
+  // The ranking is a shortlist; the full filtered directory is one click away.
+  await expect(
+    page
+      .getByRole("link", { name: "See every device with current support" })
+      .first(),
+  ).toHaveAttribute("href", "/devices?updated=1");
+});
+
+test("the ranking page is honest about what it covers", async ({ page }) => {
+  await page.goto("/choose-device");
+
+  await expect(page.getByText(/not a phone review/i)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "relock support" }),
+  ).toHaveAttribute("href", "/devices?relock=supported");
+  await expect(
+    page.getByRole("link", { name: "documented hardening" }),
+  ).toHaveAttribute("href", "/devices?hardened=1");
+});

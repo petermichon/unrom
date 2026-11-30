@@ -15,10 +15,12 @@ function analyze(page: Page) {
 
 const PATHS = [
   "/",
+  "/browse",
   "/brands",
   "/device-groups",
   "/device-groups/hardened",
   "/rom-compatibility",
+  "/choose-device",
   "/methodology",
   "/devices",
   "/devices/xiaomi",
@@ -39,13 +41,13 @@ for (const path of PATHS) {
 test("open mega menu has no accessibility violations", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  const compatibility = page
+  const browse = page
     .getByRole("navigation", { name: "Main" })
-    .getByRole("link", { name: "ROM compatibility", exact: true });
+    .getByRole("link", { name: "Browse", exact: true });
 
   // Hydration may land after the first pointer move; retry the hover.
   await expect(async () => {
-    await compatibility.hover();
+    await browse.hover();
     await expect(page.locator("#mega-menu")).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 
