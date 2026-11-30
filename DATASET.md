@@ -31,13 +31,36 @@ code (`server/src/ingest/sources.ts` for fetchers,
       policy page. Samsung removed unlocking from One UI 8 with no public
       statement, and ASUS's unlock-tool FAQ returns 404. The next step is the
       per-device field, which needs the contract decision above.
-      Vendor support (2026-11-30): `DeviceDetail.vendorSupport` carries the vendor's
-      stated support end, matched from the committed `server/vendor-support.json`
-      (fetched from endoflife.date) to a device name. Only entries whose citation is
-      on the vendor's own domain are published; Pixel is absent because its entries
-      cite Wikipedia. 652 devices have a date (Samsung 545, Motorola 94, OnePlus 8,
-      Fairphone 5). A missing date means untracked, not unsupported, and region,
-      carrier or model variant can change it. Refresh with `npm run vendor:support`.
+
+Vendor support (2026-11-30): `DeviceDetail.vendorSupport` carries the vendor's
+stated support end, matched from the committed `server/vendor-support.json`
+(fetched from endoflife.date) to a device name. Only entries whose citation is
+on the vendor's own domain are published; Pixel is absent because its entries
+cite Wikipedia. 652 devices have a date (Samsung 545, Motorola 94, OnePlus 8,
+Fairphone 5). A missing date means untracked, not unsupported, and region,
+carrier or model variant can change it.
+
+- [ ] Keep vendor support dates fresh. `npm run vendor:support` rewrites the
+      snapshot, but nothing schedules it and `check:sources` does not read it.
+      Add it to the refresh path and fail when the snapshot is older than the
+      interval the sources justify. The page shows `checkedAt`, so decay is
+      visible, but only to a reader who looks.
+- [ ] Publish vendor support in the JSON export. The SQLite file and
+      `/api/devices/{vendor}/{codename}` carry it; `unrom.json` does not, so a
+      consumer of the JSON download cannot get a fact the site shows.
+- [ ] Probe install-guide links. LineageOS, CalyxOS and /e/OS guides are built
+      from codenames; if a project moves one, every pair page keeps a dead link
+      until a reader reports it. Check one known device per project in the
+      refresh, and remove the template when it stops resolving.
+- [ ] Emit a vendor-support match report. 652 devices matched; 61 entries had no
+      vendor link and many Samsung and Motorola labels did not match a catalogue
+      name. Record the near misses and the reason, then curate an alias only
+      where the model is the same. Coverage is the blocker for the long-support
+      and legacy groups, not the field.
+- [ ] Link install instructions for projects without a codename guide.
+      GrapheneOS publishes one web installer rather than per-device pages. A
+      per-ROM install index would let the pair page link the project's
+      instructions without claiming a device-specific guide exists.
 
 - [ ] Record the per-device facts a "which build for this device" filter needs,
       each with a source: relock / verified-boot support (a different question
