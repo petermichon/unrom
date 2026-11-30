@@ -47,6 +47,31 @@ Console, query data), not intuition.
 - **Evidence before promotion.** A new primary surface needs real usage data
   (Umami, Search Console, query data), not a hunch.
 
+## Pair pages
+
+A device–ROM pair is the atomic fact, but not every pair deserves its own
+indexable page. The decision is a hybrid:
+
+- **Anchors first.** Device and ROM rows get stable anchors
+  (`/devices/<vendor>/<codename>#rom-<rom>` and
+  `/roms/<rom>#device-<vendor>-<codename>`), so a specific option can be linked
+  without creating a duplicate page.
+- **Gated pair pages.** A pair page exists and is indexed only when it carries a
+  checkable fact beyond the source link: a build date, documented relock or
+  documented hardening. Its URL is
+  `/devices/<vendor>/<codename>/<rom>`, and it is canonical for the combination.
+  Reference-only pairs stay `noindex` and canonical to the device page; they
+  remain reachable through the device page and their source link.
+- **Evidence first.** Before a pair page is published, the hardening source and
+  the project status are exposed on the pair surface. A “hardened” claim without
+  the project’s own link does not meet the site’s standard.
+- **Measure, then expand.** Search Console decides whether the dated pairs earn
+  more pages. Indexing all options at once is rejected as a doorway risk.
+
+At the 2026-11-30 snapshot: 4,392 pairs, of which 1,964 have a date, relock or
+hardening, and 2,428 have only a reference. Those numbers decide the initial
+indexable set, not the ambition.
+
 ## Not now
 
 Install instructions, Play Integrity and banking status, hardware or price
