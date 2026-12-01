@@ -509,26 +509,7 @@ export default function DevicesRoute() {
           </p>
         </div>
       ) : (
-        <DeviceDirectoryList
-          devices={devices}
-          expandable
-          sort={sort}
-          nameHref={directoryHref({
-            q: q || undefined,
-            roms,
-            relock,
-            updated,
-            hardened,
-          })}
-          romsHref={directoryHref({
-            q: q || undefined,
-            roms,
-            relock,
-            updated,
-            hardened,
-            sort: "roms",
-          })}
-        />
+        <DeviceDirectoryList devices={devices} expandable />
       )}
 
       <DirectoryPager

@@ -113,21 +113,12 @@ test("filters stay behind one disclosure", async ({ page }) => {
   await expect(page.getByText("Coverage", { exact: true })).toHaveCount(0);
 });
 
-test("the column labels sort the list", async ({ page }) => {
+test("the list carries no support column", async ({ page }) => {
   await page.goto("/devices");
 
-  await expect(
-    page.getByRole("link", { name: /sorted by name/i }),
-  ).toHaveAttribute("aria-current", "page");
-
-  await page.getByRole("link", { name: /sort by ROM count/i }).click();
-  await expect(page).toHaveURL(/sort=roms/);
-  await expect(
-    page.getByRole("link", { name: /sorted by ROM count/i }),
-  ).toHaveAttribute("aria-current", "page");
-
-  await page.getByRole("link", { name: /sort by name/i }).click();
-  await expect(page).not.toHaveURL(/sort=/);
+  const first = page.locator("main .index-frame ul > li").first();
+  await expect(first).toContainText("009Z");
+  await expect(first).not.toContainText(/ROMs?:/);
 });
 
 test("a ROM name finds the ROM, not just an empty device list", async ({

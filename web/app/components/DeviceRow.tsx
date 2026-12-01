@@ -19,7 +19,6 @@ export default function DeviceRow({
   showBrand = true,
   expandable = false,
 }: Props) {
-  const count = device.roms.length;
   const [open, setOpen] = useState(false);
   const [detail, setDetail] = useState<DeviceDetail | null>(null);
   const [loading, setLoading] = useState(false);
@@ -57,10 +56,6 @@ export default function DeviceRow({
               {showBrand && <>{device.vendorName} </>}
               <span className="font-mono">({device.codename})</span>
             </span>
-          </span>
-          <span className="shrink-0 font-mono text-[14px] text-muted-foreground tabular-nums">
-            <span className="sr-only">{count === 1 ? "ROM: " : "ROMs: "}</span>
-            {count}
           </span>
         </Link>
         {expandable && (

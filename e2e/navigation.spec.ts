@@ -384,9 +384,6 @@ test("the LineageOS page shows the ROM mark and palette", async ({ page }) => {
 test("the devices directory opens in name order", async ({ page }) => {
   await page.goto("/devices");
 
-  await expect(
-    page.getByRole("link", { name: /sorted by name/i }),
-  ).toHaveAttribute("aria-current", "page");
   const first = page.locator("main .index-frame ul > li").first();
   await expect(first).toContainText("009Z");
 });
