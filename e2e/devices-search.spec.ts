@@ -164,7 +164,7 @@ test("the directory keeps one search affordance", async ({ page }) => {
 
   await page.keyboard.press("Control+K");
   await expect(
-    page.getByRole("searchbox", { name: "Search devices" }),
+    page.getByRole("combobox", { name: "Search devices" }),
   ).toBeFocused();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
@@ -173,8 +173,52 @@ test("the field can be submitted on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/devices");
 
-  await page.getByRole("searchbox", { name: "Search devices" }).fill("pixel");
+  await page.getByRole("combobox", { name: "Search devices" }).fill("pixel");
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page).toHaveURL(/q=pixel/);
+});
+
+test("typing suggests devices and the keyboard opens one", async ({ page }) => {
+  await page.goto("/devices");
+
+  const field = page.getByRole("combobox", { name: "Search devices" });
+  await field.fill("sweet");
+
+  const listbox = page.getByRole("listbox", { name: "Device suggestions" });
+  await expect(listbox).toBeVisible();
+  await expect(listbox.getByRole("option").first()).toContainText(
+    "Redmi Note 10 Pro",
+  );
+
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(page).toHaveURL(/\/devices\/xiaomi\/sweet$/);
+});
+
+test("an arriving query does not open the suggestion panel", async ({
+  page,
+}) => {
+  await page.goto("/devices?q=pixel");
+  await expect(
+    page.getByRole("combobox", { name: "Search devices" }),
+  ).toHaveValue("pixel");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+});
+
+test("clearing empties the field and the slash key focuses it", async ({
+  page,
+}) => {
+  await page.goto("/devices");
+
+  const field = page.getByRole("combobox", { name: "Search devices" });
+  await field.fill("pixel");
+  await expect(page.getByRole("listbox")).toBeVisible();
+
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await expect(field).toHaveValue("");
+
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.keyboard.press("/");
+  await expect(field).toBeFocused();
 });
