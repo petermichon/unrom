@@ -276,7 +276,7 @@ export function DirectorySearch({
             prominent && open && active >= 0 ? optionId(active) : undefined
           }
           data-page-search={prominent ? "" : undefined}
-          className={prominent ? "h-full text-base" : undefined}
+          className={prominent ? "h-full text-base md:text-base" : undefined}
         />
         {prominent && visible ? (
           <Button
