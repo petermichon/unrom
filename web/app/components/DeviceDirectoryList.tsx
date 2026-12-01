@@ -24,9 +24,7 @@ export default function DeviceDirectoryList({
   romsHref?: string;
 }) {
   const label = (text: string) => (
-    <span className="text-[10.5px] font-[650] tracking-[0.1em] uppercase">
-      {text}
-    </span>
+    <span className="text-sm font-semibold">{text}</span>
   );
 
   const sortable = (
@@ -40,7 +38,7 @@ export default function DeviceDirectoryList({
         to={href}
         prefetch="intent"
         aria-current={active ? "page" : undefined}
-        className="group inline-flex items-center gap-1 rounded-sm text-[10.5px] font-[650] tracking-[0.1em] uppercase outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="group inline-flex items-center gap-1 rounded-sm text-sm font-semibold outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {text}
         {active ? (

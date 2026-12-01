@@ -6,7 +6,6 @@ import { DirectoryChips } from "@/components/DirectoryChips";
 import { DirectoryFilterBar } from "@/components/DirectoryFilterBar";
 import { PageHeader } from "@/components/PageHeader";
 import {
-  BrandPicker,
   DirectoryPager,
   DirectorySearch,
   FilterGroup,
@@ -18,6 +17,7 @@ import {
   fetchDevicesPage,
   fetchSearch,
 } from "@/lib/data";
+import { FEATURED_BRANDS } from "@/lib/featured-brands";
 import {
   errorMeta,
   itemListLd,
@@ -27,6 +27,7 @@ import {
 } from "@/lib/seo";
 import { bySortKey } from "@/lib/sort";
 import { formatNumber } from "@/lib/utils";
+import type { BrandSummary } from "@/lib/types";
 import type { Route } from "./+types/devices";
 
 const UPDATED_DAYS = 90;
@@ -56,7 +57,7 @@ function directoryHref({
   if (relock) params.set("relock", "supported");
   if (updated) params.set("updated", String(UPDATED_DAYS));
   if (hardened) params.set("hardened", "1");
-  if (sort === "name") params.set("sort", "name");
+  if (sort === "roms") params.set("sort", "roms");
   if (page && page > 1) params.set("page", String(page));
   const search = params.toString();
   return search ? `/devices?${search}` : "/devices";
@@ -103,7 +104,9 @@ async function load(request: URL) {
   const updated = Number(request.searchParams.get("updated")) === UPDATED_DAYS;
   const hardened = request.searchParams.get("hardened") === "1";
   const sortRaw = request.searchParams.get("sort");
-  const sort: SortKey = sortRaw === "name" ? "name" : "roms";
+  // The directory opens as an index (A–Z); the ROM order is an explicit choice,
+  // because the ranking by current support lives on /choose-device.
+  const sort: SortKey = sortRaw === "roms" ? "roms" : "name";
   const page = Math.max(
     1,
     Math.trunc(Number(request.searchParams.get("page")) || 1),
@@ -137,7 +140,7 @@ async function load(request: URL) {
     if (relock) params.set("relock", "supported");
     if (updated) params.set("updated", String(UPDATED_DAYS));
     if (hardened) params.set("hardened", "1");
-    if (sort === "name") params.set("sort", "name");
+    if (sort === "roms") params.set("sort", "roms");
     if (page > 1) params.set("page", String(page));
     const search = params.toString();
     throw redirect(
@@ -197,7 +200,7 @@ async function load(request: URL) {
     ),
     isIndexable:
       page === 1 &&
-      sort === "roms" &&
+      sort === "name" &&
       !roms &&
       !relock &&
       !updated &&
@@ -250,6 +253,10 @@ export default function DevicesRoute() {
     if (location.search === initialSearch.current) return;
     resultsRef.current?.focus();
   }, [location.search]);
+
+  const featuredBrands = FEATURED_BRANDS.map((vendor) =>
+    brands.find((brand) => brand.vendor === vendor),
+  ).filter((brand): brand is BrandSummary => brand !== undefined);
 
   const hasFilters = roms || relock || updated || hardened;
   const activeFilterCount = [roms, relock, updated, hardened].filter(
@@ -359,24 +366,43 @@ export default function DevicesRoute() {
             relock: relock ? "supported" : undefined,
             updated: updated ? String(UPDATED_DAYS) : undefined,
             hardened: hardened ? "1" : undefined,
-            sort: sort === "name" ? "name" : undefined,
+            sort: sort === "roms" ? "roms" : undefined,
           }}
+          prominent
         />
+
+        {/* Search is the page's main control; brands are the secondary way in,
+            kept to one line so they do not compete with it. */}
+        {!isSearching && featuredBrands.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-muted-foreground">
+              Or browse
+            </span>
+            {featuredBrands.map((brand, index) => (
+              <Link
+                key={brand.vendor}
+                to={`/devices/${brand.vendor}`}
+                prefetch="intent"
+                className={`inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 ${
+                  index < 4 ? "" : "hidden sm:inline-flex"
+                }`}
+              >
+                {brand.vendorName}
+              </Link>
+            ))}
+            <Link
+              to="/brands"
+              prefetch="intent"
+              className="inline-flex h-8 items-center px-1 text-sm font-semibold text-foreground underline decoration-muted-foreground/40 underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              All {formatNumber(brands.length)} brands
+            </Link>
+          </div>
+        )}
 
         <DirectoryChips chips={chips} />
 
         <DirectoryFilterBar activeCount={activeFilterCount}>
-          <FilterGroup label="Brand">
-            <BrandPicker
-              brands={brands}
-              hideLabel
-              q={q}
-              roms={roms}
-              relock={relock}
-              updated={updated}
-              hardened={hardened}
-            />
-          </FilterGroup>
           <FilterGroup label="Properties">
             <FilterToggle
               href={directoryHref({
@@ -535,7 +561,6 @@ export default function DevicesRoute() {
             relock,
             updated,
             hardened,
-            sort: "name",
           })}
           romsHref={directoryHref({
             q: q || undefined,
@@ -543,6 +568,7 @@ export default function DevicesRoute() {
             relock,
             updated,
             hardened,
+            sort: "roms",
           })}
         />
       )}

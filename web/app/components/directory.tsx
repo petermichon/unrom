@@ -83,6 +83,7 @@ export function DirectorySearch({
   ariaLabel = "Search devices",
   hidden = {},
   inputRef,
+  prominent = false,
 }: {
   action: string;
   q: string;
@@ -90,15 +91,23 @@ export function DirectorySearch({
   ariaLabel?: string;
   hidden?: Record<string, string | undefined>;
   inputRef?: Ref<HTMLInputElement>;
+  /** The page's main control: the home page's field shape, with a submit. */
+  prominent?: boolean;
 }) {
   return (
-    <Form method="get" action={action} className="flex gap-2">
+    <Form method="get" action={action} className="flex items-center gap-2">
       {Object.entries(hidden).map(([name, value]) =>
         value ? (
           <input key={name} type="hidden" name={name} value={value} />
         ) : null,
       )}
-      <InputGroup className="flex-1">
+      <InputGroup
+        className={
+          prominent
+            ? "h-[54px] flex-1 rounded-full border-border bg-card pr-1.5 pl-[18px]"
+            : "flex-1"
+        }
+      >
         <InputGroupAddon>
           <Search />
         </InputGroupAddon>
@@ -112,7 +121,16 @@ export function DirectorySearch({
           defaultValue={q}
           placeholder={placeholder}
           aria-label={ariaLabel}
+          className={prominent ? "h-full text-base" : undefined}
         />
+        {prominent && (
+          <Button
+            type="submit"
+            className="ml-2 hidden h-[38px] shrink-0 rounded-full bg-brand px-4 text-[14px] font-[650] text-brand-foreground hover:bg-brand/90 sm:inline-flex"
+          >
+            Search
+          </Button>
+        )}
       </InputGroup>
     </Form>
   );
@@ -166,7 +184,7 @@ export function FilterGroup({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-[0.7rem] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+      <span className="text-sm font-semibold text-muted-foreground">
         {label}
       </span>
       <div className="flex flex-wrap items-center gap-2">{children}</div>

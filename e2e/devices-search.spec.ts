@@ -103,8 +103,10 @@ test("the unfiltered directory states how many devices have ROMs", async ({
 test("the filter row names what each control does", async ({ page }) => {
   await page.goto("/devices");
 
-  await expect(page.getByText("Brand", { exact: true })).toBeVisible();
   await expect(page.getByText("Properties", { exact: true })).toBeVisible();
+  // Brand is a secondary way in, not another filter.
+  await expect(page.getByText("Brand", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Or browse", { exact: true })).toBeVisible();
   // Coverage is the count line, not a third control.
   await expect(page.getByText("Coverage", { exact: true })).toHaveCount(0);
 });
@@ -112,14 +114,18 @@ test("the filter row names what each control does", async ({ page }) => {
 test("the column labels sort the list", async ({ page }) => {
   await page.goto("/devices");
 
-  await page.getByRole("link", { name: /sort by name/i }).click();
-  await expect(page).toHaveURL(/sort=name/);
   await expect(
     page.getByRole("link", { name: /sorted by name/i }),
   ).toHaveAttribute("aria-current", "page");
 
   await page.getByRole("link", { name: /sort by ROM count/i }).click();
-  await expect(page).not.toHaveURL(/sort=name/);
+  await expect(page).toHaveURL(/sort=roms/);
+  await expect(
+    page.getByRole("link", { name: /sorted by ROM count/i }),
+  ).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("link", { name: /sort by name/i }).click();
+  await expect(page).not.toHaveURL(/sort=/);
 });
 
 test("a ROM name finds the ROM, not just an empty device list", async ({

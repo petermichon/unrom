@@ -53,7 +53,7 @@ export default function DeviceRow({
             <span className="truncate text-[14.5px] font-[650]">
               {deviceName(device)}
             </span>
-            <span className="truncate text-xs text-muted-foreground">
+            <span className="truncate text-sm text-muted-foreground">
               {showBrand && <>{device.vendorName} </>}
               <span className="font-mono">({device.codename})</span>
             </span>
@@ -126,7 +126,7 @@ export default function DeviceRow({
  */
 function MatchLine({ match }: { match: DeviceMatch }) {
   return (
-    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground">
+    <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-sm text-muted-foreground">
       <span className="font-medium text-foreground/80">{match.romName}</span>
       {match.facts.length > 0 && (
         <>

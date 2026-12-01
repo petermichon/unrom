@@ -345,7 +345,7 @@ test("the devices directory opens a brand page", async ({ page }) => {
     page.getByRole("heading", { name: "Devices", level: 1, exact: true }),
   ).toBeVisible();
 
-  await page.getByRole("combobox", { name: "Brand" }).selectOption("xiaomi");
+  await page.getByRole("link", { name: "Xiaomi", exact: true }).click();
   await expect(page).toHaveURL(/\/devices\/xiaomi$/);
   await expect(
     page.getByRole("heading", { name: "Xiaomi", level: 1, exact: true }),
@@ -385,14 +385,14 @@ test("the LineageOS page shows the ROM mark and palette", async ({ page }) => {
   await expect(hero.locator('[data-rom-mark="lineageos"]')).toBeVisible();
 });
 
-test("the devices directory leads with the most-supported devices", async ({
-  page,
-}) => {
+test("the devices directory opens in name order", async ({ page }) => {
   await page.goto("/devices");
 
+  await expect(
+    page.getByRole("link", { name: /sorted by name/i }),
+  ).toHaveAttribute("aria-current", "page");
   const first = page.locator("main .index-frame ul > li").first();
-  await expect(first).toContainText("POCO M2 Pro");
-  await expect(first).toContainText("39");
+  await expect(first).toContainText("009Z");
 });
 
 test("the directory shows only devices with ROM data", async ({ page }) => {

@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
+import BrandGrid from "@/components/BrandGrid";
 import DeviceSearch from "@/components/DeviceSearch";
 import { RomLogo } from "@/components/RomLogo";
-import { VendorGlyph } from "@/components/VendorGlyph";
 import { RomPhone, ROM_LOGOS } from "@/components/RomPhone";
 import { MENU_ROMS } from "@/lib/nav";
+import { FEATURED_BRANDS } from "@/lib/featured-brands";
 import { StatusPill } from "@/components/StatusPill";
 import {
   fetchBrands,
@@ -21,7 +22,6 @@ import {
   pageMeta,
   updatedAtFromMatches,
 } from "@/lib/seo";
-import { VENDOR_MARKS } from "@/lib/vendor-marks";
 import { formatNumber } from "@/lib/utils";
 import type {
   BrandSummary,
@@ -52,18 +52,9 @@ async function load() {
   // The brands people reach for, not the largest catalogues: the device
   // pages' traffic leans to these names, and a catalogue-ordered strip would
   // lead with ZTE and LG.
-  const featuredBrands = [
-    "xiaomi",
-    "samsung",
-    "google",
-    "oneplus",
-    "tecno",
-    "huawei",
-    "infinix",
-    "oppo",
-  ]
-    .map((vendor) => brands.find((brand) => brand.vendor === vendor))
-    .filter((brand): brand is BrandSummary => brand !== undefined);
+  const featuredBrands = FEATURED_BRANDS.map((vendor) =>
+    brands.find((brand) => brand.vendor === vendor),
+  ).filter((brand): brand is BrandSummary => brand !== undefined);
 
   // The same five shortcuts as the Custom ROMs mega menu, so the menu and the
   // home page never disagree about which projects are pinned.
@@ -206,53 +197,7 @@ export default function Home() {
               Pick your brand, then your model.
             </p>
           </div>
-          <ul className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-            {featuredBrands.map((brand) => (
-              <li key={brand.vendor}>
-                <Link
-                  to={`/devices/${brand.vendor}`}
-                  prefetch="intent"
-                  data-vendor={brand.vendor}
-                  className="brand-card group h-full"
-                >
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span
-                      aria-hidden="true"
-                      className="brand-mark flex size-8 shrink-0 items-center justify-center rounded-full text-[14px] font-extrabold"
-                    >
-                      {VENDOR_MARKS[brand.vendor] ? (
-                        <VendorGlyph vendor={brand.vendor} />
-                      ) : (
-                        brand.vendorName.charAt(0)
-                      )}
-                    </span>
-                    <span className="truncate text-[14.5px] font-[650]">
-                      {brand.vendorName}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-            <li>
-              <Link
-                to="/brands"
-                prefetch="intent"
-                className="group flex h-full min-h-[64px] flex-col justify-center gap-3 rounded-2xl border border-border bg-card p-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground"
-                  >
-                    <ArrowRight className="size-4" />
-                  </span>
-                  <span className="truncate text-[14.5px] font-[650]">
-                    All {formatNumber(counts.brands)} brands
-                  </span>
-                </span>
-              </Link>
-            </li>
-          </ul>
+          <BrandGrid brands={featuredBrands} allBrands={counts.brands} />
         </section>
       )}
 
