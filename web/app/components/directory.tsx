@@ -225,7 +225,7 @@ export function DirectorySearch({
       <InputGroup
         className={
           prominent
-            ? "h-[54px] flex-1 rounded-full border-border bg-card pr-1.5 pl-[18px]"
+            ? "h-[54px] flex-1 rounded-full border-border bg-card pr-1.5 pl-[18px] has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_var(--ring)]"
             : "flex-1"
         }
       >
