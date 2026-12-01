@@ -66,7 +66,7 @@ export function RomPhone({
             <div
               key={rom.id}
               data-motion
-              className={`absolute inset-0 flex flex-col items-center justify-center gap-[22px] pb-24 transition-opacity ${
+              className={`absolute inset-0 flex flex-col items-center justify-center gap-[22px] transition-opacity ${
                 position === index ? "opacity-100" : "opacity-0"
               }`}
             >
