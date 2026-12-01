@@ -17,17 +17,12 @@ test("a query turns the directory into a results page", async ({ page }) => {
   await expect(page.getByText(/bootloader/i)).toHaveCount(0);
 });
 
-test("the unfiltered directory keeps its explanatory note", async ({
-  page,
-}) => {
+test("the unfiltered directory keeps its title", async ({ page }) => {
   await page.goto("/devices");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Find your device",
   );
-  await expect(
-    page.getByRole("link", { name: "What a listing means" }),
-  ).toHaveAttribute("href", "/methodology#not-claimed");
 });
 
 test("a device row expands to its ROM options", async ({ page }) => {
@@ -92,6 +87,7 @@ test("an empty query result suggests a codename and a way back", async ({
 test("the directory offers ROM coverage as a filter", async ({ page }) => {
   await page.goto("/devices");
 
+  await page.locator('label[for="directory-filters-toggle"]').click();
   await expect(page.getByRole("link", { name: /Has ROMs/ })).toHaveAttribute(
     "href",
     "/devices?roms=1",
@@ -102,13 +98,17 @@ test("the directory offers ROM coverage as a filter", async ({ page }) => {
   await expect(status.getByRole("link")).toHaveCount(0);
 });
 
-test("the filter row names what each control does", async ({ page }) => {
+test("filters stay behind one disclosure", async ({ page }) => {
   await page.goto("/devices");
 
-  await expect(page.getByText("Properties", { exact: true })).toBeVisible();
-  // Brand is a secondary way in, not another filter.
+  // Nothing between the field and the results but the count.
+  await expect(page.getByText("Or browse", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Properties", { exact: true })).toBeHidden();
   await expect(page.getByText("Brand", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Or browse", { exact: true })).toBeVisible();
+
+  await page.locator('label[for="directory-filters-toggle"]').click();
+  await expect(page.getByText("Properties", { exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Has ROMs/ })).toBeVisible();
   // Coverage is the count line, not a third control.
   await expect(page.getByText("Coverage", { exact: true })).toHaveCount(0);
 });

@@ -17,7 +17,6 @@ import {
   fetchDevicesPage,
   fetchSearch,
 } from "@/lib/data";
-import { FEATURED_BRANDS } from "@/lib/featured-brands";
 import {
   errorMeta,
   itemListLd,
@@ -27,7 +26,6 @@ import {
 } from "@/lib/seo";
 import { bySortKey } from "@/lib/sort";
 import { formatNumber } from "@/lib/utils";
-import type { BrandSummary } from "@/lib/types";
 import type { Route } from "./+types/devices";
 
 const UPDATED_DAYS = 90;
@@ -229,7 +227,6 @@ export default function DevicesRoute() {
     pages,
     total,
     devices,
-    brands,
     withRomsTotal,
     romMatches,
   } = useLoaderData<typeof loader>();
@@ -253,10 +250,6 @@ export default function DevicesRoute() {
     if (location.search === initialSearch.current) return;
     resultsRef.current?.focus();
   }, [location.search]);
-
-  const featuredBrands = FEATURED_BRANDS.map((vendor) =>
-    brands.find((brand) => brand.vendor === vendor),
-  ).filter((brand): brand is BrandSummary => brand !== undefined);
 
   const hasFilters = roms || relock || updated || hardened;
   const activeFilterCount = [roms, relock, updated, hardened].filter(
@@ -331,8 +324,6 @@ export default function DevicesRoute() {
       : null,
   ].filter((chip): chip is { label: string; href: string } => chip !== null);
 
-  const isSearching = Boolean(q) || hasFilters;
-
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs items={[{ label: "Home", to: "/" }, { label: "Devices" }]} />
@@ -361,35 +352,6 @@ export default function DevicesRoute() {
           }}
           prominent
         />
-
-        {/* Search is the page's main control; brands are the secondary way in,
-            kept to one line so they do not compete with it. */}
-        {!isSearching && featuredBrands.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-muted-foreground">
-              Or browse
-            </span>
-            {featuredBrands.map((brand, index) => (
-              <Link
-                key={brand.vendor}
-                to={`/devices/${brand.vendor}`}
-                prefetch="intent"
-                className={`inline-flex h-8 items-center text-sm font-semibold text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50 ${
-                  index < 4 ? "" : "hidden sm:inline-flex"
-                }`}
-              >
-                {brand.vendorName}
-              </Link>
-            ))}
-            <Link
-              to="/brands"
-              prefetch="intent"
-              className="inline-flex h-8 items-center text-sm font-semibold text-foreground underline decoration-muted-foreground/40 underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              All {formatNumber(brands.length)} brands
-            </Link>
-          </div>
-        )}
 
         <DirectoryChips
           chips={chips}
@@ -483,14 +445,6 @@ export default function DevicesRoute() {
                 </>
               )}
             </p>
-            {!isSearching && (
-              <Link
-                to="/methodology#not-claimed"
-                className="text-sm text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground hover:decoration-foreground"
-              >
-                What a listing means
-              </Link>
-            )}
           </div>
         </div>
       </div>

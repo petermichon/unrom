@@ -338,18 +338,10 @@ test("a brand page lists its devices", async ({ page }) => {
   await expect(page.locator("a.device-row").first()).toBeVisible();
 });
 
-test("the devices directory opens a brand page", async ({ page }) => {
-  await page.goto("/devices");
+test("the brands index opens a brand page", async ({ page }) => {
+  await page.goto("/brands");
 
-  await expect(
-    page.getByRole("heading", {
-      name: "Find your device",
-      level: 1,
-      exact: true,
-    }),
-  ).toBeVisible();
-
-  await page.getByRole("link", { name: "Xiaomi", exact: true }).click();
+  await page.getByRole("link").filter({ hasText: "Xiaomi" }).first().click();
   await expect(page).toHaveURL(/\/devices\/xiaomi$/);
   await expect(
     page.getByRole("heading", { name: "Xiaomi", level: 1, exact: true }),
@@ -495,6 +487,7 @@ test("the relock filter opens the documented devices", async ({ page }) => {
   await page.goto("/devices?relock=supported");
   await page.waitForLoadState("networkidle");
 
+  await page.locator('label[for="directory-filters-toggle"]').click();
   const toggle = page.getByRole("link", {
     name: "Relock supported",
     exact: true,
@@ -516,6 +509,7 @@ test("the updated filter opens the recently built devices", async ({
   await page.goto("/devices?updated=90");
   await page.waitForLoadState("networkidle");
 
+  await page.locator('label[for="directory-filters-toggle"]').click();
   const toggle = page.getByRole("link", { name: "Recently updated" });
   await expect(toggle).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("status")).toHaveText(
@@ -531,6 +525,7 @@ test("the hardened filter opens the documented devices", async ({ page }) => {
   await page.goto("/devices?hardened=1");
   await page.waitForLoadState("networkidle");
 
+  await page.locator('label[for="directory-filters-toggle"]').click();
   const toggle = page.getByRole("link", {
     name: "Hardened ROM",
     exact: true,
