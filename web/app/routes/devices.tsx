@@ -342,17 +342,9 @@ export default function DevicesRoute() {
           q ? `Results for “${q}”` : hasFilters ? "Filtered devices" : "Devices"
         }
         description={
-          isSearching ? undefined : (
-            <>
-              Find your device, then see which custom ROMs support it.{" "}
-              <Link
-                to="/methodology#not-claimed"
-                className="underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-foreground"
-              >
-                What a listing means
-              </Link>
-            </>
-          )
+          isSearching
+            ? undefined
+            : "Find your device, then see which custom ROMs support it."
         }
       />
 
@@ -383,7 +375,7 @@ export default function DevicesRoute() {
                 key={brand.vendor}
                 to={`/devices/${brand.vendor}`}
                 prefetch="intent"
-                className={`inline-flex h-8 items-center rounded-full border border-border bg-card px-3 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 ${
+                className={`inline-flex h-8 items-center text-sm font-semibold text-muted-foreground underline decoration-muted-foreground/30 underline-offset-2 outline-none transition-colors hover:text-foreground hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50 ${
                   index < 4 ? "" : "hidden sm:inline-flex"
                 }`}
               >
@@ -393,7 +385,7 @@ export default function DevicesRoute() {
             <Link
               to="/brands"
               prefetch="intent"
-              className="inline-flex h-8 items-center px-1 text-sm font-semibold text-foreground underline decoration-muted-foreground/40 underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="inline-flex h-8 items-center text-sm font-semibold text-foreground underline decoration-muted-foreground/40 underline-offset-2 outline-none hover:decoration-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               All {formatNumber(brands.length)} brands
             </Link>
@@ -423,6 +415,7 @@ export default function DevicesRoute() {
                   : "Has ROMs"
               }
               hint="The device appears in at least one project's device list, current or not"
+              variant="text"
             />
             <FilterToggle
               href={directoryHref({
@@ -436,6 +429,7 @@ export default function DevicesRoute() {
               active={hardened}
               label="Hardened ROM"
               hint="A ROM documents its security updates, exploit protections and bootloader relocking"
+              variant="text"
             />
             <FilterToggle
               href={directoryHref({
@@ -449,6 +443,7 @@ export default function DevicesRoute() {
               active={updated}
               label="Recently updated"
               hint="A ROM build published in the last 90 days"
+              variant="text"
             />
             <FilterToggle
               href={directoryHref({
@@ -462,6 +457,7 @@ export default function DevicesRoute() {
               active={relock}
               label="Relock supported"
               hint="A ROM documents locking the bootloader again after installation"
+              variant="text"
             />
           </FilterGroup>
         </DirectoryFilterBar>
@@ -488,6 +484,14 @@ export default function DevicesRoute() {
                 </>
               )}
             </p>
+            {!isSearching && (
+              <Link
+                to="/methodology#not-claimed"
+                className="text-sm text-muted-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:text-foreground hover:decoration-foreground"
+              >
+                What a listing means
+              </Link>
+            )}
           </div>
         </div>
       </div>

@@ -200,12 +200,15 @@ export function FilterToggle({
   active,
   label,
   hint,
+  variant = "pill",
 }: {
   href: string;
   active: boolean;
   label: string;
   /** What the filter means, shown on hover and to assistive tech. */
   hint?: string;
+  /** "text" keeps inactive filters quiet where search is the main control. */
+  variant?: "pill" | "text";
 }) {
   return (
     <Link
@@ -214,10 +217,12 @@ export function FilterToggle({
       aria-current={active ? "page" : undefined}
       title={hint}
       className={cn(
-        "inline-flex h-8 items-center rounded-full border px-3 text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
+        "inline-flex h-8 items-center rounded-full text-sm font-semibold outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
         active
-          ? "border-accent bg-accent text-accent-foreground hover:bg-accent/90"
-          : "border-border bg-card text-muted-foreground hover:text-foreground",
+          ? "border border-accent bg-accent px-3 text-accent-foreground hover:bg-accent/90"
+          : variant === "text"
+            ? "px-1 text-muted-foreground hover:text-foreground"
+            : "border border-border bg-card px-3 text-muted-foreground hover:text-foreground",
       )}
     >
       {label}

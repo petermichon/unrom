@@ -109,6 +109,10 @@ export default function CommandPalette() {
   const { openSearch } = useSearchDialog();
   const { pathname } = useLocation();
 
+  // The directory is its own search surface; a second trigger beside its field
+  // only splits the one job.
+  if (pathname === "/devices") return null;
+
   return (
     <Button
       type="button"
@@ -117,11 +121,7 @@ export default function CommandPalette() {
         if (focusPageSearch()) return;
         openSearch();
       }}
-      aria-label={
-        pathname === "/devices"
-          ? "Search devices"
-          : "Search devices, brands, and ROMs"
-      }
+      aria-label="Search devices, brands, and ROMs"
       aria-keyshortcuts="Control+K Meta+K"
       data-nojs-hide
       className="text-muted-foreground max-[701px]:w-9 max-[701px]:px-0"

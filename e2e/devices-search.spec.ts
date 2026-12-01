@@ -153,13 +153,14 @@ test("a group page carries its property as one removable chip", async ({
   ).toHaveCount(0);
 });
 
-test("the header search hands over to the page field", async ({ page }) => {
+test("the directory keeps one search affordance", async ({ page }) => {
   await page.goto("/devices");
 
-  await page
-    .getByRole("button", { name: "Search devices", exact: true })
-    .click();
+  await expect(
+    page.getByRole("button", { name: "Search devices", exact: true }),
+  ).toHaveCount(0);
 
+  await page.keyboard.press("Control+K");
   await expect(
     page.getByRole("searchbox", { name: "Search devices" }),
   ).toBeFocused();
