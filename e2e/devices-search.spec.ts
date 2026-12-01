@@ -22,7 +22,9 @@ test("the unfiltered directory keeps its explanatory note", async ({
 }) => {
   await page.goto("/devices");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Devices");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Find your device",
+  );
   await expect(
     page.getByRole("link", { name: "What a listing means" }),
   ).toHaveAttribute("href", "/methodology#not-claimed");

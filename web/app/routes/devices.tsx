@@ -339,12 +339,16 @@ export default function DevicesRoute() {
 
       <PageHeader
         title={
-          q ? `Results for “${q}”` : hasFilters ? "Filtered devices" : "Devices"
+          q
+            ? `Results for “${q}”`
+            : hasFilters
+              ? "Filtered devices"
+              : "Find your device"
         }
         description={
           isSearching
             ? undefined
-            : "Find your device, then see which custom ROMs support it."
+            : `${formatNumber(total)} Android devices. Search by name or codename.`
         }
       />
 

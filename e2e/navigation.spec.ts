@@ -342,7 +342,11 @@ test("the devices directory opens a brand page", async ({ page }) => {
   await page.goto("/devices");
 
   await expect(
-    page.getByRole("heading", { name: "Devices", level: 1, exact: true }),
+    page.getByRole("heading", {
+      name: "Find your device",
+      level: 1,
+      exact: true,
+    }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Xiaomi", exact: true }).click();
@@ -426,7 +430,11 @@ test("old letter URLs redirect to the directory", async ({ page }) => {
   await page.goto("/devices/letter/g");
   await page.waitForURL("**/devices");
   await expect(
-    page.getByRole("heading", { name: "Devices", level: 1, exact: true }),
+    page.getByRole("heading", {
+      name: "Find your device",
+      level: 1,
+      exact: true,
+    }),
   ).toBeVisible();
 });
 
