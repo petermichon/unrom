@@ -213,7 +213,7 @@ export function DirectorySearch({
       action={action}
       className={
         prominent
-          ? "relative flex max-w-[680px] items-center gap-2"
+          ? "relative flex w-full max-w-[680px] items-center gap-2"
           : "flex items-center gap-2"
       }
     >

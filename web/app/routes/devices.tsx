@@ -136,9 +136,30 @@ export default function DevicesRoute() {
     searchRef.current?.focus({ preventScroll: true });
   }, [q]);
 
+  // With no query the field is the page: centre the pair so the space reads as
+  // deliberate rather than as a page that failed to load. Results return the
+  // field to the top-left, where it shares its edge with the rows.
+  if (!q) {
+    return (
+      <div className="flex flex-col items-center gap-6 sm:min-h-[60svh] sm:justify-center">
+        <h1 className="text-center font-heading text-3xl font-extrabold tracking-[-0.02em]">
+          Find your device
+        </h1>
+        <div className="w-full max-w-[680px]">
+          <DirectorySearch
+            inputRef={searchRef}
+            action="/devices"
+            q={q}
+            prominent
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={q ? `Results for “${q}”` : "Find your device"} />
+      <PageHeader title={`Results for “${q}”`} />
 
       <div className="flex flex-col gap-4">
         <DirectorySearch
@@ -147,39 +168,37 @@ export default function DevicesRoute() {
           q={q}
           prominent
         />
-        {q && total > 0 ? (
+        {total > 0 ? (
           <p className="text-sm text-muted-foreground tabular-nums">
             {formatNumber(total)} {total === 1 ? "device" : "devices"}
           </p>
         ) : null}
       </div>
 
-      {q ? (
-        devices.length === 0 ? (
-          <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
-            <p className="font-heading text-lg font-bold">No devices match</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Nothing in the directory matches “{q}”. Try a codename such as{" "}
-              <Link
-                to="/devices?q=shiba"
-                className="font-medium text-foreground hover:underline"
-              >
-                shiba
-              </Link>
-              .
-            </p>
-          </div>
-        ) : (
-          <>
-            <DeviceDirectoryList devices={devices} />
-            <DirectoryPager
-              page={page}
-              pages={pages}
-              hrefForPage={(target) => pageHref(q, target)}
-            />
-          </>
-        )
-      ) : null}
+      {devices.length === 0 ? (
+        <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
+          <p className="font-heading text-lg font-bold">No devices match</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Nothing in the directory matches “{q}”. Try a codename such as{" "}
+            <Link
+              to="/devices?q=shiba"
+              className="font-medium text-foreground hover:underline"
+            >
+              shiba
+            </Link>
+            .
+          </p>
+        </div>
+      ) : (
+        <>
+          <DeviceDirectoryList devices={devices} />
+          <DirectoryPager
+            page={page}
+            pages={pages}
+            hrefForPage={(target) => pageHref(q, target)}
+          />
+        </>
+      )}
     </div>
   );
 }
