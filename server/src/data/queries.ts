@@ -545,7 +545,12 @@ export function createApi(dbPath: string) {
       !options.query &&
       options.sort === undefined &&
       (options.letter !== undefined || options.vendor !== undefined);
+    // Names that start with a letter come first; digit-led model names ("009Z",
+    // "0P3P5") go after them, the way a phone book puts "#" last. Otherwise the
+    // first page of the directory reads as an arbitrary numeric dump.
+    const nameRank = sql`case when lower(${displayName}) glob '[a-z]*' then 0 else 1 end`;
     const byName = [
+      asc(nameRank),
       asc(sql`lower(${displayName})`),
       asc(devices.vendor),
       asc(devices.codename),

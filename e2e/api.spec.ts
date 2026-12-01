@@ -78,6 +78,14 @@ test("sort=name overrides coverage-first on directory pages", async ({
   expect(first.codename).toBe(expected.codename);
 });
 
+test("sort=name puts letter-led names first", async ({ request }) => {
+  type Device = { name: string | null; codename: string };
+  const devices = (await (
+    await request.get("/api/devices?sort=name&limit=5")
+  ).json()) as Device[];
+  expect(devices[0].name ?? devices[0].codename).toMatch(/^[A-Za-z]/);
+});
+
 test("sort=roms orders devices by ROM count", async ({ request }) => {
   type Device = { roms: unknown[] };
   const devices = (await (

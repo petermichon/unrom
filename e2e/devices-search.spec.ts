@@ -40,7 +40,8 @@ test("the list carries no support column", async ({ page }) => {
   await page.goto("/devices");
 
   const first = page.locator("main .index-frame ul > li").first();
-  await expect(first).toContainText("009Z");
+  // Letter-led names come first; digit-led model names sort last.
+  expect(await first.innerText()).toMatch(/^[A-Za-z]/);
   await expect(first).not.toContainText(/ROMs?:/);
 });
 
