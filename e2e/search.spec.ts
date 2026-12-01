@@ -97,7 +97,9 @@ test("home links to the most supported ranking", async ({ page }) => {
     /^\/devices\//,
   );
   await expect(
-    page.getByRole("link", { name: "Most supported devices" }),
+    page
+      .locator(".hero-panel")
+      .getByRole("link", { name: "Most supported devices" }),
   ).toHaveAttribute("href", "/choose-device");
 });
 

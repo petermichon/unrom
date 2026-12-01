@@ -16,7 +16,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { to: "/devices", label: "Find your device", kind: "find" },
-  { to: "/choose-device", label: "Most supported", kind: "choose" },
+  { to: "/choose-device", label: "Most supported devices", kind: "choose" },
   { to: "/browse", label: "Browse", kind: "browse" },
 ];
 

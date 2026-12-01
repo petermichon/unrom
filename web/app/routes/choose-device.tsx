@@ -113,7 +113,10 @@ export default function ChooseDeviceRoute() {
   return (
     <div className="flex flex-col gap-6">
       <Breadcrumbs
-        items={[{ label: "Home", to: "/" }, { label: "Most supported" }]}
+        items={[
+          { label: "Home", to: "/" },
+          { label: "Most supported devices" },
+        ]}
       />
 
       <PageHeader

@@ -96,7 +96,7 @@ function MobileMenu() {
             onClick={close}
             className="mx-2 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            Most supported
+            Most supported devices
           </Link>
 
           <SheetSection label="Browse">
