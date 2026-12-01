@@ -99,6 +99,7 @@ export function DirectorySearch({
   const navigate = useNavigate();
   const [value, setValue] = useState(q);
   const [dirty, setDirty] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [options, setOptions] = useState<BrowseDevice[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -133,6 +134,23 @@ export function DirectorySearch({
       window.clearTimeout(timer);
     };
   }, [value, dirty, prominent]);
+
+  // The engines show their field's focus only for keyboard users: the caret is
+  // the pointer's indicator. Track the last input so a click leaves the border
+  // alone and a Tab darkens it, without green and without an outer ring.
+  useEffect(() => {
+    if (!prominent) return;
+    const onPointer = () => setKeyboardFocus((value) => value && false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Tab") setKeyboardFocus((value) => value || true);
+    };
+    window.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [prominent]);
 
   // A click elsewhere closes the panel without stealing the field's focus.
   useEffect(() => {
@@ -225,7 +243,12 @@ export function DirectorySearch({
       <InputGroup
         className={
           prominent
-            ? "h-[54px] flex-1 rounded-full border-border bg-card pr-1.5 pl-[18px] has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_var(--ring)]"
+            ? cn(
+                "h-[54px] flex-1 rounded-full border-border bg-card pr-1.5 pl-[18px]",
+                "has-[[data-slot=input-group-control]:focus-visible]:ring-0 has-[[data-slot=input-group-control]:focus-visible]:border-border",
+                keyboardFocus &&
+                  "has-[[data-slot=input-group-control]:focus-visible]:border-foreground/50 has-[[data-slot=input-group-control]:focus-visible]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--foreground)_50%,transparent)]",
+              )
             : "flex-1"
         }
       >
