@@ -345,11 +345,6 @@ export default function DevicesRoute() {
               ? "Filtered devices"
               : "Find your device"
         }
-        description={
-          isSearching
-            ? undefined
-            : `${formatNumber(total)} Android devices. Search by name or codename.`
-        }
       />
 
       <div className="flex flex-col gap-4">
