@@ -158,7 +158,7 @@ export default function Home() {
               prefetch="intent"
               className="max-sm:order-4 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-panel-foreground/25 px-5 text-[14px] font-[650] text-panel-foreground outline-none transition-colors hover:border-panel-foreground/45 hover:bg-panel-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
             >
-              Most supported phones
+              Most supported devices
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>

@@ -21,7 +21,7 @@ test("the most supported path leads, then the device finder", async ({
   expect(most.y).toBeGreaterThan(hero.y + hero.height);
   expect(finder.y).toBeGreaterThan(most.y);
   await expect(
-    page.getByRole("link", { name: "Most supported phones" }),
+    page.getByRole("link", { name: "Most supported devices" }),
   ).toHaveAttribute("href", "/choose-device");
   await expect(
     page.getByRole("link", { name: /See all [\d,]+ devices/ }),
