@@ -39,7 +39,7 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
     ...(isIndexable ? [] : [{ name: "robots", content: "noindex" }]),
-    ...(loaderData.devices.length > 0
+    ...(q && loaderData.devices.length > 0
       ? [
           {
             "script:ld+json": itemListLd(
@@ -91,15 +91,18 @@ async function load(request: URL) {
     throw redirect(pageHref(q, 1), 301);
   }
 
+  // Nothing to page through until a query asks for a list.
+  if (!q && page > 1) throw redirect("/devices", 301);
+
   const { devices, total } = await fetchDevicesPage({
     q: q || undefined,
     sort: "name",
-    limit: DIRECTORY_PAGE_SIZE,
-    offset: (page - 1) * DIRECTORY_PAGE_SIZE,
+    limit: q ? DIRECTORY_PAGE_SIZE : 1,
+    offset: q ? (page - 1) * DIRECTORY_PAGE_SIZE : 0,
   });
 
-  const pages = Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE));
-  if (page > pages) throw new Response("Not found", { status: 404 });
+  const pages = q ? Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE)) : 1;
+  if (q && page > pages) throw new Response("Not found", { status: 404 });
 
   return {
     q,
@@ -151,36 +154,32 @@ export default function DevicesRoute() {
         ) : null}
       </div>
 
-      {devices.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
-          <p className="font-heading text-lg font-bold">No devices match</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Nothing in the directory matches “{q}”. Try a codename such as{" "}
-            <Link
-              to="/devices?q=shiba"
-              className="font-medium text-foreground hover:underline"
-            >
-              shiba
-            </Link>
-            , or{" "}
-            <Link
-              to="/devices"
-              className="font-medium text-foreground hover:underline"
-            >
-              browse every device
-            </Link>
-            .
-          </p>
-        </div>
-      ) : (
-        <DeviceDirectoryList devices={devices} />
-      )}
-
-      <DirectoryPager
-        page={page}
-        pages={pages}
-        hrefForPage={(target) => pageHref(q, target)}
-      />
+      {q ? (
+        devices.length === 0 ? (
+          <div className="rounded-2xl border border-border bg-card px-6 py-16 text-center">
+            <p className="font-heading text-lg font-bold">No devices match</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Nothing in the directory matches “{q}”. Try a codename such as{" "}
+              <Link
+                to="/devices?q=shiba"
+                className="font-medium text-foreground hover:underline"
+              >
+                shiba
+              </Link>
+              .
+            </p>
+          </div>
+        ) : (
+          <>
+            <DeviceDirectoryList devices={devices} />
+            <DirectoryPager
+              page={page}
+              pages={pages}
+              hrefForPage={(target) => pageHref(q, target)}
+            />
+          </>
+        )
+      ) : null}
     </div>
   );
 }

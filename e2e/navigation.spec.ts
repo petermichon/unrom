@@ -381,11 +381,13 @@ test("the LineageOS page shows the ROM mark and palette", async ({ page }) => {
   await expect(hero.locator('[data-rom-mark="lineageos"]')).toBeVisible();
 });
 
-test("the devices directory opens in name order", async ({ page }) => {
+test("the directory waits for a query", async ({ page }) => {
   await page.goto("/devices");
 
-  const first = page.locator("main .index-frame ul > li").first();
-  expect(await first.innerText()).toMatch(/^[A-Za-z]/);
+  await expect(
+    page.getByRole("heading", { name: "Find your device", level: 1 }),
+  ).toBeVisible();
+  await expect(page.locator(".index-frame")).toHaveCount(0);
 });
 
 test("a brand page paginates its devices", async ({ page }) => {

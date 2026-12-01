@@ -32,17 +32,8 @@ test("an empty query result suggests a codename and a way back", async ({
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "shiba" })).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "browse every device" }),
+    page.getByRole("button", { name: "Clear search" }),
   ).toBeVisible();
-});
-
-test("the list carries no support column", async ({ page }) => {
-  await page.goto("/devices");
-
-  const first = page.locator("main .index-frame ul > li").first();
-  // Letter-led names come first; digit-led model names sort last.
-  expect(await first.innerText()).toMatch(/^[A-Za-z]/);
-  await expect(first).not.toContainText(/ROMs?:/);
 });
 
 test("a group page carries its property as one removable chip", async ({
@@ -146,4 +137,10 @@ test("a removed filter URL returns to the directory", async ({ request }) => {
     maxRedirects: 0,
   });
   expect(withQuery.headers()["location"]).toBe("/devices?q=pixel");
+});
+
+test("paging without a query returns to the directory", async ({ request }) => {
+  const response = await request.get("/devices?page=2", { maxRedirects: 0 });
+  expect(response.status()).toBe(301);
+  expect(response.headers()["location"]).toBe("/devices");
 });

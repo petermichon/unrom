@@ -280,7 +280,7 @@ test("pagination pages are not indexable", async ({ page }) => {
   await page.goto("/devices");
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
-  await page.goto("/devices?page=2");
+  await page.goto("/devices?q=pixel&page=2");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     "noindex",
