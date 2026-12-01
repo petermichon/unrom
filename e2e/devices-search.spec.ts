@@ -7,8 +7,11 @@ test("a query turns the directory into a results page", async ({ page }) => {
   await page.goto("/devices?q=pixel");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Results for “pixel”",
+    "Find your device",
   );
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Results for “pixel”" }),
+  ).toBeVisible();
   await expect(page.getByText(/^\d[\d,]* devices$/)).toBeVisible();
   // The standing note about bootloaders belongs to the directory, not results.
   await expect(page.getByText(/bootloader/i)).toHaveCount(0);

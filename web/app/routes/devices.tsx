@@ -159,7 +159,7 @@ export default function DevicesRoute() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={`Results for “${q}”`} />
+      <PageHeader title="Find your device" />
 
       <div className="flex flex-col gap-4">
         <DirectorySearch
@@ -168,11 +168,16 @@ export default function DevicesRoute() {
           q={q}
           prominent
         />
-        {total > 0 ? (
-          <p className="text-sm text-muted-foreground tabular-nums">
-            {formatNumber(total)} {total === 1 ? "device" : "devices"}
-          </p>
-        ) : null}
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 className="font-heading text-xl leading-tight font-extrabold tracking-[-0.025em]">
+            Results for “{q}”
+          </h2>
+          {total > 0 ? (
+            <p className="text-sm text-muted-foreground tabular-nums">
+              {formatNumber(total)} {total === 1 ? "device" : "devices"}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       {devices.length === 0 ? (
