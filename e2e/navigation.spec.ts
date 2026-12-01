@@ -388,16 +388,6 @@ test("the devices directory opens in name order", async ({ page }) => {
   await expect(first).toContainText("009Z");
 });
 
-test("the directory shows only devices with ROM data", async ({ page }) => {
-  await page.goto("/devices?roms=1");
-
-  await expect(
-    page.getByRole("link", { name: "Remove filter: Has ROMs" }),
-  ).toBeVisible();
-  await expect(page.locator("a.device-row").first()).toBeVisible();
-  await expect(page.getByText("ROMs: 0")).toHaveCount(0);
-});
-
 test("a brand page paginates its devices", async ({ page }) => {
   await page.goto("/devices/xiaomi");
   await expect(page.getByRole("link", { name: "Page 1" })).toHaveAttribute(
@@ -478,68 +468,6 @@ test("the ROMs filter opens the catalogue for a match", async ({ page }) => {
   }).toPass({ timeout: 10_000 });
 
   await expect(page.getByRole("link", { name: "AlphaDroid" })).toBeVisible();
-});
-
-test("the relock filter opens the documented devices", async ({ page }) => {
-  await page.goto("/devices?relock=supported");
-  await page.waitForLoadState("networkidle");
-
-  await page.locator('label[for="directory-filters-toggle"]').click();
-  const toggle = page.getByRole("link", {
-    name: "Relock supported",
-    exact: true,
-  });
-  await expect(toggle).toHaveAttribute("aria-current", "page");
-  await expect(
-    page.getByRole("link", { name: /Pixel 9/ }).first(),
-  ).toBeVisible();
-  // A filtered view is not an indexable page of its own.
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    "noindex",
-  );
-});
-
-test("the updated filter opens the recently built devices", async ({
-  page,
-}) => {
-  await page.goto("/devices?updated=90");
-  await page.waitForLoadState("networkidle");
-
-  await page.locator('label[for="directory-filters-toggle"]').click();
-  const toggle = page.getByRole("link", { name: "Recently updated" });
-  await expect(toggle).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("status")).toHaveText(
-    /\d[\d,]* matching devices/,
-  );
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    "noindex",
-  );
-});
-
-test("the hardened filter opens the documented devices", async ({ page }) => {
-  await page.goto("/devices?hardened=1");
-  await page.waitForLoadState("networkidle");
-
-  await page.locator('label[for="directory-filters-toggle"]').click();
-  const toggle = page.getByRole("link", {
-    name: "Hardened ROM",
-    exact: true,
-  });
-  await expect(toggle).toHaveAttribute("aria-current", "page");
-  await expect(
-    page.getByRole("link", { name: /Pixel 9/ }).first(),
-  ).toBeVisible();
-  // The row says why it matched, with the pages that state each fact.
-  await expect(page.getByText("GrapheneOS").first()).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "security updates", exact: true }).first(),
-  ).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    "noindex",
-  );
 });
 
 test("the brands index links to a brand", async ({ page }) => {

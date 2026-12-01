@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// `/devices` is both the browsable directory and the search results page. These
-// tests pin the switch between the two modes, because the page header and the
-// filter chips are what make the results state legible.
+// `/devices` is the search results page for the device database: one field, a
+// name-ordered list, and nothing else in between.
 
 test("a query turns the directory into a results page", async ({ page }) => {
   await page.goto("/devices?q=pixel");
@@ -10,7 +9,7 @@ test("a query turns the directory into a results page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Results for “pixel”",
   );
-  await expect(page.getByRole("status")).toContainText(/\d[\d,]* devices/);
+  await expect(page.getByText(/^\d[\d,]* devices$/)).toBeVisible();
   // The standing note about bootloaders belongs to the directory, not results.
   await expect(page.getByText(/bootloader/i)).toHaveCount(0);
 });
@@ -21,51 +20,6 @@ test("the unfiltered directory keeps its title", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Find your device",
   );
-});
-
-test("a device row expands to its ROM options", async ({ page }) => {
-  await page.goto("/devices?q=pixel%207%20pro");
-
-  const row = page.locator("main ul.divide-y > li").first();
-  await row
-    .getByRole("button", { name: "Show ROM options for Pixel 7 Pro" })
-    .click();
-
-  const panel = row.getByRole("region", {
-    name: "ROM options for Pixel 7 Pro",
-  });
-  await expect(panel).toBeVisible();
-  const graphene = panel.getByRole("listitem").filter({
-    hasText: "GrapheneOS",
-  });
-  await expect(graphene.first()).toContainText("relock");
-  await expect(graphene.first()).toContainText("hardened");
-
-  await row
-    .getByRole("button", { name: "Hide ROM options for Pixel 7 Pro" })
-    .click();
-  await expect(panel).toHaveCount(0);
-});
-
-test("each active filter is a chip that removes only itself", async ({
-  page,
-}) => {
-  await page.goto("/devices?roms=1&relock=supported");
-
-  const chip = page.getByRole("link", { name: "Remove filter: Has ROMs" });
-  await expect(chip).toBeVisible();
-  await expect(chip).toHaveAttribute("href", "/devices?relock=supported");
-
-  const relock = page.getByRole("link", {
-    name: "Remove filter: Relock supported",
-  });
-  await expect(relock).toHaveAttribute("href", "/devices?roms=1");
-
-  await chip.click();
-  await page.waitForURL("**/devices?relock=supported");
-  await expect(
-    page.getByRole("link", { name: "Remove filter: Has ROMs" }),
-  ).toHaveCount(0);
 });
 
 test("an empty query result suggests a codename and a way back", async ({
@@ -82,52 +36,12 @@ test("an empty query result suggests a codename and a way back", async ({
   ).toBeVisible();
 });
 
-test("the directory offers ROM coverage as a filter", async ({ page }) => {
-  await page.goto("/devices");
-
-  await page.locator('label[for="directory-filters-toggle"]').click();
-  await expect(page.getByRole("link", { name: /Has ROMs/ })).toHaveAttribute(
-    "href",
-    "/devices?roms=1",
-  );
-  // The count line states position and scope only.
-  const status = page.getByRole("status");
-  await expect(status).toContainText(/\d[\d,]* devices/);
-  await expect(status.getByRole("link")).toHaveCount(0);
-});
-
-test("filters stay behind one disclosure", async ({ page }) => {
-  await page.goto("/devices");
-
-  // Nothing between the field and the results but the count.
-  await expect(page.getByText("Or browse", { exact: true })).toHaveCount(0);
-  await expect(page.getByText("Properties", { exact: true })).toBeHidden();
-  await expect(page.getByText("Brand", { exact: true })).toHaveCount(0);
-
-  await page.locator('label[for="directory-filters-toggle"]').click();
-  await expect(page.getByText("Properties", { exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Has ROMs/ })).toBeVisible();
-  // Coverage is the count line, not a third control.
-  await expect(page.getByText("Coverage", { exact: true })).toHaveCount(0);
-});
-
 test("the list carries no support column", async ({ page }) => {
   await page.goto("/devices");
 
   const first = page.locator("main .index-frame ul > li").first();
   await expect(first).toContainText("009Z");
   await expect(first).not.toContainText(/ROMs?:/);
-});
-
-test("a ROM name finds the ROM, not just an empty device list", async ({
-  page,
-}) => {
-  await page.goto("/devices?q=lineageos");
-
-  await expect(page.getByText(/ROMs matching/)).toBeVisible();
-  await expect(
-    page.getByRole("link", { name: "LineageOS", exact: true }),
-  ).toHaveAttribute("href", "/roms/lineageos");
 });
 
 test("a group page carries its property as one removable chip", async ({
@@ -210,4 +124,25 @@ test("clearing empties the field and the slash key focuses it", async ({
   await page.getByRole("heading", { level: 1 }).click();
   await page.keyboard.press("/");
   await expect(field).toBeFocused();
+});
+
+test("a removed filter URL returns to the directory", async ({ request }) => {
+  for (const param of [
+    "roms=1",
+    "relock=supported",
+    "updated=90",
+    "hardened=1",
+    "sort=roms",
+  ]) {
+    const response = await request.get(`/devices?${param}`, {
+      maxRedirects: 0,
+    });
+    expect(response.status(), param).toBe(301);
+    expect(response.headers()["location"], param).toBe("/devices");
+  }
+
+  const withQuery = await request.get("/devices?q=pixel&roms=1", {
+    maxRedirects: 0,
+  });
+  expect(withQuery.headers()["location"]).toBe("/devices?q=pixel");
 });
