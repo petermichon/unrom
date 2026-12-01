@@ -46,3 +46,41 @@ test("recent builds list a device and its ROM", async ({ page }) => {
     section.getByRole("link", { name: "Updated in the last 90 days" }),
   ).toHaveAttribute("href", "/device-groups/recently-updated");
 });
+
+// One type floor for the home page: nothing a reader has to read drops below
+// 14px, at either layout.
+test("home text is at least 14px", async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/");
+
+    const small = await page.evaluate(() => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      const seen = new Set<Element>();
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const text = node.textContent?.trim();
+        const el = node.parentElement;
+        if (!text || !el || seen.has(el)) continue;
+        seen.add(el);
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        if (parseFloat(style.fontSize) < 14) {
+          out.push(`${style.fontSize}: ${text.slice(0, 40)}`);
+        }
+      }
+      return out;
+    });
+
+    expect(small, `${viewport.width}px`).toEqual([]);
+  }
+});

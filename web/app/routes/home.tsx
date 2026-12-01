@@ -531,7 +531,7 @@ function MostSupportedSection({
                     ({device.codename})
                   </span>
                 </span>
-                <span className="text-xs text-muted-foreground">
+                <span className="text-[14px] text-muted-foreground">
                   {formatNumber(device.romCount)} current{" "}
                   {device.romCount === 1 ? "ROM" : "ROMs"}
                 </span>
