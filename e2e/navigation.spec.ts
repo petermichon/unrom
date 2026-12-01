@@ -510,7 +510,7 @@ test("the updated filter opens the recently built devices", async ({
   const toggle = page.getByRole("link", { name: "Recently updated" });
   await expect(toggle).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("status")).toHaveText(
-    /Showing [\d,]+–[\d,]+ of [\d,]+ matching devices/,
+    /\d[\d,]* matching devices/,
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",

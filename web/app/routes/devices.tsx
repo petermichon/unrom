@@ -255,8 +255,6 @@ export default function DevicesRoute() {
   const activeFilterCount = [roms, relock, updated, hardened].filter(
     Boolean,
   ).length;
-  const first = total === 0 ? 0 : (page - 1) * DIRECTORY_PAGE_SIZE + 1;
-  const last = total === 0 ? 0 : first + devices.length - 1;
   const clearLabel =
     q && hasFilters
       ? "Clear search and filters"
@@ -432,18 +430,13 @@ export default function DevicesRoute() {
               tabIndex={-1}
               className="text-sm text-muted-foreground tabular-nums outline-none"
             >
-              {total === 0 ? (
-                "0 devices"
-              ) : (
-                <>
-                  Showing{" "}
-                  <span className="font-mono">
-                    {formatNumber(first)}–{formatNumber(last)}
-                  </span>{" "}
-                  of <span className="font-mono">{formatNumber(total)}</span>
-                  {q ? null : <>{hasFilters ? " matching" : ""} devices</>}
-                </>
-              )}
+              {total === 0
+                ? q || hasFilters
+                  ? "No matching devices"
+                  : "No devices"
+                : `${formatNumber(total)} ${hasFilters && !q ? "matching " : ""}${
+                    total === 1 ? "device" : "devices"
+                  }`}
             </p>
           </div>
         </div>

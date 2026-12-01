@@ -10,9 +10,7 @@ test("a query turns the directory into a results page", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Results for “pixel”",
   );
-  await expect(page.getByRole("status")).toContainText(
-    /Showing 1–\d+ of [\d,]+/,
-  );
+  await expect(page.getByRole("status")).toContainText(/\d[\d,]* devices/);
   // The standing note about bootloaders belongs to the directory, not results.
   await expect(page.getByText(/bootloader/i)).toHaveCount(0);
 });
@@ -94,7 +92,7 @@ test("the directory offers ROM coverage as a filter", async ({ page }) => {
   );
   // The count line states position and scope only.
   const status = page.getByRole("status");
-  await expect(status).toContainText(/Showing 1–\d+ of [\d,]+ devices/);
+  await expect(status).toContainText(/\d[\d,]* devices/);
   await expect(status.getByRole("link")).toHaveCount(0);
 });
 
