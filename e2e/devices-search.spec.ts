@@ -17,12 +17,15 @@ test("a query turns the directory into a results page", async ({ page }) => {
   await expect(page.getByText(/bootloader/i)).toHaveCount(0);
 });
 
-test("the unfiltered directory keeps its title", async ({ page }) => {
+test("the unfiltered directory says what it is for", async ({ page }) => {
   await page.goto("/devices");
 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Find your device",
   );
+  await expect(
+    page.getByText("See which custom ROMs support it."),
+  ).toBeVisible();
 });
 
 test("an empty query result suggests a codename and a way back", async ({

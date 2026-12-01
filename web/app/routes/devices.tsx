@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link, redirect, useLoaderData } from "react-router";
 import DeviceDirectoryList from "@/components/DeviceDirectoryList";
-import { PageHeader } from "@/components/PageHeader";
 import { DirectoryPager, DirectorySearch } from "@/components/directory";
 import { DIRECTORY_PAGE_SIZE, fetchBrands, fetchDevicesPage } from "@/lib/data";
 import {
@@ -13,6 +12,10 @@ import {
 } from "@/lib/seo";
 import { formatNumber } from "@/lib/utils";
 import type { Route } from "./+types/devices";
+
+/** One title style for both states, so the page does not change size on a query. */
+const TITLE =
+  "font-heading text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] sm:text-[2.5rem]";
 
 /** The only state this page keeps is the query and the page number. */
 function pageHref(q: string, page: number): string {
@@ -142,9 +145,12 @@ export default function DevicesRoute() {
   if (!q) {
     return (
       <div className="flex flex-col items-center gap-6 sm:min-h-[60svh] sm:justify-center">
-        <h1 className="text-center font-heading text-3xl font-extrabold tracking-[-0.02em]">
-          Find your device
-        </h1>
+        <div className="flex flex-col items-center gap-2">
+          <h1 className={`text-center ${TITLE}`}>Find your device</h1>
+          <p className="text-center text-base text-muted-foreground">
+            See which custom ROMs support it.
+          </p>
+        </div>
         <div className="w-full max-w-[680px]">
           <DirectorySearch
             inputRef={searchRef}
@@ -159,7 +165,7 @@ export default function DevicesRoute() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Find your device" />
+      <h1 className={TITLE}>Find your device</h1>
 
       <div className="flex flex-col gap-4">
         <DirectorySearch
