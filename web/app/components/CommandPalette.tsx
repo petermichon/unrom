@@ -5,6 +5,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useLocation } from "react-router";
 import CommandPaletteDialog from "@/components/CommandPaletteDialog";
 import { Button } from "@/components/ui/button";
 import { fetchRomSummaries, fetchSummary } from "@/lib/data";
@@ -34,6 +35,15 @@ export function useSearchDialog(): SearchDialog {
  * Owns the single search dialog for the whole shell, so the header button and
  * the home page field open the same thing instead of two lookalikes.
  */
+/** A page that is its own search surface owns the search, not the dialog. */
+function focusPageSearch(): boolean {
+  const field = document.querySelector<HTMLInputElement>("[data-page-search]");
+  if (!field) return false;
+  field.focus();
+  field.select();
+  return true;
+}
+
 export function SearchProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [suggestions, setSuggestions] = useState<Suggestions | null>(null);
@@ -73,6 +83,7 @@ export function SearchProvider({ children }: { children: ReactNode }) {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        if (focusPageSearch()) return;
         setOpen((value) => !value);
       }
     };
@@ -96,13 +107,21 @@ export function SearchProvider({ children }: { children: ReactNode }) {
 
 export default function CommandPalette() {
   const { openSearch } = useSearchDialog();
+  const { pathname } = useLocation();
 
   return (
     <Button
       type="button"
       variant="outline"
-      onClick={() => openSearch()}
-      aria-label="Search devices, brands, and ROMs"
+      onClick={() => {
+        if (focusPageSearch()) return;
+        openSearch();
+      }}
+      aria-label={
+        pathname === "/devices"
+          ? "Search devices"
+          : "Search devices, brands, and ROMs"
+      }
       aria-keyshortcuts="Control+K Meta+K"
       data-nojs-hide
       className="text-muted-foreground max-[701px]:w-9 max-[701px]:px-0"

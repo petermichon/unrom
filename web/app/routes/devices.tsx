@@ -400,10 +400,30 @@ export default function DevicesRoute() {
           </div>
         )}
 
-        <DirectoryChips chips={chips} />
+        <DirectoryChips
+          chips={chips}
+          clearHref={chips.length > 0 ? "/devices" : undefined}
+        />
 
         <DirectoryFilterBar activeCount={activeFilterCount}>
           <FilterGroup label="Properties">
+            <FilterToggle
+              href={directoryHref({
+                q: q || undefined,
+                roms: !roms,
+                relock,
+                updated,
+                hardened,
+                sort,
+              })}
+              active={roms}
+              label={
+                withRomsTotal
+                  ? `Has ROMs (${formatNumber(withRomsTotal)})`
+                  : "Has ROMs"
+              }
+              hint="The device appears in at least one project's device list, current or not"
+            />
             <FilterToggle
               href={directoryHref({
                 q: q || undefined,
@@ -465,28 +485,9 @@ export default function DevicesRoute() {
                   </span>{" "}
                   of <span className="font-mono">{formatNumber(total)}</span>
                   {q ? null : <>{hasFilters ? " matching" : ""} devices</>}
-                  {!isSearching && withRomsTotal !== null ? (
-                    <>
-                      {" · "}
-                      <Link
-                        to={directoryHref({ roms: true, sort })}
-                        className="font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-2 hover:decoration-foreground"
-                      >
-                        {formatNumber(withRomsTotal)} with ROMs
-                      </Link>
-                    </>
-                  ) : null}
                 </>
               )}
             </p>
-            {(q || hasFilters) && (
-              <Link
-                to="/devices"
-                className="text-sm font-medium text-foreground hover:underline"
-              >
-                {clearLabel}
-              </Link>
-            )}
           </div>
         </div>
       </div>

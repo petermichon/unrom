@@ -87,17 +87,17 @@ test("an empty query result suggests a codename and a way back", async ({
   ).toBeVisible();
 });
 
-test("the unfiltered directory states how many devices have ROMs", async ({
-  page,
-}) => {
+test("the directory offers ROM coverage as a filter", async ({ page }) => {
   await page.goto("/devices");
 
-  const status = page.getByRole("status");
-  await expect(status).toContainText(/with ROMs/);
-  await expect(status.getByRole("link")).toHaveAttribute(
+  await expect(page.getByRole("link", { name: /Has ROMs/ })).toHaveAttribute(
     "href",
     "/devices?roms=1",
   );
+  // The count line states position and scope only.
+  const status = page.getByRole("status");
+  await expect(status).toContainText(/Showing 1–\d+ of [\d,]+ devices/);
+  await expect(status.getByRole("link")).toHaveCount(0);
 });
 
 test("the filter row names what each control does", async ({ page }) => {
@@ -151,4 +151,27 @@ test("a group page carries its property as one removable chip", async ({
   await expect(
     page.getByRole("link", { name: "Relock supported", exact: true }),
   ).toHaveCount(0);
+});
+
+test("the header search hands over to the page field", async ({ page }) => {
+  await page.goto("/devices");
+
+  await page
+    .getByRole("button", { name: "Search devices", exact: true })
+    .click();
+
+  await expect(
+    page.getByRole("searchbox", { name: "Search devices" }),
+  ).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("the field can be submitted on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/devices");
+
+  await page.getByRole("searchbox", { name: "Search devices" }).fill("pixel");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+
+  await expect(page).toHaveURL(/q=pixel/);
 });

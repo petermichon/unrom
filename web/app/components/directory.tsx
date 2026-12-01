@@ -121,14 +121,17 @@ export function DirectorySearch({
           defaultValue={q}
           placeholder={placeholder}
           aria-label={ariaLabel}
+          data-page-search={prominent ? "" : undefined}
           className={prominent ? "h-full text-base" : undefined}
         />
         {prominent && (
           <Button
             type="submit"
-            className="ml-2 hidden h-[38px] shrink-0 rounded-full bg-brand px-4 text-[14px] font-[650] text-brand-foreground hover:bg-brand/90 sm:inline-flex"
+            aria-label="Search"
+            className="ml-2 inline-flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-full bg-brand p-0 text-brand-foreground hover:bg-brand/90 sm:w-auto sm:px-4"
           >
-            Search
+            <Search className="size-4 sm:hidden" aria-hidden="true" />
+            <span className="hidden sm:inline">Search</span>
           </Button>
         )}
       </InputGroup>
