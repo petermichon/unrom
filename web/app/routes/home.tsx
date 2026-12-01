@@ -149,17 +149,18 @@ export default function Home() {
             <div className="max-sm:order-2 max-w-[540px]">
               <DeviceSearch />
             </div>
-            <p className="max-sm:order-4 text-[14px] text-panel-foreground/75">
-              Choosing a phone?{" "}
-              <Link
-                to="/choose-device"
-                prefetch="intent"
-                className="font-semibold text-panel-foreground underline underline-offset-4 outline-none hover:text-brand focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                See the most supported devices
-              </Link>
-              .
-            </p>
+            {/* The second question is an alternative to the one above it, so it
+                is a control with a 44px target, not a sentence: fine print
+                under the field reads as help text. On phones the field follows
+                the headline and this follows the lead paragraph. */}
+            <Link
+              to="/choose-device"
+              prefetch="intent"
+              className="max-sm:order-4 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-full border border-panel-foreground/25 px-5 text-[14px] font-[650] text-panel-foreground outline-none transition-colors hover:border-panel-foreground/45 hover:bg-panel-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Most supported phones
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
           </div>
 
           {slides.length > 0 && (
@@ -588,7 +589,7 @@ function HeroIllustration({
           <div
             role="group"
             aria-label="Slideshow controls"
-            className="absolute bottom-[8.4375rem] left-1/2 flex -translate-x-1/2 items-center"
+            className="absolute bottom-16 left-1/2 flex -translate-x-1/2 items-center"
           >
             <SlideDots
               slides={slides}
