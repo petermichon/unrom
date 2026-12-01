@@ -148,7 +148,7 @@ export default function DevicesRoute() {
         <div className="flex flex-col items-center gap-2">
           <h1 className={`text-center ${TITLE}`}>Find your device</h1>
           <p className="text-center text-base text-muted-foreground">
-            See which custom ROMs support it.
+            See which custom ROMs support your device
           </p>
         </div>
         <div className="w-full max-w-[680px]">

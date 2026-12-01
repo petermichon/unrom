@@ -24,7 +24,7 @@ test("the unfiltered directory says what it is for", async ({ page }) => {
     "Find your device",
   );
   await expect(
-    page.getByText("See which custom ROMs support it."),
+    page.getByText("See which custom ROMs support your device"),
   ).toBeVisible();
 });
 
