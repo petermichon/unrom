@@ -12,7 +12,7 @@ import { Link, redirect, useLoaderData } from "react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
 import { fetchAllSupportRanking, fetchQualityPairs } from "@/lib/data";
-import { formatDate, formatMonth } from "@/lib/dates";
+import { formatDate } from "@/lib/dates";
 import { brandedDeviceName } from "@/lib/devices";
 import { pairPath } from "@/lib/pairs";
 import {
@@ -322,7 +322,7 @@ function SectionHeading({
 }: {
   id: string;
   title: string;
-  description: string;
+  description?: string;
   /** Keeps the property's mark when the column itself is gone. */
   icon?: ReactNode;
 }) {
@@ -335,9 +335,11 @@ function SectionHeading({
         {icon}
         {title}
       </h2>
-      <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
-        {description}
-      </p>
+      {description && (
+        <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+      )}
     </div>
   );
 }
@@ -360,7 +362,7 @@ export default function ChooseDeviceRoute() {
         description={
           view === "all"
             ? "Every device with a current build, ordered by documented support. This is the comparison behind the best-supported combinations."
-            : "The best-supported device–ROM combinations, not every ROM."
+            : undefined
         }
       />
 
@@ -389,66 +391,39 @@ function PairListView({
     (group) => group.bestTier === "hardened",
   );
   const relockGroups = groups.filter((group) => group.bestTier === "relock");
-  const hardenedRoms = new Set(pairs.hardened.map((option) => option.romId));
-  const sharedHardenedRom =
-    hardenedRoms.size === 1 ? pairs.hardened[0]?.romName : null;
-  const hardenedDescription = sharedHardenedRom
-    ? `A project documents security patches, exploit mitigations and relocking. ${sharedHardenedRom} is the only project in our data that does today; the other rows on each card document relocking.`
-    : "A project documents security patches, exploit mitigations and relocking.";
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-wrap items-start justify-between gap-3 text-sm leading-relaxed text-muted-foreground">
-        <p className="max-w-[80ch]">
-          Only pairs with a documented hardening or relocking claim are listed;
-          for the rest, that is an absence of a claim, not a verdict. Support
-          facts only — no price, hardware or availability.
-        </p>
-        {relockGroups.length > 0 && (
-          <a
-            href="#relock-pairs"
-            className="shrink-0 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-          >
-            Jump to relock support
-          </a>
-        )}
-      </div>
-
       {hardenedGroups.length > 0 && (
         <section
           aria-labelledby="hardened-pairs"
           className="flex flex-col gap-3"
         >
-          <SectionHeading
-            id="hardened-pairs"
-            title="Hardened support"
-            description={hardenedDescription}
-            icon={<ShieldCheck className="size-5" aria-hidden="true" />}
-          />
+          <SectionHeading id="hardened-pairs" title="Hardened support" />
           <DeviceGrid groups={hardenedGroups} />
         </section>
       )}
 
       {relockGroups.length > 0 && (
         <section aria-labelledby="relock-pairs" className="flex flex-col gap-3">
-          <SectionHeading
-            id="relock-pairs"
-            title="Relock support"
-            description="No project documents the full hardening claim; at least one documents relocking."
-            icon={<LockKeyhole className="size-5" aria-hidden="true" />}
-          />
+          <SectionHeading id="relock-pairs" title="Relock support" />
           <DeviceGrid groups={relockGroups} />
         </section>
       )}
 
-      <p className="text-sm leading-relaxed text-muted-foreground">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-[80ch]">
+          Hardened: patches, mitigations and relocking. Relock: relocking
+          without the full hardening claim. Not listed means no documented
+          claim, not a verdict. No price, hardware or availability.
+        </p>
         <Link
           to="/choose-device?view=all"
-          className="text-muted-foreground hover:text-foreground"
+          className="shrink-0 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
         >
-          Compare all devices by documented support
+          Compare all devices
         </Link>
-      </p>
+      </div>
     </div>
   );
 }
@@ -525,24 +500,30 @@ function DeviceGroupCard({ group }: { group: DeviceGroup }) {
       <Link
         to={`/devices/${device.vendor}/${device.codename}`}
         prefetch="intent"
-        className="inline-flex items-center gap-1 font-heading text-lg leading-tight font-extrabold tracking-[-0.02em] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="font-heading text-lg leading-tight font-extrabold tracking-[-0.02em] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {brandedDeviceName(device)}
-        <ArrowRight
-          className="size-4 shrink-0 text-muted-foreground"
-          aria-hidden="true"
-        />
       </Link>
       <ul className="flex flex-col gap-3">
         {options.map((option) => (
-          <PairOption key={option.romId} option={option} />
+          <PairOption
+            key={option.romId}
+            option={option}
+            showRelock={group.bestTier === "hardened"}
+          />
         ))}
       </ul>
     </li>
   );
 }
 
-function PairOption({ option }: { option: DeviceOption }) {
+function PairOption({
+  option,
+  showRelock,
+}: {
+  option: DeviceOption;
+  showRelock: boolean;
+}) {
   const build = option.build;
   return (
     <li>
@@ -550,27 +531,18 @@ function PairOption({ option }: { option: DeviceOption }) {
         to={pairPath(option.vendor, option.codename, option.romId)}
         prefetch="intent"
         aria-label={`Support and sources for ${option.romName} on ${brandedDeviceName(option)}`}
-        className="-mx-2 flex flex-col gap-1.5 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-mx-2 flex flex-col gap-1 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="text-[14.5px] font-[650]">{option.romName}</span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {option.hardened ? (
-            <Fact>hardened</Fact>
-          ) : (
-            option.relock?.status === "supported" && <Fact>relock</Fact>
-          )}
-          {option.verifiedBoot?.status === "supported" && (
-            <Fact>verified boot</Fact>
-          )}
-          {option.buildKind === "official" && <Fact>official build</Fact>}
-          {build?.date && <span>newest build {formatDate(build.date)}</span>}
-          {build?.securityPatch && (
-            <span>patch {formatMonth(build.securityPatch)}</span>
-          )}
+        <span className="flex items-center justify-between gap-2">
+          <span className="text-[14.5px] font-[650]">{option.romName}</span>
+          <ArrowRight
+            className="size-3.5 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
         </span>
-        <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground">
-          Support &amp; sources
-          <ArrowRight className="size-3.5" aria-hidden="true" />
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          {showRelock && !option.hardened && <Fact>relock</Fact>}
+          {build?.date && <span>newest build {formatDate(build.date)}</span>}
         </span>
       </Link>
     </li>

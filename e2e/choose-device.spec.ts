@@ -103,11 +103,8 @@ test("choose a device opens with the best-supported combinations", async ({
   await expect(
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
   ).toBeVisible();
-  // The uniform hardened facts are stated once above the cards.
   await expect(
-    page.getByText(
-      new RegExp(`${top.romName} is the only project in our data`),
-    ),
+    page.getByText(/Hardened: patches, mitigations and relocking/i),
   ).toBeVisible();
   await expect(
     first.locator(
@@ -119,12 +116,10 @@ test("choose a device opens with the best-supported combinations", async ({
   await expect(page.locator("main table")).toHaveCount(0);
   await expect(
     page.getByRole("link", {
-      name: "Compare all devices by documented support",
+      name: "Compare all devices",
     }),
   ).toHaveAttribute("href", "/choose-device?view=all");
-  await expect(
-    page.getByText(/an absence of a claim, not a verdict/i),
-  ).toBeVisible();
+  await expect(page.getByText(/not a verdict/i)).toBeVisible();
 });
 
 test("the full comparison keeps the three documented-support tiers", async ({
