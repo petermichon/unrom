@@ -72,17 +72,36 @@ test("choose a device opens with the best-supported combinations", async ({
     page.getByRole("heading", { name: "Relock support", level: 2 }),
   ).toBeVisible();
 
-  const hardenedRows = page.locator(
-    'section[aria-labelledby="hardened-pairs"] ul > li',
-  );
-  await expect(hardenedRows).toHaveCount(hardened.length);
-  const relockRows = page.locator(
-    'section[aria-labelledby="relock-pairs"] ul > li',
-  );
-  await expect(relockRows).toHaveCount(relock.length);
+  const hardenedDevices = new Set(
+    hardened.map((option) => `${option.vendor}/${option.codename}`),
+  ).size;
+  const relockDevices = new Set(
+    relock.map((option) => `${option.vendor}/${option.codename}`),
+  ).size;
 
-  const first = hardenedRows.first();
+  const hardenedCards = page.locator(
+    'section[aria-labelledby="hardened-pairs"] > ul > li',
+  );
+  await expect(hardenedCards).toHaveCount(hardenedDevices);
+  const hardenedPairs = page.locator(
+    'section[aria-labelledby="hardened-pairs"] > ul > li ul > li',
+  );
+  await expect(hardenedPairs).toHaveCount(hardened.length);
+  const relockCards = page.locator(
+    'section[aria-labelledby="relock-pairs"] > ul > li',
+  );
+  await expect(relockCards).toHaveCount(relockDevices);
+  const relockPairs = page.locator(
+    'section[aria-labelledby="relock-pairs"] > ul > li ul > li',
+  );
+  await expect(relockPairs).toHaveCount(relock.length);
+
+  const first = hardenedCards.first();
   await expect(first).toContainText(top.romName);
+  await expect(first).toContainText(top.codename);
+  await expect(
+    first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
+  ).toBeVisible();
   await expect(
     first.locator(
       `a[href="/devices/${top.vendor}/${top.codename}/${top.romId}"]`,

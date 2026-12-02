@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
 import {
+  ArrowRight,
   CalendarClock,
   CalendarRange,
   Clock,
@@ -359,7 +360,7 @@ export default function ChooseDeviceRoute() {
         description={
           view === "all"
             ? "Every device with a current build, ordered by documented support. This is the comparison behind the best-supported combinations."
-            : "The best-supported device–ROM combinations, not every ROM. Each line names a project and the device it supports well: documented hardening first, then documented relocking. Support facts only — no price, hardware or availability."
+            : "The best-supported device–ROM combinations, not every ROM. Each card names a device and the projects that support it well: documented hardening first, then documented relocking. Support facts only — no price, hardware or availability."
         }
       />
 
@@ -383,8 +384,39 @@ function PairListView({
 }: {
   pairs: { hardened: DeviceOption[]; relock: DeviceOption[] };
 }) {
+  const hardenedRoms = new Set(pairs.hardened.map((option) => option.romId));
+  const hardenedVendors = new Set(
+    pairs.hardened.map((option) => option.vendorName),
+  );
+  const sharedRom = hardenedRoms.size === 1 ? pairs.hardened[0]?.romName : null;
+  const sharedVendor =
+    hardenedVendors.size === 1 ? pairs.hardened[0]?.vendorName : null;
+  const hardenedDescription =
+    sharedRom && sharedVendor
+      ? `A project documents security patches, exploit mitigations and relocking. ${sharedRom} is the only project in our data that documents all three today, so this tier is all ${sharedVendor} devices it supports.`
+      : "A project documents security patches, exploit mitigations and relocking.";
+
   return (
     <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-start justify-between gap-3 text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-[80ch]">
+          Showing {formatNumber(pairs.hardened.length)} hardened and{" "}
+          {formatNumber(pairs.relock.length)} relock combinations. Only pairs
+          with a documented hardening or relocking claim are listed; that is an
+          absence of a claim, not a verdict, and every ROM remains on its device
+          page. Within each tier, ordered by newest build and patch, then device
+          name.
+        </p>
+        {pairs.relock.length > 0 && (
+          <a
+            href="#relock-pairs"
+            className="shrink-0 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            Jump to relock support
+          </a>
+        )}
+      </div>
+
       {pairs.hardened.length > 0 && (
         <section
           aria-labelledby="hardened-pairs"
@@ -393,10 +425,10 @@ function PairListView({
           <SectionHeading
             id="hardened-pairs"
             title="Hardened support"
-            description="A project documents security patches, exploit mitigations and relocking."
+            description={hardenedDescription}
             icon={<ShieldCheck className="size-5" aria-hidden="true" />}
           />
-          <PairList options={pairs.hardened} />
+          <DeviceGrid options={pairs.hardened} />
         </section>
       )}
 
@@ -408,76 +440,109 @@ function PairListView({
             description="No project documents the full hardening claim; at least one documents relocking."
             icon={<LockKeyhole className="size-5" aria-hidden="true" />}
           />
-          <PairList options={pairs.relock} />
+          <DeviceGrid options={pairs.relock} />
         </section>
       )}
 
-      <div className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
-        <p>
-          Showing every combination with a documented quality fact —{" "}
-          {formatNumber(pairs.hardened.length)} hardened and{" "}
-          {formatNumber(pairs.relock.length)} relock. Other pairs are not listed
-          because no project documents hardening or relocking for them; that is
-          an absence of a claim, not a verdict. Every ROM remains on its device
-          page.
-        </p>
-        <p>
-          Support facts only — no price, hardware or availability. Not a phone
-          review.{" "}
-          <Link
-            to="/choose-device?view=all"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            Compare all devices by documented support
-          </Link>
-          .
-        </p>
-      </div>
+      <p className="text-sm leading-relaxed text-muted-foreground">
+        Support facts only — no price, hardware or availability. Not a phone
+        review.{" "}
+        <Link
+          to="/choose-device?view=all"
+          className="text-muted-foreground hover:text-foreground"
+        >
+          Compare all devices by documented support
+        </Link>
+        .
+      </p>
     </div>
   );
 }
 
-function PairList({ options }: { options: DeviceOption[] }) {
+interface DeviceGroup {
+  device: DeviceOption;
+  options: DeviceOption[];
+}
+
+/** The device is the choice; its quality ROMs are the options under it. */
+function groupByDevice(options: DeviceOption[]): DeviceGroup[] {
+  const groups = new Map<string, DeviceGroup>();
+  for (const option of options) {
+    const key = `${option.vendor}/${option.codename}`;
+    const group = groups.get(key);
+    if (group) group.options.push(option);
+    else groups.set(key, { device: option, options: [option] });
+  }
+  return [...groups.values()];
+}
+
+function DeviceGrid({ options }: { options: DeviceOption[] }) {
   return (
-    <ul className="index-frame divide-y divide-border">
-      {options.map((option) => (
-        <PairLine
-          key={`${option.vendor}/${option.codename}/${option.romId}`}
-          option={option}
+    <ul className="grid items-start gap-3 sm:grid-cols-2">
+      {groupByDevice(options).map((group) => (
+        <DeviceGroupCard
+          key={`${group.device.vendor}/${group.device.codename}`}
+          group={group}
         />
       ))}
     </ul>
   );
 }
 
-function PairLine({ option }: { option: DeviceOption }) {
+function DeviceGroupCard({ group }: { group: DeviceGroup }) {
+  const { device, options } = group;
+  return (
+    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+      <div className="flex flex-col gap-0.5">
+        <Link
+          to={`/devices/${device.vendor}/${device.codename}`}
+          prefetch="intent"
+          className="inline-flex items-center gap-1 font-heading text-lg leading-tight font-extrabold tracking-[-0.02em] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          {brandedDeviceName(device)}
+          <ArrowRight
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden="true"
+          />
+        </Link>
+        <span className="font-mono text-sm text-muted-foreground">
+          {device.codename}
+        </span>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {options.map((option) => (
+          <PairOption key={option.romId} option={option} />
+        ))}
+      </ul>
+    </li>
+  );
+}
+
+function PairOption({ option }: { option: DeviceOption }) {
   const build = option.build;
   return (
     <li>
       <Link
         to={pairPath(option.vendor, option.codename, option.romId)}
         prefetch="intent"
-        className="flex flex-col gap-2 px-5 py-4 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-mx-2 flex flex-col gap-1.5 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-heading text-[1.05rem] leading-tight font-extrabold tracking-[-0.02em]">
-            {option.romName}
-          </span>
-          <span className="text-sm text-muted-foreground">
-            for {brandedDeviceName(option)}
+        <span className="text-[14.5px] font-[650]">{option.romName}</span>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            {option.verifiedBoot?.status === "supported" && (
+              <Fact>verified boot</Fact>
+            )}
+            {option.buildKind === "official" && <Fact>official build</Fact>}
+            {build?.date && <span>newest build {formatDate(build.date)}</span>}
+            {build?.securityPatch && (
+              <span>patch {formatMonth(build.securityPatch)}</span>
+            )}
           </span>
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {option.hardened && <Fact>hardened</Fact>}
-          {option.verifiedBoot?.status === "supported" && (
-            <Fact>verified boot</Fact>
-          )}
-          {option.relock?.status === "supported" && <Fact>relock</Fact>}
-          {option.buildKind === "official" && <Fact>official build</Fact>}
-          {build?.date && <span>newest build {formatDate(build.date)}</span>}
-          {build?.securityPatch && (
-            <span>patch {formatMonth(build.securityPatch)}</span>
-          )}
+        <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground">
+          Support &amp; sources
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </span>
       </Link>
     </li>
