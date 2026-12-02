@@ -2464,21 +2464,17 @@
             features   : [BT_RFCOMM, HID, Injection, QCACLD, RTL8812AU, Internal WLAN monitor mode]
 - lemonade:
     model  : OnePlus-9/pro
-    images :
-      - id     : lemonade-los
-        name   : OnePlus 9 / 9 Pro (LineageOS 23.2, Evolution X, Crdroid on Android 16)
-        android: sixteen
     kernels:
-      - id          : lemonade-los
-        description : OnePlus9/pro for LineageOS, Evolution X, Crdroid
+      - id          : lemonade-axion
+        description : OnePlus9/pro for AxionOS, LineageOS, Evolution X, Crdroid, Mattrix, Lunaris and InfinityX
         kernelstring: NetHunter Kernel For lemonade
         arch        : arm64
         versions    :
-          - android    : sixteen
-            linux      : 5.4.302
-            description: LineageOS
-            author     : varakumar01
-            source     : 'git clone https://github.com/varakumar01/Levion_kernel_OP9 -b nethunterv2'
+          - android    : seventeen
+            linux      : 5.4.305
+            description: AxionOS
+            author     : varakumar02
+            source     : 'git clone https://github.com/varakumar02/Levion_kernel_OP9 -b aox-ksun'
             features   : [HID, BT, Qcacld3-Injection, ATH9K_HTC, RTL8188EUS, RTL8812AU, RTL8814AU, RTW88, NFS, RTL-SDR, RNDIS, CAN, AIRSPY, HACKRF AND MSI2500]
 - lemonadep:
     model  : OnePlus-9Pro
@@ -2816,6 +2812,23 @@
             author     : halfclub
             source     : 'git clone https://github.com/halfclub58/rmx1971_kernel.git -b rmx1971-nethunter'
             features   : [HID, QCACLD, WCN3998, RTL8821AU, AR9271, MT7601U, CSR-BT, RT5572]
+- rmx2020:
+    model  : Realme C3 / Narzo 10A
+    kernels:
+      - id          : rmx2020-crdroid
+        description : Realme C3 / Narzo 10A for crDroid
+        kernelstring: NetHunter Kernel for Realme C3
+        arch        : arm64
+        block       : /dev/block/by-name/boot
+        devicenames : RMX2020,rmx2020,RMX2027
+        modules     : 1
+        versions    :
+          - android    : thirteen
+            linux      : 4.14
+            description: crDroid Android 13
+            author     : ShorterKing
+            source     : 'git clone https://github.com/ShorterKing/ShorterKing-Nethunter-Kernel-Realme-RMX2020-27'
+            features   : [HID-4, Injection, Internal_BT, BT_RFCOMM, RTL88XXAU, RTL88X2BU, RTL8188EU, ATH9K_HTC, CAN, RTL-SDR, WireGuard]
 - rmx2180:
     model  : Realme C15 Mediatek
     images :
