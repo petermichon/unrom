@@ -10,7 +10,8 @@ import {
 import { Link, redirect, useLoaderData } from "react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
-import { fetchAllSupportRanking } from "@/lib/data";
+import { fetchAllSupportRanking, fetchDevice } from "@/lib/data";
+import { formatDate } from "@/lib/dates";
 import { brandedDeviceName } from "@/lib/devices";
 import {
   errorMeta,
@@ -20,17 +21,60 @@ import {
   updatedAtFromMatches,
 } from "@/lib/seo";
 import { formatNumber } from "@/lib/utils";
-import type { SupportRankingDevice } from "@/lib/types";
+import type {
+  DeviceDetail,
+  RomSupport,
+  SupportRankingDevice,
+} from "@/lib/types";
 import type { Route } from "./+types/choose-device";
 
-/** The last section is a shortlist too; the directory has the rest. */
+/** A shortlist is a choice, not a catalogue. */
+const SHORTLIST_SIZE = 6;
+/** Enough alternatives to offer a different brand or size. */
+const ALTERNATIVE_SIZE = 3;
+/** The last table is a shortlist too; the directory has the rest. */
 const OTHERS_SIZE = 50;
 
+interface ShortlistEntry {
+  device: SupportRankingDevice;
+  /** The current ROMs behind the counts, strongest documented fact first. */
+  roms: RomSupport[];
+}
+
+/**
+ * The ROMs a visitor can recognise: the ones that carry the fact that placed
+ * the device here, then the newest builds.
+ */
+function evidenceRoms(detail: DeviceDetail | undefined): RomSupport[] {
+  if (!detail) return [];
+  const cutoff = new Date(Date.now() - 90 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  const priority = (rom: RomSupport): number => {
+    if (rom.verifiedBoot?.status === "supported") return 0;
+    if (rom.hardened) return 1;
+    if (rom.relock?.status === "supported") return 2;
+    return 3;
+  };
+  return detail.roms
+    .filter((rom) => rom.build?.date && rom.build.date >= cutoff)
+    .sort(
+      (a, b) =>
+        priority(a) - priority(b) ||
+        (b.build?.date ?? "").localeCompare(a.build?.date ?? "") ||
+        a.name.localeCompare(b.name),
+    )
+    .slice(0, 4);
+}
+
 async function load(request: URL) {
+  const view = request.searchParams.get("view") === "all" ? "all" : "shortlist";
   // The old page paginated and filtered; both are now columns in the table.
   // Send stale parameters to the clean URL instead of rendering a duplicate.
   if (request.searchParams.has("page") || request.searchParams.has("filter")) {
-    throw redirect("/choose-device");
+    throw redirect(
+      view === "all" ? "/choose-device?view=all" : "/choose-device",
+    );
   }
 
   const { devices, total } = await fetchAllSupportRanking();
@@ -41,29 +85,92 @@ async function load(request: URL) {
   const rest = devices
     .filter((device) => device.hardened === 0 && device.relock === 0)
     .slice(0, OTHERS_SIZE);
-
-  return {
+  const base = {
     hardened,
     relockOnly,
     rest,
     restTotal: Math.max(0, total - hardened.length - relockOnly.length),
     total,
   };
+
+  if (view === "all") {
+    return {
+      ...base,
+      view,
+      shortlist: [] as ShortlistEntry[],
+      alternatives: [] as ShortlistEntry[],
+      hardenedTotal: hardened.length,
+      relockTotal: relockOnly.length,
+    };
+  }
+
+  const shortlistDevices = hardened.slice(0, SHORTLIST_SIZE);
+  // One alternative per brand, and preferably a brand the shortlist does not
+  // already cover, so the choice is not six more Pixels.
+  const alternativeDevices: SupportRankingDevice[] = [];
+  const seenVendors = new Set<string>();
+  const shortlistVendors = new Set(
+    shortlistDevices.map((device) => device.vendor),
+  );
+  for (const device of relockOnly) {
+    if (shortlistVendors.has(device.vendor) || seenVendors.has(device.vendor)) {
+      continue;
+    }
+    seenVendors.add(device.vendor);
+    alternativeDevices.push(device);
+    if (alternativeDevices.length === ALTERNATIVE_SIZE) break;
+  }
+  // Fewer than three other brands: fill from the remaining relock devices.
+  for (const device of relockOnly) {
+    if (alternativeDevices.length === ALTERNATIVE_SIZE) break;
+    if (seenVendors.has(device.vendor)) continue;
+    seenVendors.add(device.vendor);
+    alternativeDevices.push(device);
+  }
+
+  const details = await Promise.all(
+    [...shortlistDevices, ...alternativeDevices].map((device) =>
+      fetchDevice(device.vendor, device.codename),
+    ),
+  );
+  const byKey = new Map(
+    details.map((detail) => [`${detail.vendor}/${detail.codename}`, detail]),
+  );
+  const entry = (device: SupportRankingDevice): ShortlistEntry => ({
+    device,
+    roms: evidenceRoms(byKey.get(`${device.vendor}/${device.codename}`)),
+  });
+
+  return {
+    ...base,
+    view,
+    shortlist: shortlistDevices.map(entry),
+    alternatives: alternativeDevices.map(entry),
+    hardenedTotal: hardened.length,
+    relockTotal: relockOnly.length,
+  };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
   if (error || !loaderData) return errorMeta();
-  const { hardened, relockOnly, rest } = loaderData;
-  const listed = [...hardened, ...relockOnly, ...rest];
+  const { view, hardened, relockOnly, rest, shortlist, alternatives } =
+    loaderData;
+  const listed =
+    view === "all"
+      ? [...hardened, ...relockOnly, ...rest]
+      : [...shortlist, ...alternatives].map((entry) => entry.device);
 
   return [
     ...pageMeta({
       title: "Devices with the most documented custom ROM support | unrom",
       description:
-        "Devices with a project that documents hardening come first, then devices with documented relocking but no hardened project; the rest follow by builds in the last 30 and 90 days. Support facts, not a phone review: price, hardware and availability are not covered.",
+        view === "all"
+          ? "Every device with a current custom ROM build, ordered by documented support: hardening, then relocking, then recent builds. Support facts, not a phone review: price, hardware and availability are not covered."
+          : "A shortlist of devices with the strongest documented custom ROM support: current builds, active projects, documented hardening and relocking. Support facts, not a phone review: price, hardware and availability are not covered.",
       path: "/choose-device",
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
+    ...(view === "all" ? [{ name: "robots", content: "noindex" }] : []),
     ...(listed.length > 0
       ? [
           {
@@ -313,8 +420,18 @@ function SectionHeading({
 }
 
 export default function ChooseDeviceRoute() {
-  const { hardened, relockOnly, rest, restTotal, total } =
-    useLoaderData<typeof loader>();
+  const {
+    view,
+    hardened,
+    relockOnly,
+    rest,
+    restTotal,
+    total,
+    shortlist,
+    alternatives,
+    hardenedTotal,
+    relockTotal,
+  } = useLoaderData<typeof loader>();
 
   return (
     <div className="flex flex-col gap-8">
@@ -327,18 +444,225 @@ export default function ChooseDeviceRoute() {
 
       <PageHeader
         title="Most supported devices"
-        description="Devices with a project that documents hardening come first. The rest follow by builds in the last 30 and 90 days, then documented relocking. These are support facts from each project's own pages, not a phone review: price, hardware and availability are not covered."
+        description={
+          view === "all"
+            ? "Every device with a current build, ordered by documented support. This is the comparison behind the shortlist."
+            : "If you're choosing a phone to run custom ROMs, start here. These have the strongest documented support: current builds, several active projects, and projects that document hardening or relocking. Support facts only — no price, hardware or availability."
+        }
       />
 
-      <p
-        role="status"
-        aria-live="polite"
-        className="text-sm text-muted-foreground tabular-nums"
+      {view === "all" ? (
+        <RankingView
+          hardened={hardened}
+          relockOnly={relockOnly}
+          rest={rest}
+          restTotal={restTotal}
+          total={total}
+        />
+      ) : (
+        <ShortlistView
+          shortlist={shortlist}
+          alternatives={alternatives}
+          hardenedTotal={hardenedTotal}
+          relockTotal={relockTotal}
+        />
+      )}
+    </div>
+  );
+}
+
+function ShortlistView({
+  shortlist,
+  alternatives,
+  hardenedTotal,
+  relockTotal,
+}: {
+  shortlist: ShortlistEntry[];
+  alternatives: ShortlistEntry[];
+  hardenedTotal: number;
+  relockTotal: number;
+}) {
+  return (
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="shortlist" className="flex flex-col gap-3">
+        <SectionHeading
+          id="shortlist"
+          title="The shortlist"
+          description="Devices with a current project that documents security patches, exploit mitigations and relocking."
+          icon={<ShieldCheck className="size-5" aria-hidden="true" />}
+        />
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {shortlist.map((entry) => (
+            <ShortlistCard
+              key={`${entry.device.vendor}/${entry.device.codename}`}
+              entry={entry}
+            />
+          ))}
+        </ul>
+        {shortlist.length < hardenedTotal && (
+          <p className="text-sm text-muted-foreground">
+            Showing {formatNumber(shortlist.length)} of{" "}
+            {formatNumber(hardenedTotal)} devices with documented hardening.{" "}
+            <Link
+              to="/choose-device?view=all#hardened-support"
+              className="text-muted-foreground hover:text-foreground"
+            >
+              See all {formatNumber(hardenedTotal)}
+            </Link>
+            .
+          </p>
+        )}
+      </section>
+
+      {alternatives.length > 0 && (
+        <section aria-labelledby="alternatives" className="flex flex-col gap-3">
+          <SectionHeading
+            id="alternatives"
+            title="Also consider"
+            description="No current project documents the full hardening claim, but at least one documents relocking."
+            icon={<LockKeyhole className="size-5" aria-hidden="true" />}
+          />
+          <ul className="index-frame divide-y divide-border">
+            {alternatives.map((entry) => (
+              <AlternativeRow
+                key={`${entry.device.vendor}/${entry.device.codename}`}
+                entry={entry}
+              />
+            ))}
+          </ul>
+          {alternatives.length < relockTotal && (
+            <p className="text-sm text-muted-foreground">
+              Showing {formatNumber(alternatives.length)} of{" "}
+              {formatNumber(relockTotal)} devices with documented relocking.{" "}
+              <Link
+                to="/choose-device?view=all#relock-support"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                See all {formatNumber(relockTotal)}
+              </Link>
+              .
+            </p>
+          )}
+        </section>
+      )}
+
+      <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm text-muted-foreground">
+        <p>
+          Support facts only — no price, hardware or availability. Not a phone
+          review.
+        </p>
+        <Link
+          to="/choose-device?view=all"
+          className="text-muted-foreground hover:text-foreground"
+        >
+          Compare all devices by documented support
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function ShortlistCard({ entry }: { entry: ShortlistEntry }) {
+  const { device, roms } = entry;
+  return (
+    <li>
+      <Link
+        to={`/devices/${device.vendor}/${device.codename}`}
+        prefetch="intent"
+        className="group flex h-full flex-col gap-3 rounded-2xl border border-border bg-card p-5 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        {formatNumber(total)} {total === 1 ? "device" : "devices"} with a
-        current build · {formatNumber(hardened.length)} hardened ·{" "}
-        {formatNumber(relockOnly.length)} relock only
-      </p>
+        <span className="flex flex-col gap-0.5">
+          <span className="font-heading text-lg leading-tight font-extrabold tracking-[-0.02em]">
+            {brandedDeviceName(device)}
+          </span>
+          <span className="font-mono text-sm text-muted-foreground">
+            {device.codename}
+          </span>
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {formatNumber(device.updated90)} current{" "}
+          {device.updated90 === 1 ? "ROM" : "ROMs"}
+          {device.newestBuild && (
+            <> · newest build {formatDate(device.newestBuild)}</>
+          )}
+        </span>
+        {roms.length > 0 && (
+          <span className="flex flex-wrap gap-1.5">
+            {roms.map((rom) => (
+              <span
+                key={rom.id}
+                className="rounded-full bg-secondary px-2 py-0.5 text-sm text-muted-foreground"
+              >
+                {rom.name}
+              </span>
+            ))}
+          </span>
+        )}
+        <span className="mt-auto text-sm font-medium text-foreground">
+          See support and sources →
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function AlternativeRow({ entry }: { entry: ShortlistEntry }) {
+  const { device } = entry;
+  return (
+    <li>
+      <Link
+        to={`/devices/${device.vendor}/${device.codename}`}
+        prefetch="intent"
+        className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-4 outline-none hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-[14.5px] font-[650]">
+            {brandedDeviceName(device)}
+          </span>
+          <span className="font-mono text-sm text-muted-foreground">
+            {device.codename}
+          </span>
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {formatNumber(device.updated90)} current{" "}
+          {device.updated90 === 1 ? "ROM" : "ROMs"}
+          {device.newestBuild && (
+            <> · newest build {formatDate(device.newestBuild)}</>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+function RankingView({
+  hardened,
+  relockOnly,
+  rest,
+  restTotal,
+  total,
+}: {
+  hardened: SupportRankingDevice[];
+  relockOnly: SupportRankingDevice[];
+  rest: SupportRankingDevice[];
+  restTotal: number;
+  total: number;
+}) {
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm text-muted-foreground">
+        <p role="status" aria-live="polite" className="tabular-nums">
+          {formatNumber(total)} {total === 1 ? "device" : "devices"} with a
+          current build · {formatNumber(hardened.length)} hardened ·{" "}
+          {formatNumber(relockOnly.length)} relock only
+        </p>
+        <Link
+          to="/choose-device"
+          className="text-muted-foreground hover:text-foreground"
+        >
+          Back to the shortlist
+        </Link>
+      </div>
 
       {hardened.length === 0 && relockOnly.length === 0 && rest.length === 0 ? (
         <div className="index-frame px-6 py-16 text-center">

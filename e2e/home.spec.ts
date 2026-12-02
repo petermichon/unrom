@@ -26,7 +26,7 @@ test("the most supported path leads, then the device finder", async ({
       .getByRole("link", { name: "Most supported devices" }),
   ).toHaveAttribute("href", "/choose-device");
   await expect(
-    page.getByRole("link", { name: "See the full ranking" }),
+    page.getByRole("link", { name: "See the full shortlist" }),
   ).toHaveAttribute("href", "/choose-device");
   await expect(
     page.getByRole("link", { name: /All [\d,]+ brands/ }).first(),

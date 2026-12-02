@@ -495,7 +495,7 @@ function MostSupportedSection({
             className="group flex h-full min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <span className="text-[14.5px] font-[650]">
-              See the full ranking
+              See the full shortlist
             </span>
             <ArrowRight
               className="size-4 shrink-0 text-muted-foreground"

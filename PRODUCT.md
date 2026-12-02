@@ -20,9 +20,10 @@ They want a shortlist ordered by support.
 - **Entry:** the support ranking (`/choose-device`).
 - **Answer:** devices ordered by support facts — current builds, number of
   active projects, documented relocking and hardening.
-- "Best" means more current and more choice; never safer, better quality or
-  recommended. The ranking states its limits: no price, hardware or
-  availability.
+- "Best" means more documented support — current builds, active projects, and
+  the properties a project documents (hardening, relocking). It never claims a
+  device is safer, better quality or recommended. The ranking states its
+  limits: no price, hardware or availability.
 
 ## What is secondary
 

@@ -21,6 +21,7 @@ const PATHS = [
   "/device-groups/hardened",
   "/rom-compatibility",
   "/choose-device",
+  "/choose-device?view=all",
   "/methodology",
   "/install",
   "/devices",
