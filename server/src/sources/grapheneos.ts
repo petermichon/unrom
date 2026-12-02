@@ -102,16 +102,30 @@ export function parseReleaseNotes(html: string): Map<string, ReleaseNote> {
   return notes;
 }
 
+/**
+ * GrapheneOS restates the patch level only on releases that update it, so a
+ * later release's note omits it while the level still applies. Walk the notes
+ * at or before the build and take the last stated level; a freeze outranks it.
+ * A build with no note at all stays unknown rather than borrowing a level.
+ */
 function patchLevelFor(
-  note: ReleaseNote | undefined,
+  version: string | null,
+  notes: Map<string, ReleaseNote>,
+  ordered: ReleaseNote[],
   name: string | null,
 ): string | null {
-  if (!note) return null;
-  if (name) {
-    const frozen = note.frozen.find((entry) => entry.names.includes(name));
-    if (frozen) return frozen.date;
+  if (!version || !notes.has(version)) return null;
+  let level: string | null = null;
+  let frozen: string | null = null;
+  for (const note of ordered) {
+    if (note.version > version) break;
+    if (note.patchLevel) level = note.patchLevel;
+    if (name) {
+      const match = note.frozen.find((entry) => entry.names.includes(name));
+      if (match) frozen = match.date;
+    }
   }
-  return note.patchLevel;
+  return frozen ?? level;
 }
 
 export function parseGrapheneOS(raw: string): NormalizedRomDevice[] {
@@ -129,6 +143,9 @@ export function parseGrapheneOS(raw: string): NormalizedRomDevice[] {
     typeof snapshot.releases === "string"
       ? parseReleaseNotes(snapshot.releases)
       : new Map<string, ReleaseNote>();
+  const orderedNotes = [...notes.values()].sort((a, b) =>
+    a.version.localeCompare(b.version),
+  );
 
   const builds = new Map<string, { version: string; date: string }>();
   for (const build of Array.isArray(snapshot.builds) ? snapshot.builds : []) {
@@ -157,7 +174,9 @@ export function parseGrapheneOS(raw: string): NormalizedRomDevice[] {
       referenceUrl: REFERENCE,
       buildDate: build?.date ?? null,
       securityPatch: patchLevelFor(
-        build ? notes.get(build.version) : undefined,
+        build?.version ?? null,
+        notes,
+        orderedNotes,
         device.name,
       ),
     });

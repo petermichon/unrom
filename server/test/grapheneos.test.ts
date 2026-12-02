@@ -104,3 +104,33 @@ test("GrapheneOS pairs each device's version with its release note", () => {
   assert.equal(line("stallion")?.securityPatch, null);
   assert.equal(line("stallion")?.buildDate, "2026-11-18");
 });
+
+test("GrapheneOS carries a stated patch level past releases that omit it", () => {
+  const releases = `
+<article id=2026113000><h3><a href=#2026113000>2026113000</a></h3><p>Changes since the 2026111800 release:</p><ul><li>kernel: fix a regression</li></ul></article>
+<article id=2026111800><h3><a href=#2026111800>2026111800</a></h3><p>Changes since the 2026111300 release:</p><ul><li>full 2026-11-05 Pixel security patch level</li></ul></article>
+`;
+  const records = parseGrapheneOS(
+    JSON.stringify({
+      page: `
+<p>GrapheneOS has official production support for the following devices:</p>
+<ul>
+<li>Pixel 10a (stallion)</li>
+<li>Pixel 6a (bluejay)</li>
+</ul>`,
+      releases,
+      builds: [
+        { codename: "bluejay", version: "2026113000", date: "2026-11-30" },
+        { codename: "stallion", version: "2026999999", date: "2026-11-30" },
+      ],
+    }),
+  );
+
+  const line = (codename: string) =>
+    records.find((record) => record.codename === codename);
+  // The release note omits the level because nothing changed: the last stated
+  // level still applies to the build.
+  assert.equal(line("bluejay")?.securityPatch, "2026-11-05");
+  // A build the changelog does not cover is still unknown.
+  assert.equal(line("stallion")?.securityPatch, null);
+});

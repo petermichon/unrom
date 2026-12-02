@@ -152,6 +152,9 @@ const VENDOR_BY_CODENAME: Record<string, string> = {
   elish: "xiaomi",
   emerald: "teracube",
   ferrarri: "realme",
+  // The Google Pixel 4; Xiaomi's POCO M7 5G also ships as `flame`, but its
+  // rosters report the brand, so only the brand-less records inherit this.
+  flame: "google",
   gm8_sprout: "gm",
   gs290: "gigaset",
   gs6_venus: "gigaset",
