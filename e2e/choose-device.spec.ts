@@ -72,12 +72,14 @@ test("choose a device opens with the best-supported combinations", async ({
     page.getByRole("heading", { name: "Relock support", level: 2 }),
   ).toBeVisible();
 
-  const hardenedDevices = new Set(
-    hardened.map((option) => `${option.vendor}/${option.codename}`),
-  ).size;
-  const relockDevices = new Set(
-    relock.map((option) => `${option.vendor}/${option.codename}`),
-  ).size;
+  const key = (option: Option) => `${option.vendor}/${option.codename}`;
+  const hardenedKeys = new Set(hardened.map(key));
+  const hardenedDevices = hardenedKeys.size;
+  const hardenedDevicePairs = [...hardened, ...relock].filter((option) =>
+    hardenedKeys.has(key(option)),
+  ).length;
+  const relockOnly = relock.filter((option) => !hardenedKeys.has(key(option)));
+  const relockDevices = new Set(relockOnly.map(key)).size;
 
   const hardenedCards = page.locator(
     'section[aria-labelledby="hardened-pairs"] > ul > li',
@@ -86,7 +88,7 @@ test("choose a device opens with the best-supported combinations", async ({
   const hardenedPairs = page.locator(
     'section[aria-labelledby="hardened-pairs"] > ul > li ul > li',
   );
-  await expect(hardenedPairs).toHaveCount(hardened.length);
+  await expect(hardenedPairs).toHaveCount(hardenedDevicePairs);
   const relockCards = page.locator(
     'section[aria-labelledby="relock-pairs"] > ul > li',
   );
@@ -94,13 +96,18 @@ test("choose a device opens with the best-supported combinations", async ({
   const relockPairs = page.locator(
     'section[aria-labelledby="relock-pairs"] > ul > li ul > li',
   );
-  await expect(relockPairs).toHaveCount(relock.length);
+  await expect(relockPairs).toHaveCount(relockOnly.length);
 
   const first = hardenedCards.first();
-  await expect(first).toContainText(top.romName);
-  await expect(first).toContainText(top.codename);
+  await expect(first).toContainText(top.name ?? "");
   await expect(
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
+  ).toBeVisible();
+  // The uniform hardened facts are stated once above the cards.
+  await expect(
+    page.getByText(
+      new RegExp(`${top.romName} is the only project in our data`),
+    ),
   ).toBeVisible();
   await expect(
     first.locator(
