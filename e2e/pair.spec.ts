@@ -17,7 +17,12 @@ test("an indexable pair page states its facts and sources", async ({
   );
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 
-  await expect(page.getByText("18 Nov 2026")).toBeVisible();
+  // The date follows the refreshed snapshot, so assert the fact is stated
+  // rather than pinning the current build date.
+  await expect(page.locator("time[datetime]").first()).toHaveAttribute(
+    "datetime",
+    /^\d{4}-\d{2}-\d{2}$/,
+  );
   await expect(
     page.getByRole("link", { name: "Project statement" }),
   ).toHaveAttribute("href", /grapheneos\.org/);
