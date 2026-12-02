@@ -1,8 +1,8 @@
 import {
   DIRECTORY_PAGE_SIZE,
   fetchBrands,
-  fetchCurrentSupportDevices,
   fetchDevicesPage,
+  fetchSupportRanking,
   fetchSummary,
 } from "@/lib/data";
 
@@ -55,5 +55,6 @@ export const NAV_PRELOADS: Record<string, () => Promise<unknown>> = {
         offset: 0,
       }),
     ]),
-  "/choose-device": () => fetchCurrentSupportDevices({ limit: 50 }),
+  // Match the route's fetch so intent-prefetch warms the same cache entry.
+  "/choose-device": () => fetchSupportRanking({ limit: 50 }),
 };

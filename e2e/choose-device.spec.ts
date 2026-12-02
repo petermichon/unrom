@@ -1,73 +1,105 @@
 import { expect, test } from "@playwright/test";
 
-test("choose a device ranks devices by current support", async ({
+interface RankedDevice {
+  vendor: string;
+  codename: string;
+  name: string | null;
+  updated30: number;
+  updated90: number;
+  hardened: number;
+  relock: number;
+}
+
+test("choose a device opens with the documented-support ranking", async ({
   page,
   request,
 }) => {
   const ranked = (await (
-    await request.get("/api/devices/current-support?limit=3")
-  ).json()) as Array<{
-    vendor: string;
-    codename: string;
-    romCount: number;
-  }>;
+    await request.get("/api/devices/support-ranking?limit=3")
+  ).json()) as RankedDevice[];
   expect(ranked.length).toBeGreaterThan(0);
+  const top = ranked[0];
 
   await page.goto("/choose-device");
 
   await expect(
     page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
-  const first = page.locator("main ol > li").first();
-  await expect(first).toContainText(String(ranked[0].romCount));
+
   await expect(
-    first.locator(
-      `a[href="/devices/${ranked[0].vendor}/${ranked[0].codename}"]`,
-    ),
+    page.getByRole("columnheader", { name: "Hardened", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Relock", exact: true }),
   ).toBeVisible();
 
-  // The ranking is a shortlist; the full filtered directory is one click away.
+  const first = page.locator("main table tbody tr").first();
+  await expect(first).toContainText(top.name ?? top.codename);
   await expect(
-    page
-      .getByRole("link", { name: "See every device with current support" })
-      .first(),
+    first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
+  ).toBeVisible();
+
+  await expect(
+    page.getByRole("link", { name: "See every device with current support" }),
   ).toHaveAttribute("href", "/devices?updated=1");
 });
 
-test("the ranking page is honest about what it covers", async ({ page }) => {
+test("the table labels its facts and does not read zero as absence", async ({
+  page,
+}) => {
   await page.goto("/choose-device");
 
   await expect(page.getByText(/not a phone review/i)).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Relock support", exact: true }),
-  ).toHaveAttribute("href", "/choose-device?filter=relock");
+    page.getByText(/a zero or dash means no current project documents it/i),
+  ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Hardened", exact: true }),
-  ).toHaveAttribute("href", "/choose-device?filter=hardened");
+    page.getByText(/ordered by documented hardening, then builds/i),
+  ).toBeVisible();
 });
 
-test("the ranking paginates and keeps the rank", async ({ page }) => {
-  await page.goto("/choose-device");
+test("stale page and filter parameters return to the clean ranking", async ({
+  page,
+}) => {
+  await page.goto("/choose-device?page=2");
+  await expect(page).toHaveURL(/\/choose-device$/);
 
-  await page.getByRole("link", { name: "Next", exact: true }).click();
-  await expect(page).toHaveURL(/page=2/);
-  await expect(page.getByRole("status").first()).toContainText("51–100");
-  await expect(page.locator("main ol > li").first()).toContainText("51");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    "noindex",
-  );
-});
-
-test("the support filters narrow the ranking", async ({ page }) => {
   await page.goto("/choose-device?filter=hardened");
-
-  await expect(page.getByRole("status").first()).toContainText("19 devices");
+  await expect(page).toHaveURL(/\/choose-device$/);
   await expect(
-    page.getByRole("link", { name: "Hardened", exact: true }),
-  ).toHaveAttribute("aria-current", "page");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-    "content",
-    "noindex",
+    page.getByRole("heading", { name: "Most supported devices", level: 1 }),
+  ).toBeVisible();
+});
+
+test("the API orders by hardened, then recency, then relock", async ({
+  request,
+}) => {
+  const ranked = (await (
+    await request.get("/api/devices/support-ranking?limit=200")
+  ).json()) as RankedDevice[];
+  expect(ranked.length).toBeGreaterThan(1);
+
+  const firstWithoutHardening = ranked.findIndex(
+    (device) => device.hardened === 0,
   );
+  if (firstWithoutHardening > 0) {
+    for (const device of ranked.slice(0, firstWithoutHardening)) {
+      expect(device.hardened).toBeGreaterThan(0);
+    }
+  }
+
+  // Strict lexicographic order: each key only breaks the previous key's tie.
+  const keys = ["hardened", "updated30", "updated90", "relock"] as const;
+  for (let index = 1; index < ranked.length; index += 1) {
+    const before = ranked[index - 1];
+    const after = ranked[index];
+    for (const key of keys) {
+      if (before[key] > after[key]) break;
+      if (before[key] < after[key]) {
+        throw new Error(
+          `${key} out of order at ${index}: ${before[key]} < ${after[key]}`,
+        );
+      }
+    }
+  }
 });

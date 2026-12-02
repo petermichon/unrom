@@ -776,6 +776,61 @@ const currentSupportDeviceSchema = {
   },
 };
 
+const supportRankingDeviceSchema = {
+  type: "object",
+  required: [
+    "vendor",
+    "vendorName",
+    "codename",
+    "name",
+    "updated30",
+    "updated90",
+    "hardened",
+    "relock",
+    "latestPatch",
+    "newestBuild",
+  ],
+  properties: {
+    vendor: { type: "string" },
+    vendorName: { type: "string" },
+    codename: { type: "string" },
+    name: { ...nullableString, description: "Primary marketing name." },
+    updated30: {
+      type: "integer",
+      minimum: 0,
+      description: "Distinct active projects with a build in the last 30 days.",
+    },
+    updated90: {
+      type: "integer",
+      minimum: 0,
+      description: "Distinct active projects with a build in the last 90 days.",
+    },
+    hardened: {
+      type: "integer",
+      minimum: 0,
+      description:
+        "Current projects that document hardening and relocking for the device.",
+    },
+    relock: {
+      type: "integer",
+      minimum: 0,
+      description:
+        "Current projects that document relocking after installation.",
+    },
+    latestPatch: {
+      ...nullableString,
+      format: "date",
+      description:
+        "Newest security patch level the current projects report, if any.",
+    },
+    newestBuild: {
+      ...nullableString,
+      format: "date",
+      description: "Newest build date the current projects report.",
+    },
+  },
+};
+
 const recentBuildSchema = {
   type: "object",
   required: [
@@ -1171,6 +1226,41 @@ export const openapi = {
         },
       },
     },
+    "/api/devices/support-ranking": {
+      get: {
+        tags: ["devices"],
+        summary: "Devices ordered by documented support",
+        description:
+          "Ordered by documented hardening, then builds in the last 30 " +
+          "and 90 days, then documented relocking. Counts are distinct " +
+          "active projects with a build in the last 90 days; a zero means " +
+          "no current project documents that fact, not that it is absent. " +
+          "`limit` defaults to 20 (max 200); the total is in " +
+          "`x-total-count`.",
+        operationId: "listSupportRankingDevices",
+        parameters: [
+          {
+            name: "limit",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 1, maximum: 200, default: 20 },
+          },
+          {
+            name: "offset",
+            in: "query",
+            required: false,
+            schema: { type: "integer", minimum: 0 },
+          },
+        ],
+        responses: {
+          200: jsonResponse({
+            type: "array",
+            items: { $ref: "#/components/schemas/SupportRankingDevice" },
+          }),
+          400: badRequest,
+        },
+      },
+    },
     "/api/registry": {
       get: {
         tags: ["registry"],
@@ -1372,6 +1462,7 @@ export const openapi = {
       Summary: summarySchema,
       RecentBuild: recentBuildSchema,
       CurrentSupportDevice: currentSupportDeviceSchema,
+      SupportRankingDevice: supportRankingDeviceSchema,
       SearchResponse: searchResponseSchema,
       DeviceDetail: deviceDetailSchema,
       BootloaderPolicy: bootloaderPolicySchema,

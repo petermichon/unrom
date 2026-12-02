@@ -285,6 +285,31 @@ export interface CurrentSupportDevice {
 }
 
 /**
+ * A device ordered by the support each project documents for itself, not by
+ * the raw number of projects. Counts are distinct active projects with a build
+ * in the last 90 days; `updated30` narrows that to the last 30 days.
+ * `latestPatch` is the newest security patch level any current project reports.
+ */
+export interface SupportRankingDevice {
+  vendor: string;
+  vendorName: string;
+  codename: string;
+  name: string | null;
+  /** Distinct active projects with a build in the last 30 days. */
+  updated30: number;
+  /** Distinct active projects with a build in the last 90 days. */
+  updated90: number;
+  /** Current projects that document hardening and relocking. */
+  hardened: number;
+  /** Current projects that document relocking. */
+  relock: number;
+  /** Newest security patch level the current projects report, if any. */
+  latestPatch: string | null;
+  /** Newest build date the current projects report. */
+  newestBuild: string | null;
+}
+
+/**
  * One device's newest build, for the home page's freshness list. One row per
  * device: when several projects report the same newest date, the first ROM by
  * name carries it.

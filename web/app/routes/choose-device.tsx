@@ -1,12 +1,15 @@
-import { Link, useLoaderData } from "react-router";
+import {
+  CalendarClock,
+  CalendarRange,
+  Clock,
+  FileCheck2,
+  LockKeyhole,
+  ShieldCheck,
+} from "lucide-react";
+import { Link, redirect, useLoaderData } from "react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
-import {
-  DirectoryPager,
-  FilterGroup,
-  FilterToggle,
-} from "@/components/directory";
-import { fetchCurrentSupportDevices } from "@/lib/data";
+import { fetchSupportRanking } from "@/lib/data";
 import { brandedDeviceName } from "@/lib/devices";
 import {
   errorMeta,
@@ -18,74 +21,38 @@ import {
 import { formatNumber } from "@/lib/utils";
 import type { Route } from "./+types/choose-device";
 
+/** The ranking is a shortlist of the top, not a directory of every device. */
 const PAGE_SIZE = 50;
 
-type SupportFilter = "all" | "relock" | "hardened";
-
-interface Filters {
-  filter: SupportFilter;
-  page: number;
-}
-
-function parseFilters(request: URL): Filters {
-  const filterRaw = request.searchParams.get("filter");
-  return {
-    filter:
-      filterRaw === "relock" || filterRaw === "hardened" ? filterRaw : "all",
-    page: Math.max(
-      1,
-      Math.trunc(Number(request.searchParams.get("page")) || 1),
-    ),
-  };
-}
-
-function pageHref(filters: Filters, overrides: Partial<Filters> = {}): string {
-  const next = { ...filters, ...overrides };
-  const params = new URLSearchParams();
-  if (next.filter !== "all") params.set("filter", next.filter);
-  if (next.page > 1) params.set("page", String(next.page));
-  const search = params.toString();
-  return search ? `/choose-device?${search}` : "/choose-device";
-}
-
 async function load(request: URL) {
-  const filters = parseFilters(request);
-  const { devices, total } = await fetchCurrentSupportDevices({
-    limit: PAGE_SIZE,
-    offset: (filters.page - 1) * PAGE_SIZE,
-    relock: filters.filter === "relock" ? "supported" : undefined,
-    hardened: filters.filter === "hardened" ? true : undefined,
-  });
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  if (filters.page > pages) throw new Response("Not found", { status: 404 });
+  // The old page paginated and filtered; both are now columns in the table.
+  // Send stale parameters to the clean URL instead of rendering a duplicate.
+  if (request.searchParams.has("page") || request.searchParams.has("filter")) {
+    throw redirect("/choose-device");
+  }
 
-  return {
-    filters,
-    devices,
-    total,
-    pages,
-    isIndexable: filters.page === 1 && filters.filter === "all",
-  };
+  const { devices, total } = await fetchSupportRanking({ limit: PAGE_SIZE });
+
+  return { devices, total };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
   if (error || !loaderData) return errorMeta();
-  const { devices, isIndexable } = loaderData;
+  const { devices } = loaderData;
 
   return [
     ...pageMeta({
-      title: "Devices with the most current custom ROM support | unrom",
+      title: "Devices with the most documented custom ROM support | unrom",
       description:
-        "Devices ranked by how many projects still publish a build in the last 90 days. Support facts, not a phone review: no price, hardware or availability.",
+        "Devices ordered by the support each project documents: hardening first, then builds in the last 30 and 90 days, then relocking. Support facts, not a phone review: price, hardware and availability are not covered.",
       path: "/choose-device",
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
-    ...(isIndexable ? [] : [{ name: "robots", content: "noindex" }]),
     ...(devices.length > 0
       ? [
           {
             "script:ld+json": itemListLd(
-              "Devices with current custom ROM support",
+              "Devices with documented custom ROM support",
               devices.map((device) => ({
                 name: device.name ?? device.codename,
                 path: `/devices/${device.vendor}/${device.codename}`,
@@ -105,10 +72,42 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   return load(new URL(request.url));
 }
 
+/** A count that reads as a fact: zero is muted, not a warning. */
+function Count({ value }: { value: number }) {
+  return (
+    <span
+      className={
+        value === 0
+          ? "font-mono text-xs text-muted-foreground tabular-nums"
+          : "font-mono text-[13px] tabular-nums"
+      }
+    >
+      {formatNumber(value)}
+    </span>
+  );
+}
+
+/** A date the current projects report, or a dash when none does. */
+function DateCell({ value }: { value: string | null }) {
+  if (!value) {
+    return (
+      <span
+        className="font-mono text-xs text-muted-foreground"
+        aria-label="none reported"
+      >
+        —
+      </span>
+    );
+  }
+  return (
+    <time dateTime={value} className="font-mono text-xs tabular-nums">
+      {value}
+    </time>
+  );
+}
+
 export default function ChooseDeviceRoute() {
-  const { filters, devices, total, pages } = useLoaderData<typeof loader>();
-  const first = total === 0 ? 0 : (filters.page - 1) * PAGE_SIZE + 1;
-  const last = total === 0 ? 0 : first + devices.length - 1;
+  const { devices, total } = useLoaderData<typeof loader>();
 
   return (
     <div className="flex flex-col gap-6">
@@ -121,53 +120,17 @@ export default function ChooseDeviceRoute() {
 
       <PageHeader
         title="Most supported devices"
-        description="Ranked by how many active projects still publish a build in the last 90 days. These are support facts, not a phone review: price, hardware and availability are not covered."
+        description="Ordered by the support each project documents: hardening first, then builds in the last 30 and 90 days, then relocking. These are support facts from each project's own pages, not a phone review: price, hardware and availability are not covered."
       />
 
-      <p className="text-sm text-muted-foreground">
-        <Link to="/devices?updated=1" className="hover:text-foreground">
-          See every device with current support
-        </Link>{" "}
-        in the full directory.
-      </p>
-
-      <FilterGroup label="Filter">
-        <FilterToggle
-          href={pageHref(filters, { filter: "all", page: 1 })}
-          active={filters.filter === "all"}
-          label="All"
-        />
-        <FilterToggle
-          href={pageHref(filters, { filter: "relock", page: 1 })}
-          active={filters.filter === "relock"}
-          label="Relock support"
-          hint="A ROM documents locking the bootloader again"
-        />
-        <FilterToggle
-          href={pageHref(filters, { filter: "hardened", page: 1 })}
-          active={filters.filter === "hardened"}
-          label="Hardened"
-          hint="A ROM documents security updates and exploit protections"
-        />
-      </FilterGroup>
-
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <p
-          role="status"
-          aria-live="polite"
-          className="text-sm text-muted-foreground tabular-nums"
-        >
-          {formatNumber(total)} {total === 1 ? "device" : "devices"}
-          {total > 0 && (
-            <>
-              {" "}
-              · showing {formatNumber(first)}–{formatNumber(last)}
-            </>
-          )}
+      <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm text-muted-foreground">
+        <p role="status" aria-live="polite" className="tabular-nums">
+          {formatNumber(total)} {total === 1 ? "device" : "devices"} with a
+          current build
         </p>
-        {pages > 1 && (
-          <p className="text-sm text-muted-foreground">
-            Page {formatNumber(filters.page)} of {formatNumber(pages)}
+        {devices.length < total && (
+          <p className="tabular-nums">
+            Top {formatNumber(devices.length)} shown
           </p>
         )}
       </div>
@@ -176,52 +139,175 @@ export default function ChooseDeviceRoute() {
         <div className="index-frame px-6 py-16 text-center">
           <p className="font-heading text-lg font-bold">No devices match</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            No device with that support property has a current build right now.
+            No device has a current build right now.
           </p>
         </div>
       ) : (
-        <div className="index-frame">
-          <div className="flex items-center gap-4 bg-secondary/45 px-5 py-3 text-[10.5px] font-[650] tracking-[0.1em] text-muted-foreground uppercase">
-            <span className="w-8 text-right">#</span>
-            <span className="flex-1">Device</span>
-            <span className="text-right">Current ROMs</span>
-          </div>
-          <ol className="divide-y divide-border">
-            {devices.map((device, index) => (
-              <li
-                key={`${device.vendor}/${device.codename}`}
-                className="flex items-baseline gap-4 px-5 py-3"
-              >
-                <span className="w-8 shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
-                  {formatNumber((filters.page - 1) * PAGE_SIZE + index + 1)}
-                </span>
-                <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
-                  <Link
-                    to={`/devices/${device.vendor}/${device.codename}`}
-                    prefetch="intent"
-                    className="truncate text-[14.5px] font-[650] hover:underline"
+        <>
+          <div className="index-frame overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <caption className="sr-only">
+                Devices ordered by documented hardening, then recent builds,
+                then relocking
+              </caption>
+              <thead>
+                <tr className="border-b border-border bg-secondary/45 text-[10.5px] font-[650] tracking-[0.1em] text-muted-foreground uppercase">
+                  <th scope="col" className="px-4 py-3 sm:px-5">
+                    Device
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-right sm:px-3"
+                    title="Current projects that document security patches, exploit mitigations and relocking"
                   >
-                    {brandedDeviceName(device)}
-                  </Link>
-                  <span className="truncate font-mono text-xs text-muted-foreground">
-                    ({device.codename})
-                  </span>
-                </span>
-                <span className="shrink-0 font-mono text-[14px] text-muted-foreground tabular-nums">
-                  <span className="sr-only">Current ROMs: </span>
-                  {formatNumber(device.romCount)}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
+                    <span className="inline-flex items-center gap-1">
+                      <ShieldCheck
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Hardened
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-right sm:px-3"
+                    title="Current projects with a build in the last 30 days"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarClock
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      30d
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-2 py-3 text-right sm:table-cell sm:px-3"
+                    title="Current projects with a build in the last 90 days"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <CalendarRange
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      90d
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-2 py-3 text-right sm:px-3"
+                    title="Current projects that document relocking after installation"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <LockKeyhole
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Relock
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-5 py-3 text-right lg:table-cell"
+                    title="Newest security patch level a current project reports"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <FileCheck2
+                        className="size-3.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      Patch
+                    </span>
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-5 py-3 text-right lg:table-cell"
+                    title="Newest build date a current project reports"
+                  >
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+                      Newest
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {devices.map((device) => (
+                  <tr
+                    key={`${device.vendor}/${device.codename}`}
+                    className="border-b border-border last:border-0"
+                  >
+                    <td className="px-4 py-3 sm:px-5">
+                      <Link
+                        to={`/devices/${device.vendor}/${device.codename}`}
+                        prefetch="intent"
+                        className="text-[14.5px] font-[650] hover:underline"
+                      >
+                        {brandedDeviceName(device)}
+                      </Link>{" "}
+                      <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+                        ({device.codename})
+                      </span>
+                    </td>
+                    <td className="px-2 py-3 text-right sm:px-3">
+                      <Count value={device.hardened} />
+                    </td>
+                    <td className="px-2 py-3 text-right sm:px-3">
+                      <Count value={device.updated30} />
+                    </td>
+                    <td className="hidden px-2 py-3 text-right sm:table-cell sm:px-3">
+                      <Count value={device.updated90} />
+                    </td>
+                    <td className="px-2 py-3 text-right sm:px-3">
+                      <Count value={device.relock} />
+                    </td>
+                    <td className="hidden px-5 py-3 text-right lg:table-cell">
+                      <DateCell value={device.latestPatch} />
+                    </td>
+                    <td className="hidden px-5 py-3 text-right lg:table-cell">
+                      <DateCell value={device.newestBuild} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-      <DirectoryPager
-        page={filters.page}
-        pages={pages}
-        hrefForPage={(page) => pageHref(filters, { page })}
-      />
+          <div className="flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground">
+            <p>
+              <strong className="font-semibold text-foreground">
+                Hardened
+              </strong>{" "}
+              counts current projects that document security patches, exploit
+              mitigations and relocking.{" "}
+              <strong className="font-semibold text-foreground">
+                30d / 90d
+              </strong>{" "}
+              count current projects with a build in the last 30 or 90 days.{" "}
+              <strong className="font-semibold text-foreground">Relock</strong>{" "}
+              counts current projects that document relocking.{" "}
+              <strong className="font-semibold text-foreground">Patch</strong>{" "}
+              and{" "}
+              <strong className="font-semibold text-foreground">Newest</strong>{" "}
+              are the newest dates a current project reports. A zero or dash
+              means no current project documents it in our data, not that the
+              property is absent.
+            </p>
+            <p>
+              Ordered by documented hardening, then builds in the last 30 days,
+              then 90 days, then documented relocking.{" "}
+              <Link
+                to="/devices?updated=1"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                See every device with current support
+              </Link>
+              .
+            </p>
+          </div>
+        </>
+      )}
     </div>
   );
 }

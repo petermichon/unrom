@@ -45,9 +45,12 @@ Two consequences, because they are the ones that come up:
 - A project that publishes source gets that recorded even if it copies other
   code, and one that does not gets "no public source" as a fact, not as an
   accusation.
-- Nothing ranks projects by quality or safety. Counts describe coverage,
-  `status` describes whether builds still ship, and both come from the
-  projects' own data.
+- Nothing ranks projects by unrom's own assessment of quality or safety. A
+  ranking may order devices by counts of documented, sourced facts (current
+  builds, documented hardening, documented relocking), because the fact belongs
+  to the project; a zero means no project documents it. Counts describe
+  coverage, `status` describes whether builds still ship, and both come from
+  the projects' own data.
 
 ## Product priority
 

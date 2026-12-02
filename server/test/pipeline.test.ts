@@ -976,6 +976,89 @@ test("the updated filter keeps devices with a recent build", () => {
   }
 });
 
+test("the support ranking puts one hardened project above volume", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+  const daysAgo = (days: number) => {
+    const date = new Date();
+    date.setUTCDate(date.getUTCDate() - days);
+    return date.toISOString().slice(0, 10);
+  };
+
+  try {
+    buildDatabase(
+      [
+        // One hardened project, one other current project.
+        buildRecord({
+          romId: "grapheneos",
+          romName: "GrapheneOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+          buildDate: daysAgo(5),
+          securityPatch: daysAgo(5),
+        }),
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+          buildDate: daysAgo(10),
+        }),
+        // Two current projects, no hardening.
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "caiman",
+          name: "Pixel 9 Pro",
+          brand: "Google",
+          buildDate: daysAgo(3),
+        }),
+        buildRecord({
+          romId: "calyxos",
+          romName: "CalyxOS",
+          codename: "caiman",
+          name: "Pixel 9 Pro",
+          brand: "Google",
+          buildDate: daysAgo(4),
+        }),
+        // One current project, but outside the 30-day window.
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "bluejay",
+          name: "Pixel 6a",
+          brand: "Google",
+          buildDate: daysAgo(60),
+        }),
+      ],
+      dbPath,
+    );
+    const api = createApi(dbPath);
+
+    const ranking = api.listSupportRankingDevices({ limit: 10 });
+    assert.deepEqual(
+      ranking.map((device) => device.codename),
+      ["tokay", "caiman", "bluejay"],
+    );
+    assert.equal(ranking[0].hardened, 1);
+    assert.equal(ranking[0].updated30, 2);
+    assert.equal(ranking[0].updated90, 2);
+    // A single hardened project outranks two current projects.
+    assert.equal(ranking[1].hardened, 0);
+    assert.equal(ranking[1].updated30, 2);
+    // A current-but-not-recent build still ranks below a recent one.
+    assert.equal(ranking[2].updated30, 0);
+    assert.equal(ranking[2].updated90, 1);
+    assert.equal(api.countSupportRankingDevices(), 3);
+
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("a device-scoped relock statement beats the ROM-wide one", () => {
   const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
   const dbPath = join(dir, "unrom.sqlite");

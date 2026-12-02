@@ -27,6 +27,7 @@ import type {
   RomSummary,
   RomSupport,
   SearchResponse,
+  SupportRankingDevice,
   Summary,
   ReferenceKind,
   VendorSupport,
@@ -1356,6 +1357,112 @@ export function createApi(dbPath: string) {
   }
 
   /**
+   * Devices ordered by documented support facts: hardening first, then build
+   * recency, then relocking. A project only supplies a fact when it publishes
+   * it; a zero means none of the device's current projects documents it.
+   */
+  function supportRankingWhere() {
+    return and(
+      eq(roms.status, "active"),
+      sql`${romDevices.buildDate} >= date('now', '-90 days')`,
+    );
+  }
+
+  function hardenedProjectFilter() {
+    const romIds = Object.keys(HARDENED_ROMS);
+    return romIds.length > 0
+      ? sql`${romDevices.romId} in (${sql.join(
+          romIds.map((id) => sql`${id}`),
+          sql`, `,
+        )})`
+      : sql`0`;
+  }
+
+  function listSupportRankingDevices(
+    options: {
+      limit?: number;
+      offset?: number;
+    } = {},
+  ): SupportRankingDevice[] {
+    const limit = Math.min(Math.max(1, Math.trunc(options.limit ?? 20)), 200);
+    const offset = Math.max(0, Math.trunc(options.offset ?? 0));
+    const hardened = hardenedProjectFilter();
+    const updated30 = sql<number>`count(distinct case when ${romDevices.buildDate} >= date('now', '-30 days') then ${romDevices.romId} end)`;
+    const updated90 = sql<number>`count(distinct ${romDevices.romId})`;
+    const hardenedCount = sql<number>`count(distinct case when ${hardened} and ${romDevices.relockStatus} = 'supported' then ${romDevices.romId} end)`;
+    const relock = sql<number>`count(distinct case when ${romDevices.relockStatus} = 'supported' then ${romDevices.romId} end)`;
+    const latestPatch = sql<string | null>`max(${romDevices.securityPatch})`;
+    const newestBuild = sql<string | null>`max(${romDevices.buildDate})`;
+    const rows = db
+      .select({
+        vendor: devices.vendor,
+        codename: devices.codename,
+        name: devices.name,
+        updated30,
+        updated90,
+        hardened: hardenedCount,
+        relock,
+        latestPatch,
+        newestBuild,
+      })
+      .from(devices)
+      .innerJoin(
+        romDevices,
+        and(
+          eq(romDevices.vendor, devices.vendor),
+          eq(romDevices.codename, devices.codename),
+        ),
+      )
+      .innerJoin(roms, eq(roms.id, romDevices.romId))
+      .where(supportRankingWhere())
+      .groupBy(devices.vendor, devices.codename, devices.name)
+      .orderBy(
+        desc(hardenedCount),
+        desc(updated30),
+        desc(updated90),
+        desc(relock),
+        desc(latestPatch),
+        desc(newestBuild),
+        asc(sql`lower(coalesce(${devices.name}, ${devices.codename}))`),
+      )
+      .limit(limit)
+      .offset(offset)
+      .all();
+
+    return rows.map((row) => ({
+      vendor: row.vendor,
+      vendorName: vendorName(row.vendor),
+      codename: row.codename,
+      name: row.name,
+      updated30: Number(row.updated30),
+      updated90: Number(row.updated90),
+      hardened: Number(row.hardened),
+      relock: Number(row.relock),
+      latestPatch: row.latestPatch,
+      newestBuild: row.newestBuild,
+    }));
+  }
+
+  function countSupportRankingDevices(): number {
+    const row = db
+      .select({
+        count: sql<number>`count(distinct ${devices.vendor} || char(0) || ${devices.codename})`,
+      })
+      .from(devices)
+      .innerJoin(
+        romDevices,
+        and(
+          eq(romDevices.vendor, devices.vendor),
+          eq(romDevices.codename, devices.codename),
+        ),
+      )
+      .innerJoin(roms, eq(roms.id, romDevices.romId))
+      .where(supportRankingWhere())
+      .get();
+    return Number(row?.count ?? 0);
+  }
+
+  /**
    * One row per device with the newest build date any project reports for it.
    * The home page uses it as the freshness signal: a static support list cannot
    * answer "is this still maintained?".
@@ -1676,6 +1783,8 @@ export function createApi(dbPath: string) {
     listRecentBuilds,
     listCurrentSupportDevices,
     countCurrentSupportDevices,
+    listSupportRankingDevices,
+    countSupportRankingDevices,
     listOptionsPage,
     search,
     listMappings,

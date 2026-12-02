@@ -40,8 +40,10 @@ and are revisited when measurements are available.
 - **The device page is the canonical answer for job 1.** The compatibility
   explorer (`/rom-compatibility`) is a cross-device view, not the primary
   answer to either job.
-- **Rankings describe coverage and freshness.** They never rank quality or
-  safety; see the neutrality rule in [`AGENTS.md`](./AGENTS.md).
+- **Rankings describe documented support facts** — coverage, freshness, and the
+  properties a project documents for itself. They never judge a project's
+  quality or a device's safety; see the neutrality rule in
+  [`AGENTS.md`](./AGENTS.md).
 - **Deployed URLs stay.** Navigation and labels may change, but an existing
   URL is kept, or redirected deliberately for SEO. It is not removed as
   cleanup.

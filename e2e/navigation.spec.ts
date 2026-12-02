@@ -176,7 +176,7 @@ test("most supported opens the support ranking", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
-  await expect(page.locator("main ol > li").first()).toBeVisible();
+  await expect(page.locator("main table tbody tr").first()).toBeVisible();
 });
 
 test("the mega menu opens when the API is unreachable", async ({ page }) => {

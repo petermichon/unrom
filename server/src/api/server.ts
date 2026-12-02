@@ -202,6 +202,29 @@ app.get("/api/devices/current-support", (c) => {
   return c.json(api.listCurrentSupportDevices(query));
 });
 
+// Devices ordered by documented support, not by the raw project count.
+app.get("/api/devices/support-ranking", (c) => {
+  const parse = (name: string): number | undefined => {
+    const raw = c.req.query(name);
+    if (raw === undefined) return undefined;
+    const value = Number(raw);
+    return Number.isInteger(value) ? value : Number.NaN;
+  };
+  const limit = parse("limit");
+  const offset = parse("offset");
+  if (
+    Number.isNaN(limit) ||
+    Number.isNaN(offset) ||
+    (limit !== undefined && (limit < 1 || limit > 200)) ||
+    (offset !== undefined && offset < 0)
+  ) {
+    return c.json({ error: "invalid pagination" }, 400);
+  }
+
+  c.header("x-total-count", String(api.countSupportRankingDevices()));
+  return c.json(api.listSupportRankingDevices({ limit: limit ?? 20, offset }));
+});
+
 // The home page's freshness list: one row per device, newest build first.
 app.get("/api/builds/recent", (c) => {
   const raw = c.req.query("limit");

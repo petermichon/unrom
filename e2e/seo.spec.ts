@@ -238,7 +238,7 @@ test("index titles name the search intent", async ({ page }) => {
 
   await page.goto("/choose-device");
   await expect(page).toHaveTitle(
-    "Devices with the most current custom ROM support | unrom",
+    "Devices with the most documented custom ROM support | unrom",
   );
 
   await page.goto("/browse");

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import BrandGrid from "@/components/BrandGrid";
 import DeviceSearch from "@/components/DeviceSearch";
@@ -10,7 +10,7 @@ import { FEATURED_BRANDS } from "@/lib/featured-brands";
 import { StatusPill } from "@/components/StatusPill";
 import {
   fetchBrands,
-  fetchCurrentSupportDevices,
+  fetchSupportRanking,
   fetchRecentBuilds,
   fetchRomSummaries,
   fetchSummary,
@@ -25,7 +25,7 @@ import {
 import { formatNumber } from "@/lib/utils";
 import type {
   BrandSummary,
-  CurrentSupportDevice,
+  SupportRankingDevice,
   RecentBuild,
   RomSummary,
 } from "@/lib/types";
@@ -38,8 +38,8 @@ async function load() {
       fetchRomSummaries().catch(() => [] as RomSummary[]),
       fetchBrands().catch(() => [] as BrandSummary[]),
       fetchRecentBuilds(3).catch(() => [] as RecentBuild[]),
-      fetchCurrentSupportDevices({ limit: 3 }).catch(() => ({
-        devices: [] as CurrentSupportDevice[],
+      fetchSupportRanking({ limit: 3 }).catch(() => ({
+        devices: [] as SupportRankingDevice[],
         total: 0,
       })),
     ]);
@@ -174,10 +174,7 @@ export default function Home() {
         )}
       </div>
 
-      <MostSupportedSection
-        devices={mostSupported.devices}
-        total={mostSupported.total}
-      />
+      <MostSupportedSection devices={mostSupported.devices} />
 
       {/* The first step after the promise: a brand grid catches the visitor
           who cannot recall the name or codename the search wants. */}
@@ -438,10 +435,8 @@ function RomIcon({ rom }: { rom: RomSummary }) {
 /** The second job on the home page: a preview of the support ranking. */
 function MostSupportedSection({
   devices,
-  total,
 }: {
-  devices: CurrentSupportDevice[];
-  total: number;
+  devices: SupportRankingDevice[];
 }) {
   if (devices.length === 0) return null;
 
@@ -458,7 +453,7 @@ function MostSupportedSection({
           Most supported devices
         </h2>
         <p className="max-w-[26ch] text-[14px] leading-relaxed text-muted-foreground">
-          Ranked by active projects with a build in the last 90 days.
+          Ordered by documented hardening, then recent builds.
         </p>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -477,8 +472,17 @@ function MostSupportedSection({
                   </span>
                 </span>
                 <span className="text-[14px] text-muted-foreground">
-                  {formatNumber(device.romCount)} current{" "}
-                  {device.romCount === 1 ? "ROM" : "ROMs"}
+                  {device.hardened > 0 && (
+                    <>
+                      <ShieldCheck
+                        className="mr-0.5 inline size-3.5 align-[-2px]"
+                        aria-hidden="true"
+                      />
+                      {formatNumber(device.hardened)} hardened {"· "}
+                    </>
+                  )}
+                  {formatNumber(device.updated90)} current{" "}
+                  {device.updated90 === 1 ? "ROM" : "ROMs"}
                 </span>
               </span>
             </Link>
@@ -491,7 +495,7 @@ function MostSupportedSection({
             className="group flex h-full min-h-[56px] items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <span className="text-[14.5px] font-[650]">
-              See all {formatNumber(total)} devices
+              See the full ranking
             </span>
             <ArrowRight
               className="size-4 shrink-0 text-muted-foreground"

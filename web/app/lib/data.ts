@@ -12,6 +12,7 @@ import type {
   RomSummary,
   SearchResponse,
   Summary,
+  SupportRankingDevice,
 } from "@/lib/types";
 
 /** Rows per page in the device directory, shared by the page and its preload. */
@@ -234,6 +235,29 @@ export function fetchCurrentSupportDevices(options: {
     }
     return {
       devices: (await response.json()) as CurrentSupportDevice[],
+      total: Number(response.headers.get("x-total-count") ?? 0),
+    };
+  });
+}
+
+/** Devices ordered by documented support: hardening, recency, relocking. */
+export function fetchSupportRanking(options: {
+  limit: number;
+  offset?: number;
+}): Promise<{ devices: SupportRankingDevice[]; total: number }> {
+  const params = new URLSearchParams({ limit: String(options.limit) });
+  if (options.offset) params.set("offset", String(options.offset));
+  return cached(`/api/devices/support-ranking?${params}`, async () => {
+    const response = await fetch(
+      `${apiBase()}/api/devices/support-ranking?${params}`,
+    );
+    if (!response.ok) {
+      throw new Response("API request failed: /api/devices/support-ranking", {
+        status: response.status,
+      });
+    }
+    return {
+      devices: (await response.json()) as SupportRankingDevice[],
       total: Number(response.headers.get("x-total-count") ?? 0),
     };
   });
