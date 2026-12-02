@@ -39,14 +39,19 @@ test("choose a device opens with the documented-support ranking", async ({
 
   const tables = page.locator("main table");
   await expect(tables).toHaveCount(2);
+  // The section, not a column, carries the word; the table shows the facts
+  // that vary between devices.
   await expect(
     tables.first().getByRole("columnheader", { name: "Hardened", exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await expect(
     tables.nth(1).getByRole("columnheader", { name: "Hardened", exact: true }),
   ).toHaveCount(0);
   await expect(
-    tables.first().getByRole("columnheader", { name: "Relock", exact: true }),
+    tables.first().getByRole("columnheader", { name: /Relock/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/a current project documents security patches/i).first(),
   ).toBeVisible();
 
   const first = page.locator("main table tbody tr").first();
@@ -89,6 +94,42 @@ test("stale page and filter parameters return to the clean ranking", async ({
   await expect(
     page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
+});
+
+test("the ranking text is at least 14px", async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 1000 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/choose-device");
+
+    const small = await page.evaluate(() => {
+      const out: string[] = [];
+      const walker = document.createTreeWalker(
+        document.body,
+        NodeFilter.SHOW_TEXT,
+      );
+      const seen = new Set<Element>();
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        const text = node.textContent?.trim();
+        const el = node.parentElement;
+        if (!text || !el || seen.has(el)) continue;
+        seen.add(el);
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        if (parseFloat(style.fontSize) < 14) {
+          out.push(`${style.fontSize}: ${text.slice(0, 40)}`);
+        }
+      }
+      return out;
+    });
+
+    expect(small, `${viewport.width}px`).toEqual([]);
+  }
 });
 
 test("the API orders by hardened, then recency, then relock", async ({

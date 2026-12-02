@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import {
   CalendarClock,
   CalendarRange,
@@ -95,8 +96,8 @@ function Count({ value }: { value: number }) {
     <span
       className={
         value === 0
-          ? "font-mono text-xs text-muted-foreground tabular-nums"
-          : "font-mono text-[13px] tabular-nums"
+          ? "font-mono text-sm text-muted-foreground tabular-nums"
+          : "font-mono text-sm tabular-nums"
       }
     >
       {formatNumber(value)}
@@ -109,7 +110,7 @@ function DateCell({ value }: { value: string | null }) {
   if (!value) {
     return (
       <span
-        className="font-mono text-xs text-muted-foreground"
+        className="font-mono text-sm text-muted-foreground"
         aria-label="none reported"
       >
         —
@@ -117,20 +118,43 @@ function DateCell({ value }: { value: string | null }) {
     );
   }
   return (
-    <time dateTime={value} className="font-mono text-xs tabular-nums">
+    <time dateTime={value} className="font-mono text-sm tabular-nums">
       {value}
     </time>
   );
 }
 
+/**
+ * A column label with its unit on a second line. The ranking counts ROMs, not
+ * devices, and a bare 6 or 2 under a date-looking header does not say so.
+ */
+function HeaderLabel({
+  icon,
+  label,
+  unit,
+}: {
+  icon: ReactNode;
+  label: string;
+  unit: string;
+}) {
+  return (
+    <span className="inline-flex flex-col items-end gap-0.5">
+      <span className="inline-flex items-center gap-1">
+        {icon}
+        {label}
+      </span>
+      <span className="text-sm font-normal tracking-normal normal-case text-muted-foreground/80">
+        {unit}
+      </span>
+    </span>
+  );
+}
+
 function RankingTable({
   devices,
-  showHardened,
   caption,
 }: {
   devices: SupportRankingDevice[];
-  /** The other section is, by definition, all zero; the column adds nothing. */
-  showHardened: boolean;
   caption: string;
 }) {
   return (
@@ -138,80 +162,86 @@ function RankingTable({
       <table className="w-full border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border bg-secondary/45 text-[10.5px] font-[650] tracking-[0.1em] text-muted-foreground uppercase">
+          <tr className="border-b border-border bg-secondary/45 text-sm font-[650] tracking-[0.06em] text-muted-foreground uppercase">
             <th scope="col" className="px-4 py-3 sm:px-5">
               Device
             </th>
-            {showHardened && (
-              <th
-                scope="col"
-                className="hidden px-2 py-3 text-right sm:table-cell sm:px-3"
-                title="Current projects that document security patches, exploit mitigations and relocking"
-              >
-                <span className="inline-flex items-center gap-1">
-                  <ShieldCheck
-                    className="size-3.5 shrink-0"
-                    aria-hidden="true"
-                  />
-                  Hardened
-                </span>
-              </th>
-            )}
             <th
               scope="col"
               className="px-2 py-3 text-right sm:px-3"
-              title="Current projects with a build in the last 30 days"
+              title="Current ROMs with a build in the last 30 days"
             >
-              <span className="inline-flex items-center gap-1">
-                <CalendarClock
-                  className="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                30d
-              </span>
+              <HeaderLabel
+                icon={
+                  <CalendarClock
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                }
+                label="30d"
+                unit="ROMs"
+              />
             </th>
             <th
               scope="col"
               className="hidden px-2 py-3 text-right sm:table-cell sm:px-3"
-              title="Current projects with a build in the last 90 days"
+              title="Current ROMs with a build in the last 90 days"
             >
-              <span className="inline-flex items-center gap-1">
-                <CalendarRange
-                  className="size-3.5 shrink-0"
-                  aria-hidden="true"
-                />
-                90d
-              </span>
+              <HeaderLabel
+                icon={
+                  <CalendarRange
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                }
+                label="90d"
+                unit="ROMs"
+              />
             </th>
             <th
               scope="col"
               className="px-2 py-3 text-right sm:px-3"
-              title="Current projects that document relocking after installation"
+              title="Current ROMs that document relocking after installation"
             >
-              <span className="inline-flex items-center gap-1">
-                <LockKeyhole className="size-3.5 shrink-0" aria-hidden="true" />
-                Relock
-              </span>
+              <HeaderLabel
+                icon={
+                  <LockKeyhole
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                }
+                label="Relock"
+                unit="ROMs"
+              />
             </th>
             <th
               scope="col"
               className="hidden px-5 py-3 text-right lg:table-cell"
-              title="Newest security patch level a current project reports"
+              title="Newest security patch date a current ROM reports"
             >
-              <span className="inline-flex items-center gap-1">
-                <FileCheck2 className="size-3.5 shrink-0" aria-hidden="true" />
-                Patch
-              </span>
+              <HeaderLabel
+                icon={
+                  <FileCheck2
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
+                }
+                label="Patch"
+                unit="date"
+              />
             </th>
             <th
               scope="col"
               className="hidden px-5 py-3 text-right lg:table-cell"
-              title="Newest build date a current project reports"
+              title="Newest build date a current ROM reports"
             >
-              <span className="inline-flex items-center gap-1">
-                <Clock className="size-3.5 shrink-0" aria-hidden="true" />
-                Newest
-              </span>
+              <HeaderLabel
+                icon={
+                  <Clock className="size-3.5 shrink-0" aria-hidden="true" />
+                }
+                label="Newest"
+                unit="date"
+              />
             </th>
           </tr>
         </thead>
@@ -229,15 +259,10 @@ function RankingTable({
                 >
                   {brandedDeviceName(device)}
                 </Link>{" "}
-                <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
+                <span className="hidden font-mono text-sm text-muted-foreground sm:inline">
                   ({device.codename})
                 </span>
               </td>
-              {showHardened && (
-                <td className="hidden px-2 py-3 text-right sm:table-cell sm:px-3">
-                  <Count value={device.hardened} />
-                </td>
-              )}
               <td className="px-2 py-3 text-right sm:px-3">
                 <Count value={device.updated30} />
               </td>
@@ -265,17 +290,21 @@ function SectionHeading({
   id,
   title,
   description,
+  icon,
 }: {
   id: string;
   title: string;
   description: string;
+  /** Keeps the property's mark when the column itself is gone. */
+  icon?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1">
       <h2
         id={id}
-        className="font-heading text-xl leading-[1.1] font-extrabold tracking-[-0.03em]"
+        className="flex items-center gap-2 font-heading text-xl leading-[1.1] font-extrabold tracking-[-0.03em]"
       >
+        {icon}
         {title}
       </h2>
       <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
@@ -331,10 +360,10 @@ export default function ChooseDeviceRoute() {
                 id="hardened-support"
                 title="Hardened support"
                 description="A current project documents security patches, exploit mitigations and relocking."
+                icon={<ShieldCheck className="size-5" aria-hidden="true" />}
               />
               <RankingTable
                 devices={hardened}
-                showHardened
                 caption="Devices with documented hardening, ordered by recent builds and relocking"
               />
             </section>
@@ -352,7 +381,6 @@ export default function ChooseDeviceRoute() {
               />
               <RankingTable
                 devices={others}
-                showHardened={false}
                 caption="Other devices with a current build, ordered by recent builds and relocking"
               />
               <p className="text-sm text-muted-foreground">
@@ -369,19 +397,19 @@ export default function ChooseDeviceRoute() {
             </section>
           )}
 
-          <div className="flex flex-col gap-2 text-xs leading-relaxed text-muted-foreground">
+          <div className="flex flex-col gap-2 text-sm leading-relaxed text-muted-foreground">
             <p>
               <strong className="font-semibold text-foreground">
                 Hardened
               </strong>{" "}
-              counts current projects that document security patches, exploit
-              mitigations and relocking.{" "}
+              lists devices where a current project documents security patches,
+              exploit mitigations and relocking.{" "}
               <strong className="font-semibold text-foreground">
                 30d / 90d
               </strong>{" "}
-              count current projects with a build in the last 30 or 90 days.{" "}
+              count current ROMs with a build in the last 30 or 90 days.{" "}
               <strong className="font-semibold text-foreground">Relock</strong>{" "}
-              counts current projects that document relocking.{" "}
+              counts current ROMs that document relocking.{" "}
               <strong className="font-semibold text-foreground">Patch</strong>{" "}
               and{" "}
               <strong className="font-semibold text-foreground">Newest</strong>{" "}
