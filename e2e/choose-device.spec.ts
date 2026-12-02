@@ -19,6 +19,10 @@ test("choose a device opens with the documented-support ranking", async ({
   ).json()) as RankedDevice[];
   expect(ranked.length).toBeGreaterThan(0);
   const top = ranked[0];
+  const all = (await (
+    await request.get("/api/devices/support-ranking?limit=200")
+  ).json()) as RankedDevice[];
+  const firstOther = all.find((device) => device.hardened === 0);
 
   await page.goto("/choose-device");
 
@@ -27,10 +31,22 @@ test("choose a device opens with the documented-support ranking", async ({
   ).toBeVisible();
 
   await expect(
-    page.getByRole("columnheader", { name: "Hardened", exact: true }),
+    page.getByRole("heading", { name: "Hardened support", level: 2 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("columnheader", { name: "Relock", exact: true }),
+    page.getByRole("heading", { name: "Other current support", level: 2 }),
+  ).toBeVisible();
+
+  const tables = page.locator("main table");
+  await expect(tables).toHaveCount(2);
+  await expect(
+    tables.first().getByRole("columnheader", { name: "Hardened", exact: true }),
+  ).toBeVisible();
+  await expect(
+    tables.nth(1).getByRole("columnheader", { name: "Hardened", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    tables.first().getByRole("columnheader", { name: "Relock", exact: true }),
   ).toBeVisible();
 
   const first = page.locator("main table tbody tr").first();
@@ -38,6 +54,12 @@ test("choose a device opens with the documented-support ranking", async ({
   await expect(
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
   ).toBeVisible();
+
+  if (firstOther) {
+    await expect(tables.nth(1).locator("tbody tr").first()).toContainText(
+      firstOther.name ?? firstOther.codename,
+    );
+  }
 
   await expect(
     page.getByRole("link", { name: "See every device with current support" }),
@@ -53,9 +75,7 @@ test("the table labels its facts and does not read zero as absence", async ({
   await expect(
     page.getByText(/a zero or dash means no current project documents it/i),
   ).toBeVisible();
-  await expect(
-    page.getByText(/ordered by documented hardening, then builds/i),
-  ).toBeVisible();
+  await expect(page.getByText(/hardened devices come first/i)).toBeVisible();
 });
 
 test("stale page and filter parameters return to the clean ranking", async ({
