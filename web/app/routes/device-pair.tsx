@@ -55,6 +55,9 @@ function pairFacts(rom: RomSupport, deviceName: string): string {
   if (rom.relock?.status === "supported") {
     facts.push("documented bootloader relocking");
   }
+  if (rom.verifiedBoot?.status === "supported") {
+    facts.push("documented verified boot");
+  }
   if (rom.hardened) {
     facts.push("documented security updates and exploit protections");
   }
@@ -173,6 +176,39 @@ export default function DevicePairRoute() {
             </div>
           ) : (
             <p>No project statement covers this pairing.</p>
+          )}
+        </Fact>
+
+        <Fact title="Verified boot">
+          {rom.verifiedBoot ? (
+            <div className="flex flex-col gap-2">
+              <p className="font-medium text-foreground">
+                {rom.verifiedBoot.status === "supported"
+                  ? "Supported"
+                  : rom.verifiedBoot.status === "unsupported"
+                    ? "Not supported"
+                    : "Unknown"}
+              </p>
+              <blockquote className="border-l-2 border-border pl-3">
+                {rom.verifiedBoot.summary}
+              </blockquote>
+              <a
+                href={rom.verifiedBoot.sourceUrl}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex w-fit items-center gap-1 underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                Project statement
+                <ExternalLink className="size-3" aria-hidden="true" />
+              </a>
+              {rom.verifiedBoot.scope === "rom" && (
+                <p className="text-xs">
+                  The statement covers every device this project builds.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p>No project statement covers verified boot for this pairing.</p>
           )}
         </Fact>
 

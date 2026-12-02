@@ -410,6 +410,22 @@ function SupportCell({ rom }: { rom: RomSupport }) {
           relock
         </a>
       )}
+      {rom.verifiedBoot?.status === "supported" && (
+        <a
+          href={rom.verifiedBoot.sourceUrl}
+          target="_blank"
+          rel="noopener"
+          title={`${rom.verifiedBoot.summary}${
+            rom.verifiedBoot.scope === "rom"
+              ? " (the statement covers every device it builds)"
+              : ""
+          }`}
+          aria-label={`Verified boot source for ${rom.name}`}
+          className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          verified boot
+        </a>
+      )}
       {relock?.status === "unsupported" && (
         <span
           title={`${relock.summary}${scope}`}
@@ -426,9 +442,12 @@ function SupportCell({ rom }: { rom: RomSupport }) {
           relock unknown
         </span>
       )}
-      {!rom.hardened && !relock && rom.buildKind !== "unofficial" && (
-        <span className="text-xs text-muted-foreground">—</span>
-      )}
+      {!rom.hardened &&
+        !relock &&
+        rom.buildKind !== "unofficial" &&
+        rom.verifiedBoot?.status !== "supported" && (
+          <span className="text-xs text-muted-foreground">—</span>
+        )}
     </span>
   );
 }

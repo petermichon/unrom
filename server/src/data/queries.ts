@@ -28,6 +28,7 @@ import type {
   RomSupport,
   SearchResponse,
   SupportRankingDevice,
+  VerifiedBootInfo,
   Summary,
   ReferenceKind,
   VendorSupport,
@@ -80,6 +81,33 @@ const relockInfo = (edge: Edge): RelockInfo | null => {
     summary: relockSummary,
     sourceUrl: relockSourceUrl,
     verifiedAt: relockVerifiedAt,
+    scope,
+  };
+};
+
+/** The verified-boot statement stored with an edge, in its own words. */
+const verifiedBootInfo = (edge: Edge): VerifiedBootInfo | null => {
+  const {
+    verifiedBootStatus,
+    verifiedBootSummary,
+    verifiedBootSourceUrl,
+    verifiedBootVerifiedAt,
+  } = edge;
+  const scope = edge.verifiedBootScope;
+  if (
+    verifiedBootStatus === null ||
+    verifiedBootSummary === null ||
+    verifiedBootSourceUrl === null ||
+    verifiedBootVerifiedAt === null ||
+    (scope !== "rom" && scope !== "device")
+  ) {
+    return null;
+  }
+  return {
+    status: verifiedBootStatus as VerifiedBootInfo["status"],
+    summary: verifiedBootSummary,
+    sourceUrl: verifiedBootSourceUrl,
+    verifiedAt: verifiedBootVerifiedAt,
     scope,
   };
 };
@@ -250,6 +278,7 @@ export function createApi(dbPath: string) {
       build: buildInfo(edge),
       buildKind: asBuildKind(edge.buildKind),
       relock: relockInfo(edge),
+      verifiedBoot: verifiedBootInfo(edge),
       hardened:
         edge.relockStatus === "supported" &&
         HARDENED_ROMS[edge.romId] !== undefined,
@@ -1226,6 +1255,7 @@ export function createApi(dbPath: string) {
           build: buildInfo(edge),
           buildKind: asBuildKind(edge.buildKind),
           relock: relockInfo(edge),
+          verifiedBoot: verifiedBootInfo(edge),
         };
       });
   }
@@ -1648,6 +1678,7 @@ export function createApi(dbPath: string) {
           build: buildInfo(edge),
           buildKind: asBuildKind(edge.buildKind),
           relock,
+          verifiedBoot: verifiedBootInfo(edge),
           inheritedFrom: from,
           referenceUrl: edge.referenceUrl,
           hardened:

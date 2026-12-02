@@ -32,6 +32,7 @@ import {
   type BlockedHost,
 } from "../data/reference-blocklist.ts";
 import { RELOCK_RULES, relockFor } from "../data/relock.ts";
+import { VERIFIED_BOOT_RULES, verifiedBootFor } from "../data/verified-boot.ts";
 import { ROM_SOURCE_URLS } from "../data/rom-sources.ts";
 import { ROMS } from "../data/roms.ts";
 import type { RomCatalogEntry } from "../data/roms.ts";
@@ -152,6 +153,13 @@ interface Edge {
   relockSourceUrl: string | null;
   relockVerifiedAt: string | null;
   relockScope: "rom" | "device" | null;
+  // "supported" | "unsupported" | "unknown" | null, from
+  // `data/verified-boot.ts` when a project statement covers the pair.
+  verifiedBootStatus: string | null;
+  verifiedBootSummary: string | null;
+  verifiedBootSourceUrl: string | null;
+  verifiedBootVerifiedAt: string | null;
+  verifiedBootScope: "rom" | "device" | null;
 }
 
 interface Alias {
@@ -220,7 +228,7 @@ function contentHash(
     ),
   )) {
     hash.update(
-      `e\0${edge.romId}\0${edge.vendor}\0${edge.codename}\0${edge.referenceUrl ?? ""}\0${edge.referenceKind}\0${edge.reportedCodename ?? ""}\0${edge.buildDate ?? ""}\0${edge.securityPatch ?? ""}\0${edge.buildKind}\0${edge.relockStatus ?? ""}\0${edge.relockSummary ?? ""}\0${edge.relockSourceUrl ?? ""}\0${edge.relockVerifiedAt ?? ""}\0${edge.relockScope ?? ""}\n`,
+      `e\0${edge.romId}\0${edge.vendor}\0${edge.codename}\0${edge.referenceUrl ?? ""}\0${edge.referenceKind}\0${edge.reportedCodename ?? ""}\0${edge.buildDate ?? ""}\0${edge.securityPatch ?? ""}\0${edge.buildKind}\0${edge.relockStatus ?? ""}\0${edge.relockSummary ?? ""}\0${edge.relockSourceUrl ?? ""}\0${edge.relockVerifiedAt ?? ""}\0${edge.relockScope ?? ""}\0${edge.verifiedBootStatus ?? ""}\0${edge.verifiedBootSummary ?? ""}\0${edge.verifiedBootSourceUrl ?? ""}\0${edge.verifiedBootVerifiedAt ?? ""}\0${edge.verifiedBootScope ?? ""}\n`,
     );
   }
   for (const alias of [...aliasRows].sort((a, b) =>
@@ -251,13 +259,20 @@ function contentHash(
       `b\0${policy.vendor}\0${policy.status}\0${policy.scope}\0${policy.summary}\0${policy.conditions.join("|")}\0${policy.sourceUrl}\0${policy.verifiedAt}\n`,
     );
   }
-  // Relock statements are curated code, not rows, but they change the exported
-  // mappings, so they belong in the digest.
+  // Relock and verified-boot statements are curated code, not rows, but they
+  // change the exported mappings, so they belong in the digest.
   for (const rule of [...RELOCK_RULES].sort((a, b) =>
     `${a.romId}\0${a.scope}`.localeCompare(`${b.romId}\0${b.scope}`),
   )) {
     hash.update(
       `l\0${rule.romId}\0${rule.scope}\0${rule.vendor ?? ""}\0${rule.codename ?? ""}\0${rule.status}\0${rule.summary}\0${rule.sourceUrl}\0${rule.verifiedAt}\n`,
+    );
+  }
+  for (const rule of [...VERIFIED_BOOT_RULES].sort((a, b) =>
+    `${a.romId}\0${a.scope}`.localeCompare(`${b.romId}\0${b.scope}`),
+  )) {
+    hash.update(
+      `v\0${rule.romId}\0${rule.scope}\0${rule.vendor ?? ""}\0${rule.codename ?? ""}\0${rule.status}\0${rule.summary}\0${rule.sourceUrl}\0${rule.verifiedAt}\n`,
     );
   }
 
@@ -802,6 +817,7 @@ export function buildDatabase(
     const relock = record.relock
       ? { ...record.relock, scope: "device" as const }
       : relockFor(record.romId, vendor, resolved);
+    const verifiedBoot = verifiedBootFor(record.romId, vendor, resolved);
     const edge = edgeMap.get(key) ?? {
       romId: record.romId,
       vendor,
@@ -817,6 +833,11 @@ export function buildDatabase(
       relockSourceUrl: relock?.sourceUrl ?? null,
       relockVerifiedAt: relock?.verifiedAt ?? null,
       relockScope: relock?.scope ?? null,
+      verifiedBootStatus: verifiedBoot?.status ?? null,
+      verifiedBootSummary: verifiedBoot?.summary ?? null,
+      verifiedBootSourceUrl: verifiedBoot?.sourceUrl ?? null,
+      verifiedBootVerifiedAt: verifiedBoot?.verifiedAt ?? null,
+      verifiedBootScope: verifiedBoot?.scope ?? null,
     };
     // A later roster for the same ROM can carry the device-scoped relock
     // statement the edge was created without (e.g. iodéOS's tree and its

@@ -23,9 +23,19 @@ test("an indexable pair page states its facts and sources", async ({
     "datetime",
     /^\d{4}-\d{2}-\d{2}$/,
   );
+  const relock = page.locator("section").filter({ hasText: "Relock support" });
   await expect(
-    page.getByRole("link", { name: "Project statement" }),
+    relock.getByRole("link", { name: "Project statement" }),
   ).toHaveAttribute("href", /grapheneos\.org/);
+  const verifiedBoot = page
+    .locator("section")
+    .filter({ hasText: "Verified boot" });
+  await expect(
+    verifiedBoot.getByText("Supported", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    verifiedBoot.getByRole("link", { name: "Project statement" }),
+  ).toHaveAttribute("href", /grapheneos\.org\/features/);
   await expect(
     page.getByRole("link", { name: "Security updates source" }),
   ).toHaveAttribute("href", /grapheneos\.org/);
@@ -79,4 +89,6 @@ test("the device table links a ROM to its pair page", async ({ page }) => {
   await expect(
     page.locator('a[href="/devices/google/cheetah/grapheneos"]').first(),
   ).toBeVisible();
+  const row = page.getByRole("row").filter({ hasText: "GrapheneOS" }).first();
+  await expect(row.getByText("verified boot")).toBeVisible();
 });

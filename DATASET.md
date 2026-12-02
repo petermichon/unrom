@@ -48,11 +48,19 @@ the snapshot, fails when it is older than 30 days, and exports the dates in
       where the model is the same. Coverage is the blocker for the long-support
       and legacy groups, not the field.
 
-- [ ] Record verified-boot support per device–ROM pair, with a source. Relock is
-      already recorded per pair from project statements, and the newest build
-      date and patch level from every roster that publishes them. Verified boot
-      is the missing fact for a "which build for this device" filter, and it is
-      a different question from whether the vendor allows unlocking.
+- [x] Record verified-boot support per device–ROM pair, with a source. The
+      statement is curated per project in `server/src/data/verified-boot.ts`,
+      like relock: it applies to every pair of the project, and a device rule
+      can override it. Verified boot is a different question from whether the
+      vendor allows unlocking or whether the ROM documents relocking.
+
+Verified boot (2026-12-02): `RomSupport.verifiedBoot` carries the project's
+statement and its source. It is a project-level fact applied to each pair, not a
+per-device verification: GrapheneOS documents verified boot with rollback
+protection for firmware and the OS, and no other source in the pipeline states
+it. Null means no statement covers the pair, not that verified boot is absent.
+The 19 GrapheneOS pairs carry it today, so it is recorded but not yet a ranking
+differentiator.
 
 Build kind (2026-11-30): a pair carries the source's own official/unofficial
 statement, and the device, compatibility and pair surfaces label an unofficial

@@ -74,6 +74,13 @@ export const romDevices = sqliteTable(
     relockVerifiedAt: text("relock_verified_at"),
     // "rom" | "device"; how specific the statement is.
     relockScope: text("relock_scope"),
+    // The project's verified-boot statement for this pair, from
+    // `data/verified-boot.ts`; null when none covers it.
+    verifiedBootStatus: text("verified_boot_status"),
+    verifiedBootSummary: text("verified_boot_summary"),
+    verifiedBootSourceUrl: text("verified_boot_source_url"),
+    verifiedBootVerifiedAt: text("verified_boot_verified_at"),
+    verifiedBootScope: text("verified_boot_scope"),
   },
   (table) => [
     primaryKey({ columns: [table.romId, table.vendor, table.codename] }),

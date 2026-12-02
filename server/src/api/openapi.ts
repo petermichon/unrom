@@ -70,6 +70,31 @@ const relockInfoSchema = {
   },
 };
 
+const verifiedBootInfoSchema = {
+  type: "object",
+  required: ["status", "summary", "sourceUrl", "verifiedAt", "scope"],
+  description:
+    "Whether the project documents verified boot for its builds, in its own words. Not the same fact as relocking.",
+  properties: {
+    status: {
+      type: "string",
+      enum: ["supported", "unsupported", "unknown"],
+    },
+    summary: {
+      type: "string",
+      description: "The project's wording, kept alongside the status.",
+    },
+    sourceUrl: { type: "string", format: "uri" },
+    verifiedAt: { type: "string", format: "date" },
+    scope: {
+      type: "string",
+      enum: ["rom", "device"],
+      description:
+        "`device` when the statement is about this device, `rom` when it covers every device the ROM supports.",
+    },
+  },
+};
+
 const hardeningStatementSchema = {
   type: "object",
   required: ["summary", "sourceUrl", "verifiedAt"],
@@ -143,6 +168,12 @@ const romSupportSchema = {
       description:
         "Null when no project statement covers this ROM on this device.",
     },
+    verifiedBoot: {
+      ...verifiedBootInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when no project statement covers verified boot for this pair.",
+    },
     hardened: {
       type: "boolean",
       description:
@@ -215,6 +246,12 @@ const deviceOptionSchema = {
       type: ["object", "null"],
       description:
         "Null when no project statement covers this ROM on this device.",
+    },
+    verifiedBoot: {
+      ...verifiedBootInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when no project statement covers verified boot for this pair.",
     },
     inheritedFrom: {
       ...nullableString,
@@ -605,6 +642,12 @@ const mappingSchema = {
       type: ["object", "null"],
       description:
         "Null when no project statement covers this ROM on this device.",
+    },
+    verifiedBoot: {
+      ...verifiedBootInfoSchema,
+      type: ["object", "null"],
+      description:
+        "Null when no project statement covers verified boot for this pair.",
     },
   },
 };

@@ -1146,6 +1146,45 @@ test("the hardened filter keeps documented ROMs on relockable devices", () => {
   }
 });
 
+test("verified boot is a project-level fact on the pair", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    buildDatabase(
+      [
+        buildRecord({
+          romId: "grapheneos",
+          romName: "GrapheneOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+        }),
+        buildRecord({
+          romId: "lineageos",
+          romName: "LineageOS",
+          codename: "tokay",
+          name: "Pixel 9",
+          brand: "Google",
+        }),
+      ],
+      dbPath,
+    );
+    const api = createApi(dbPath);
+
+    const device = api.getDevice("google", "tokay");
+    const line = (id: string) => device?.roms.find((rom) => rom.id === id);
+    assert.equal(line("grapheneos")?.verifiedBoot?.status, "supported");
+    assert.equal(line("grapheneos")?.verifiedBoot?.scope, "rom");
+    // A project with no statement is unknown, not "verified boot absent".
+    assert.equal(line("lineageos")?.verifiedBoot, null);
+
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("the options index lists device–ROM pairs and filters them", () => {
   const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
   const dbPath = join(dir, "unrom.sqlite");

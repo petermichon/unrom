@@ -246,6 +246,9 @@ function SupportSummary({ roms }: { roms: DeviceDetail["roms"] }) {
   const relock = roms.filter(
     (rom) => rom.relock?.status === "supported",
   ).length;
+  const verifiedBoot = roms.filter(
+    (rom) => rom.verifiedBoot?.status === "supported",
+  ).length;
   return (
     <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm text-muted-foreground">
       <span>
@@ -260,6 +263,13 @@ function SupportSummary({ roms }: { roms: DeviceDetail["roms"] }) {
           {relock}
         </strong>{" "}
         relock supported
+      </span>
+      <span aria-hidden="true">·</span>
+      <span>
+        <strong className="font-semibold text-foreground tabular-nums">
+          {verifiedBoot}
+        </strong>{" "}
+        verified boot
       </span>
     </p>
   );

@@ -68,6 +68,21 @@ export interface RelockInfo {
   scope: "rom" | "device";
 }
 
+/**
+ * Whether the project documents verified boot for its builds. A pair fact with
+ * the same shape as relocking, but a different question: relocking is about the
+ * bootloader accepting the ROM's keys, verified boot about the firmware and OS
+ * images being checked before use.
+ */
+export interface VerifiedBootInfo {
+  status: "supported" | "unsupported" | "unknown";
+  /** The project's wording, so the claim is not collapsed into a boolean. */
+  summary: string;
+  sourceUrl: string;
+  verifiedAt: string;
+  scope: "rom" | "device";
+}
+
 /** A project-level statement about its builds, with the page that states it. */
 export interface HardeningStatement {
   summary: string;
@@ -101,6 +116,8 @@ export interface RomSupport {
   buildKind: BuildKind;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
+  /** Null when no project statement covers verified boot for this pair. */
+  verifiedBoot: VerifiedBootInfo | null;
   /**
    * The project documents security updates and exploit protections, and the
    * pair documents relocking. A project-level fact applied to this pair.
@@ -160,6 +177,8 @@ export interface DeviceOption {
   buildKind: BuildKind;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
+  /** Null when no project statement covers verified boot for this pair. */
+  verifiedBoot: VerifiedBootInfo | null;
   /** Set when the build is inherited from a sibling codename. */
   inheritedFrom: string | null;
   /** The page that reports this option, when one is recorded. */
@@ -418,4 +437,6 @@ export interface Mapping {
   buildKind: BuildKind;
   /** Null when no project statement covers this ROM on this device. */
   relock: RelockInfo | null;
+  /** Null when no project statement covers verified boot for this pair. */
+  verifiedBoot: VerifiedBootInfo | null;
 }
