@@ -263,6 +263,38 @@ export function fetchSupportRanking(options: {
   });
 }
 
+/**
+ * The device–ROM pairs that document a quality fact: hardening first, then
+ * relocking. Random ports and reference-only pairs are deliberately absent.
+ */
+export async function fetchQualityPairs(): Promise<{
+  hardened: DeviceOption[];
+  relock: DeviceOption[];
+}> {
+  const [hardenedPage, relockPage] = await Promise.all([
+    fetchOptionsPage({ hardened: true, limit: 200, offset: 0 }),
+    fetchOptionsPage({ relock: "supported", limit: 200, offset: 0 }),
+  ]);
+  const byQuality = (a: DeviceOption, b: DeviceOption): number =>
+    (b.build?.date ?? "").localeCompare(a.build?.date ?? "") ||
+    (b.build?.securityPatch ?? "").localeCompare(
+      a.build?.securityPatch ?? "",
+    ) ||
+    (a.name ?? a.codename).localeCompare(b.name ?? b.codename) ||
+    a.romName.localeCompare(b.romName);
+
+  return {
+    hardened: hardenedPage.options
+      .filter((option) => option.hardened)
+      .sort(byQuality),
+    relock: relockPage.options
+      .filter(
+        (option) => !option.hardened && option.relock?.status === "supported",
+      )
+      .sort(byQuality),
+  };
+}
+
 /** Every device in the support ranking, for the tier split. */
 export async function fetchAllSupportRanking(): Promise<{
   devices: SupportRankingDevice[];

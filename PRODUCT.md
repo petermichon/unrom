@@ -15,11 +15,11 @@ a ROM.
 ## 2. What devices have the best support?
 
 The visitor does not know the devices and is choosing one to buy or recommend.
-They want a shortlist ordered by support.
+They want a shortlist of devices and the ROMs that support them well.
 
 - **Entry:** the support ranking (`/choose-device`).
-- **Answer:** devices ordered by support facts — current builds, number of
-  active projects, documented relocking and hardening.
+- **Answer:** the best-supported device–ROM combinations — documented hardening,
+  documented relocking and current builds, not a count of every port.
 - "Best" means more documented support — current builds, active projects, and
   the properties a project documents (hardening, relocking). It never claims a
   device is safer, better quality or recommended. The ranking states its

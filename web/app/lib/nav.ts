@@ -1,6 +1,6 @@
 import {
   DIRECTORY_PAGE_SIZE,
-  fetchAllSupportRanking,
+  fetchQualityPairs,
   fetchBrands,
   fetchDevicesPage,
   fetchSummary,
@@ -56,5 +56,5 @@ export const NAV_PRELOADS: Record<string, () => Promise<unknown>> = {
       }),
     ]),
   // Match the route's fetch so intent-prefetch warms the same cache entry.
-  "/choose-device": () => fetchAllSupportRanking(),
+  "/choose-device": () => fetchQualityPairs(),
 };

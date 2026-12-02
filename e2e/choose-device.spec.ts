@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext } from "@playwright/test";
 
 interface RankedDevice {
   vendor: string;
@@ -10,9 +10,30 @@ interface RankedDevice {
   relock: number;
 }
 
-async function allRanked(
-  request: import("@playwright/test").APIRequestContext,
-) {
+interface Option {
+  vendor: string;
+  codename: string;
+  name: string | null;
+  vendorName: string;
+  romId: string;
+  romName: string;
+  build: { date: string | null; securityPatch: string | null } | null;
+  hardened: boolean;
+  relock: { status: string } | null;
+}
+
+const byQuality = (a: Option, b: Option): number =>
+  (b.build?.date ?? "").localeCompare(a.build?.date ?? "") ||
+  (b.build?.securityPatch ?? "").localeCompare(a.build?.securityPatch ?? "") ||
+  (a.name ?? a.codename).localeCompare(b.name ?? b.codename) ||
+  a.romName.localeCompare(b.romName);
+
+async function options(request: APIRequestContext, query: string) {
+  const response = await request.get(`/api/options?limit=200&${query}`);
+  return (await response.json()) as Option[];
+}
+
+async function allRanked(request: APIRequestContext) {
   const all: RankedDevice[] = [];
   let total = Number.POSITIVE_INFINITY;
   for (let offset = 0; all.length < total; offset += 200) {
@@ -27,14 +48,17 @@ async function allRanked(
   return all;
 }
 
-test("choose a device opens with a shortlist, not a table", async ({
+test("choose a device opens with the best-supported combinations", async ({
   page,
   request,
 }) => {
-  const all = await allRanked(request);
-  expect(all.length).toBeGreaterThan(0);
-  const top = all[0];
-  const hardenedTotal = all.filter((device) => device.hardened > 0).length;
+  const hardened = (await options(request, "hardened=true")).sort(byQuality);
+  const relock = (await options(request, "relock=supported"))
+    .filter((option) => !option.hardened)
+    .sort(byQuality);
+  expect(hardened.length).toBeGreaterThan(0);
+  expect(relock.length).toBeGreaterThan(0);
+  const top = hardened[0];
 
   await page.goto("/choose-device");
 
@@ -42,31 +66,38 @@ test("choose a device opens with a shortlist, not a table", async ({
     page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "The shortlist", level: 2 }),
+    page.getByRole("heading", { name: "Hardened support", level: 2 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Also consider", level: 2 }),
+    page.getByRole("heading", { name: "Relock support", level: 2 }),
   ).toBeVisible();
 
-  const cards = page.locator('section[aria-labelledby="shortlist"] ul > li');
-  await expect(cards).toHaveCount(6);
-  const first = cards.first();
-  await expect(first).toContainText(top.name ?? top.codename);
+  const hardenedRows = page.locator(
+    'section[aria-labelledby="hardened-pairs"] ul > li',
+  );
+  await expect(hardenedRows).toHaveCount(hardened.length);
+  const relockRows = page.locator(
+    'section[aria-labelledby="relock-pairs"] ul > li',
+  );
+  await expect(relockRows).toHaveCount(relock.length);
+
+  const first = hardenedRows.first();
+  await expect(first).toContainText(top.romName);
   await expect(
-    first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
+    first.locator(
+      `a[href="/devices/${top.vendor}/${top.codename}/${top.romId}"]`,
+    ),
   ).toBeVisible();
-  await expect(first.getByText("See support and sources")).toBeVisible();
 
+  // No device table on the default view: the pair lines are the answer.
+  await expect(page.locator("main table")).toHaveCount(0);
   await expect(
     page.getByRole("link", {
       name: "Compare all devices by documented support",
     }),
   ).toHaveAttribute("href", "/choose-device?view=all");
   await expect(
-    page.getByRole("link", { name: `See all ${hardenedTotal}` }),
-  ).toHaveAttribute("href", "/choose-device?view=all#hardened-support");
-  await expect(
-    page.getByText(/no price, hardware or availability/i).first(),
+    page.getByText(/an absence of a claim, not a verdict/i),
   ).toBeVisible();
 });
 
@@ -131,7 +162,7 @@ test("the full comparison keeps the three documented-support tiers", async ({
     "https://unrom.com/choose-device",
   );
   await expect(
-    page.getByRole("link", { name: "Back to the shortlist" }),
+    page.getByRole("link", { name: "Back to the best combinations" }),
   ).toHaveAttribute("href", "/choose-device");
 });
 
