@@ -263,6 +263,22 @@ export function fetchSupportRanking(options: {
   });
 }
 
+/** Every device in the support ranking, for the tier split. */
+export async function fetchAllSupportRanking(): Promise<{
+  devices: SupportRankingDevice[];
+  total: number;
+}> {
+  const all: SupportRankingDevice[] = [];
+  let total = 0;
+  for (;;) {
+    const page = await fetchSupportRanking({ limit: 200, offset: all.length });
+    total = page.total;
+    all.push(...page.devices);
+    if (all.length >= total || page.devices.length === 0) break;
+  }
+  return { devices: all, total };
+}
+
 /** Every device–ROM option, for the sitemap's pair pages. */
 export async function fetchAllOptions(): Promise<DeviceOption[]> {
   const all: DeviceOption[] = [];

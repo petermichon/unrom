@@ -10,7 +10,7 @@ import {
 import { Link, redirect, useLoaderData } from "react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
-import { fetchSupportRanking } from "@/lib/data";
+import { fetchAllSupportRanking } from "@/lib/data";
 import { brandedDeviceName } from "@/lib/devices";
 import {
   errorMeta,
@@ -23,9 +23,7 @@ import { formatNumber } from "@/lib/utils";
 import type { SupportRankingDevice } from "@/lib/types";
 import type { Route } from "./+types/choose-device";
 
-/** Enough rows to reach both sections even when the top is crowded. */
-const RANKING_FETCH = 200;
-/** The second section is a shortlist too; the directory has the rest. */
+/** The last section is a shortlist too; the directory has the rest. */
 const OTHERS_SIZE = 50;
 
 async function load(request: URL) {
@@ -35,34 +33,34 @@ async function load(request: URL) {
     throw redirect("/choose-device");
   }
 
-  const { devices, total } = await fetchSupportRanking({
-    limit: RANKING_FETCH,
-  });
+  const { devices, total } = await fetchAllSupportRanking();
   const hardened = devices.filter((device) => device.hardened > 0);
-  const others = devices
-    .filter((device) => device.hardened === 0)
+  const relockOnly = devices.filter(
+    (device) => device.hardened === 0 && device.relock > 0,
+  );
+  const rest = devices
+    .filter((device) => device.hardened === 0 && device.relock === 0)
     .slice(0, OTHERS_SIZE);
 
   return {
     hardened,
-    others,
-    // Every hardened device sorts above the rest, so the ones fetched are all
-    // of them; the remainder is the rest of the current-support catalogue.
-    othersTotal: Math.max(0, total - hardened.length),
+    relockOnly,
+    rest,
+    restTotal: Math.max(0, total - hardened.length - relockOnly.length),
     total,
   };
 }
 
 export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
   if (error || !loaderData) return errorMeta();
-  const { hardened, others } = loaderData;
-  const listed = [...hardened, ...others];
+  const { hardened, relockOnly, rest } = loaderData;
+  const listed = [...hardened, ...relockOnly, ...rest];
 
   return [
     ...pageMeta({
       title: "Devices with the most documented custom ROM support | unrom",
       description:
-        "Devices with a project that documents hardening come first; the rest follow by builds in the last 30 and 90 days, then documented relocking. Support facts, not a phone review: price, hardware and availability are not covered.",
+        "Devices with a project that documents hardening come first, then devices with documented relocking but no hardened project; the rest follow by builds in the last 30 and 90 days. Support facts, not a phone review: price, hardware and availability are not covered.",
       path: "/choose-device",
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
@@ -143,7 +141,7 @@ function HeaderLabel({
         {icon}
         {label}
       </span>
-      <span className="text-sm font-normal tracking-normal normal-case text-muted-foreground/80">
+      <span className="text-sm font-normal tracking-normal normal-case text-muted-foreground">
         {unit}
       </span>
     </span>
@@ -315,7 +313,7 @@ function SectionHeading({
 }
 
 export default function ChooseDeviceRoute() {
-  const { hardened, others, othersTotal, total } =
+  const { hardened, relockOnly, rest, restTotal, total } =
     useLoaderData<typeof loader>();
 
   return (
@@ -338,11 +336,11 @@ export default function ChooseDeviceRoute() {
         className="text-sm text-muted-foreground tabular-nums"
       >
         {formatNumber(total)} {total === 1 ? "device" : "devices"} with a
-        current build · {formatNumber(hardened.length)} with documented
-        hardening
+        current build · {formatNumber(hardened.length)} hardened ·{" "}
+        {formatNumber(relockOnly.length)} relock only
       </p>
 
-      {hardened.length === 0 && others.length === 0 ? (
+      {hardened.length === 0 && relockOnly.length === 0 && rest.length === 0 ? (
         <div className="index-frame px-6 py-16 text-center">
           <p className="font-heading text-lg font-bold">No devices match</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -369,7 +367,25 @@ export default function ChooseDeviceRoute() {
             </section>
           )}
 
-          {others.length > 0 && (
+          {relockOnly.length > 0 && (
+            <section
+              aria-labelledby="relock-support"
+              className="flex flex-col gap-3"
+            >
+              <SectionHeading
+                id="relock-support"
+                title="Relock support"
+                description="No current project documents the full hardening claim; at least one documents relocking."
+                icon={<LockKeyhole className="size-5" aria-hidden="true" />}
+              />
+              <RankingTable
+                devices={relockOnly}
+                caption="Devices with documented relocking and no hardened project, ordered by recent builds"
+              />
+            </section>
+          )}
+
+          {rest.length > 0 && (
             <section
               aria-labelledby="other-support"
               className="flex flex-col gap-3"
@@ -377,14 +393,14 @@ export default function ChooseDeviceRoute() {
               <SectionHeading
                 id="other-support"
                 title="Other current support"
-                description="No current project documents hardening in our data. Ordered by builds in the last 30 and 90 days, then documented relocking."
+                description="No current project documents hardening or relocking in our data. Ordered by builds in the last 30 and 90 days."
               />
               <RankingTable
-                devices={others}
-                caption="Other devices with a current build, ordered by recent builds and relocking"
+                devices={rest}
+                caption="Other devices with a current build, ordered by recent builds"
               />
               <p className="text-sm text-muted-foreground">
-                Top {formatNumber(others.length)} of {formatNumber(othersTotal)}{" "}
+                Top {formatNumber(rest.length)} of {formatNumber(restTotal)}{" "}
                 shown.{" "}
                 <Link
                   to="/devices?updated=1"
@@ -405,6 +421,11 @@ export default function ChooseDeviceRoute() {
               lists devices where a current project documents security patches,
               exploit mitigations and relocking.{" "}
               <strong className="font-semibold text-foreground">
+                Relock support
+              </strong>{" "}
+              lists devices where a current project documents relocking, but
+              none meets the full hardening claim.{" "}
+              <strong className="font-semibold text-foreground">
                 30d / 90d
               </strong>{" "}
               count current ROMs with a build in the last 30 or 90 days.{" "}
@@ -418,9 +439,10 @@ export default function ChooseDeviceRoute() {
               property is absent.
             </p>
             <p>
-              Hardened devices come first. Within each section, ordered by
-              builds in the last 30 days, then 90 days, then documented
-              relocking, with the newest patch and build as tiebreaks.
+              Hardened devices come first, then devices with documented
+              relocking, then the rest. Within each section, ordered by builds
+              in the last 30 days, then 90 days, then documented relocking, with
+              the newest patch and build as tiebreaks.
             </p>
           </div>
         </>

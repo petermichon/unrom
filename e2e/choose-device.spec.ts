@@ -14,15 +14,26 @@ test("choose a device opens with the documented-support ranking", async ({
   page,
   request,
 }) => {
-  const ranked = (await (
-    await request.get("/api/devices/support-ranking?limit=3")
-  ).json()) as RankedDevice[];
-  expect(ranked.length).toBeGreaterThan(0);
-  const top = ranked[0];
-  const all = (await (
-    await request.get("/api/devices/support-ranking?limit=200")
-  ).json()) as RankedDevice[];
-  const firstOther = all.find((device) => device.hardened === 0);
+  // Fetch every page so the tier-2 and tier-3 samples are not truncated.
+  const all: RankedDevice[] = [];
+  let total = Number.POSITIVE_INFINITY;
+  for (let offset = 0; all.length < total; offset += 200) {
+    const response = await request.get(
+      `/api/devices/support-ranking?limit=200&offset=${offset}`,
+    );
+    total = Number(response.headers()["x-total-count"] ?? 0);
+    const page = (await response.json()) as RankedDevice[];
+    all.push(...page);
+    if (page.length === 0) break;
+  }
+  expect(all.length).toBeGreaterThan(0);
+  const top = all[0];
+  const firstRelockOnly = all.find(
+    (device) => device.hardened === 0 && device.relock > 0,
+  );
+  const firstRest = all.find(
+    (device) => device.hardened === 0 && device.relock === 0,
+  );
 
   await page.goto("/choose-device");
 
@@ -34,19 +45,23 @@ test("choose a device opens with the documented-support ranking", async ({
     page.getByRole("heading", { name: "Hardened support", level: 2 }),
   ).toBeVisible();
   await expect(
+    page.getByRole("heading", { name: "Relock support", level: 2 }),
+  ).toBeVisible();
+  await expect(
     page.getByRole("heading", { name: "Other current support", level: 2 }),
   ).toBeVisible();
 
   const tables = page.locator("main table");
-  await expect(tables).toHaveCount(2);
-  // The section, not a column, carries the word; the table shows the facts
+  await expect(tables).toHaveCount(3);
+  // The section, not a column, carries the word; the tables show the facts
   // that vary between devices.
-  await expect(
-    tables.first().getByRole("columnheader", { name: "Hardened", exact: true }),
-  ).toHaveCount(0);
-  await expect(
-    tables.nth(1).getByRole("columnheader", { name: "Hardened", exact: true }),
-  ).toHaveCount(0);
+  for (let index = 0; index < 3; index += 1) {
+    await expect(
+      tables
+        .nth(index)
+        .getByRole("columnheader", { name: "Hardened", exact: true }),
+    ).toHaveCount(0);
+  }
   await expect(
     tables.first().getByRole("columnheader", { name: /Relock/ }),
   ).toBeVisible();
@@ -60,9 +75,14 @@ test("choose a device opens with the documented-support ranking", async ({
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
   ).toBeVisible();
 
-  if (firstOther) {
+  if (firstRelockOnly) {
     await expect(tables.nth(1).locator("tbody tr").first()).toContainText(
-      firstOther.name ?? firstOther.codename,
+      firstRelockOnly.name ?? firstRelockOnly.codename,
+    );
+  }
+  if (firstRest) {
+    await expect(tables.nth(2).locator("tbody tr").first()).toContainText(
+      firstRest.name ?? firstRest.codename,
     );
   }
 
@@ -81,6 +101,9 @@ test("the table labels its facts and does not read zero as absence", async ({
     page.getByText(/a zero or dash means no current project documents it/i),
   ).toBeVisible();
   await expect(page.getByText(/hardened devices come first/i)).toBeVisible();
+  await expect(
+    page.getByText(/no current project documents the full hardening claim/i),
+  ).toBeVisible();
 });
 
 test("stale page and filter parameters return to the clean ranking", async ({
