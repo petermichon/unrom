@@ -104,7 +104,7 @@ test("choose a device opens with the best-supported combinations", async ({
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
   ).toBeVisible();
   await expect(
-    page.getByText(/Hardened: patches, mitigations and relocking/i),
+    page.getByText(/A project documents patches, mitigations and relocking/i),
   ).toBeVisible();
   await expect(
     first.locator(
@@ -116,7 +116,7 @@ test("choose a device opens with the best-supported combinations", async ({
   await expect(page.locator("main table")).toHaveCount(0);
   await expect(
     page.getByRole("link", {
-      name: "Compare all devices",
+      name: "All devices",
     }),
   ).toHaveAttribute("href", "/choose-device?view=all");
   await expect(page.getByText(/not a verdict/i)).toBeVisible();

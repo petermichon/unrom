@@ -11,6 +11,7 @@ import {
 import { Link, redirect, useLoaderData } from "react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
+import { RomLogo } from "@/components/RomLogo";
 import { fetchAllSupportRanking, fetchQualityPairs } from "@/lib/data";
 import { formatDate } from "@/lib/dates";
 import { brandedDeviceName } from "@/lib/devices";
@@ -364,6 +365,17 @@ export default function ChooseDeviceRoute() {
             ? "Every device with a current build, ordered by documented support. This is the comparison behind the best-supported combinations."
             : undefined
         }
+        actions={
+          view === "all" ? undefined : (
+            <Link
+              to="/choose-device?view=all"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              All devices
+              <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          )
+        }
       />
 
       {view === "all" ? (
@@ -399,31 +411,30 @@ function PairListView({
           aria-labelledby="hardened-pairs"
           className="flex flex-col gap-3"
         >
-          <SectionHeading id="hardened-pairs" title="Hardened support" />
+          <SectionHeading
+            id="hardened-pairs"
+            title="Hardened support"
+            description="A project documents patches, mitigations and relocking."
+          />
           <DeviceGrid groups={hardenedGroups} />
         </section>
       )}
 
       {relockGroups.length > 0 && (
         <section aria-labelledby="relock-pairs" className="flex flex-col gap-3">
-          <SectionHeading id="relock-pairs" title="Relock support" />
+          <SectionHeading
+            id="relock-pairs"
+            title="Relock support"
+            description="A project documents relocking without the full hardening claim."
+          />
           <DeviceGrid groups={relockGroups} />
         </section>
       )}
 
-      <div className="flex flex-wrap items-baseline justify-between gap-3 text-sm leading-relaxed text-muted-foreground">
-        <p className="max-w-[80ch]">
-          Hardened: patches, mitigations and relocking. Relock: relocking
-          without the full hardening claim. Not listed means no documented
-          claim, not a verdict. No price, hardware or availability.
-        </p>
-        <Link
-          to="/choose-device?view=all"
-          className="shrink-0 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-        >
-          Compare all devices
-        </Link>
-      </div>
+      <p className="max-w-[80ch] text-sm leading-relaxed text-muted-foreground">
+        Not listed means no documented claim, not a verdict. No price, hardware
+        or availability.
+      </p>
     </div>
   );
 }
@@ -531,18 +542,26 @@ function PairOption({
         to={pairPath(option.vendor, option.codename, option.romId)}
         prefetch="intent"
         aria-label={`Support and sources for ${option.romName} on ${brandedDeviceName(option)}`}
-        className="-mx-2 flex flex-col gap-1 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-mx-2 flex gap-3 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-[14.5px] font-[650]">{option.romName}</span>
-          <ArrowRight
-            className="size-3.5 shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
+        <span
+          aria-hidden="true"
+          className="flex size-5 shrink-0 items-start justify-center pt-0.5"
+        >
+          <RomLogo id={option.romId} className="max-h-5 max-w-5" />
         </span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          {showRelock && !option.hardened && <Fact>relock</Fact>}
-          {build?.date && <span>newest build {formatDate(build.date)}</span>}
+        <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="flex items-center justify-between gap-2">
+            <span className="text-[14.5px] font-[650]">{option.romName}</span>
+            <ArrowRight
+              className="size-3.5 shrink-0 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            {showRelock && !option.hardened && <Fact>relock</Fact>}
+            {build?.date && <span>newest build {formatDate(build.date)}</span>}
+          </span>
         </span>
       </Link>
     </li>
