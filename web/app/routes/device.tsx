@@ -262,7 +262,7 @@ function SupportSummary({ roms }: { roms: DeviceDetail["roms"] }) {
         <strong className="font-semibold text-foreground tabular-nums">
           {relock}
         </strong>{" "}
-        relock supported
+        can relock
       </span>
       <span aria-hidden="true">·</span>
       <span>

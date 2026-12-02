@@ -69,7 +69,7 @@ test("choose a device opens with the best-supported combinations", async ({
     page.getByRole("heading", { name: "Hardened support", level: 2 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Relock support", level: 2 }),
+    page.getByRole("heading", { name: "Bootloader relocking", level: 2 }),
   ).toBeVisible();
 
   const key = (option: Option) => `${option.vendor}/${option.codename}`;
@@ -104,21 +104,23 @@ test("choose a device opens with the best-supported combinations", async ({
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
   ).toBeVisible();
   await expect(
-    page.getByText(/A project documents patches, mitigations and relocking/i),
+    page.getByText(
+      /A project documents patches, mitigations.*locking the bootloader again/i,
+    ),
   ).toBeVisible();
   await expect(
     first.locator(
       `a[href="/devices/${top.vendor}/${top.codename}/${top.romId}"]`,
     ),
   ).toBeVisible();
+  // The visible tier marker and date must be in the link's accessible name,
+  // not hidden by a short aria-label.
+  await expect(
+    page.getByRole("link", { name: /relocking.*updated/i }).first(),
+  ).toBeVisible();
 
   // No device table on the default view: the pair lines are the answer.
   await expect(page.locator("main table")).toHaveCount(0);
-  await expect(
-    page.getByRole("link", {
-      name: "All devices",
-    }),
-  ).toHaveAttribute("href", "/choose-device?view=all");
   await expect(page.getByText(/not a verdict/i)).toBeVisible();
 });
 
@@ -140,7 +142,7 @@ test("the full comparison keeps the three documented-support tiers", async ({
     page.getByRole("heading", { name: "Hardened support", level: 2 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Relock support", level: 2 }),
+    page.getByRole("heading", { name: "Bootloader relocking", level: 2 }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Other current support", level: 2 }),
@@ -156,7 +158,7 @@ test("the full comparison keeps the three documented-support tiers", async ({
     ).toHaveCount(0);
   }
   await expect(
-    tables.first().getByRole("columnheader", { name: /Relock/ }),
+    tables.first().getByRole("columnheader", { name: /Relocking/ }),
   ).toBeVisible();
   await expect(
     page.getByText(/a zero or dash means no current project documents it/i),

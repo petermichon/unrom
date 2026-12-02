@@ -6,10 +6,7 @@ test("a device page shows the support facts for each ROM", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Pixel 7 Pro", level: 1 }),
   ).toBeVisible();
-  const summary = page
-    .locator("p")
-    .filter({ hasText: "relock supported" })
-    .first();
+  const summary = page.locator("p").filter({ hasText: "can relock" }).first();
   await expect(summary).toContainText("hardened");
 
   const graphene = page
@@ -17,7 +14,7 @@ test("a device page shows the support facts for each ROM", async ({ page }) => {
     .filter({ hasText: "GrapheneOS" })
     .first();
   await expect(graphene).toContainText("hardened");
-  await expect(graphene).toContainText("relock");
+  await expect(graphene).toContainText("relocking");
   await expect(
     graphene.getByRole("link", { name: "Hardening source for GrapheneOS" }),
   ).toHaveAttribute("href", /grapheneos\.org/);
@@ -73,12 +70,12 @@ test("the support filters narrow the device's ROM list", async ({ page }) => {
   await expect(hardened.first()).toContainText("GrapheneOS");
   await expect(hardened.first()).toContainText("hardened");
 
-  await page.getByRole("button", { name: "Relock", exact: true }).click();
+  await page.getByRole("button", { name: "Relocking", exact: true }).click();
   const relock = page.locator("tbody tr");
   const relockCount = await relock.count();
   expect(relockCount).toBeGreaterThan(0);
   for (let i = 0; i < relockCount; i++) {
-    await expect(relock.nth(i)).toContainText("relock");
+    await expect(relock.nth(i)).toContainText("relocking");
   }
 
   await page.getByRole("button", { name: "All", exact: true }).click();

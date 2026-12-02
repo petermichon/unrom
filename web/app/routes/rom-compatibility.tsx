@@ -120,8 +120,8 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
         ? `ROM compatibility for “${filters.q}” | unrom`
         : "Android ROM compatibility: which ROMs work on which devices | unrom",
       description: filters.q
-        ? `${formatNumber(total)} device–ROM options match “${filters.q}”, each with its build, relock support and source.`
-        : "Browse device–ROM compatibility by device, ROM, build recency, relock support and documented hardening. Every match links its source.",
+        ? `${formatNumber(total)} device–ROM options match “${filters.q}”, each with its build, bootloader relocking and source.`
+        : "Browse device–ROM compatibility by device, ROM, build recency, bootloader relocking and documented hardening. Every match links its source.",
       path: "/rom-compatibility",
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
@@ -212,9 +212,9 @@ function OptionRow({ option }: { option: DeviceOption }) {
         )}
         {option.relock?.status === "supported" && (
           <Chip
-            label="relock"
+            label="relocking"
             href={option.relock.sourceUrl}
-            ariaLabel={`Relock source for ${option.romName}`}
+            ariaLabel={`Bootloader relocking source for ${option.romName}`}
             title="The project documents locking the bootloader again"
           />
         )}
@@ -299,7 +299,7 @@ export default function RomCompatibilityRoute() {
           <FilterToggle
             href={optionsHref(filters, { relock: !filters.relock, page: 1 })}
             active={filters.relock}
-            label="Relockable"
+            label="Relocking"
             hint="A ROM documents locking the bootloader again after installation"
           />
           <FilterToggle

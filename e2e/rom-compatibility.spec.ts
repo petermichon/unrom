@@ -26,7 +26,7 @@ test("the hardened filter narrows the list to documented options", async ({
   const rows = page.locator("main ul.index-frame > li");
   await expect(rows.first()).toContainText("GrapheneOS");
   await expect(rows.first()).toContainText("hardened");
-  await expect(rows.first()).toContainText("relock");
+  await expect(rows.first()).toContainText("relocking");
   await expect(page.getByRole("status").first()).toContainText("19 options");
   // A filtered view is not canonical.
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(

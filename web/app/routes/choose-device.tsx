@@ -92,8 +92,8 @@ export const meta: Route.MetaFunction = ({ loaderData, matches, error }) => {
       title: "Devices with the most documented custom ROM support | unrom",
       description:
         view === "all"
-          ? "Every device with a current custom ROM build, ordered by documented support: hardening, then relocking, then recent builds. Support facts, not a phone review: price, hardware and availability are not covered."
-          : "The best-supported device–ROM combinations, not every ROM: each pair has a project that documents hardening or relocking. Support facts, not a phone review: price, hardware and availability are not covered.",
+          ? "Every device with a current custom ROM build, ordered by documented support: hardening, then bootloader relocking, then recent builds. Support facts, not a phone review: price, hardware and availability are not covered."
+          : "The best-supported device–ROM combinations, not every ROM: each pair has a project that documents hardening or bootloader relocking. Support facts, not a phone review: price, hardware and availability are not covered.",
       path: "/choose-device",
     }),
     ...modifiedMeta(updatedAtFromMatches(matches)),
@@ -239,7 +239,7 @@ function RankingTable({
                     aria-hidden="true"
                   />
                 }
-                label="Relock"
+                label="Relocking"
                 unit="ROMs"
               />
             </th>
@@ -365,17 +365,6 @@ export default function ChooseDeviceRoute() {
             ? "Every device with a current build, ordered by documented support. This is the comparison behind the best-supported combinations."
             : undefined
         }
-        actions={
-          view === "all" ? undefined : (
-            <Link
-              to="/choose-device?view=all"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              All devices
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          )
-        }
       />
 
       {view === "all" ? (
@@ -403,6 +392,14 @@ function PairListView({
     (group) => group.bestTier === "hardened",
   );
   const relockGroups = groups.filter((group) => group.bestTier === "relock");
+  const allVerifiedBoot =
+    pairs.hardened.length > 0 &&
+    pairs.hardened.every(
+      (option) => option.verifiedBoot?.status === "supported",
+    );
+  const hardenedDescription = `A project documents patches, mitigations${
+    allVerifiedBoot ? ", verified boot" : ""
+  } and locking the bootloader again.`;
 
   return (
     <div className="flex flex-col gap-8">
@@ -414,7 +411,7 @@ function PairListView({
           <SectionHeading
             id="hardened-pairs"
             title="Hardened support"
-            description="A project documents patches, mitigations and relocking."
+            description={hardenedDescription}
           />
           <DeviceGrid groups={hardenedGroups} />
         </section>
@@ -424,8 +421,8 @@ function PairListView({
         <section aria-labelledby="relock-pairs" className="flex flex-col gap-3">
           <SectionHeading
             id="relock-pairs"
-            title="Relock support"
-            description="A project documents relocking without the full hardening claim."
+            title="Bootloader relocking"
+            description="A project documents locking the bootloader again after installation, without the full hardening claim."
           />
           <DeviceGrid groups={relockGroups} />
         </section>
@@ -511,7 +508,7 @@ function DeviceGroupCard({ group }: { group: DeviceGroup }) {
       <Link
         to={`/devices/${device.vendor}/${device.codename}`}
         prefetch="intent"
-        className="font-heading text-lg leading-tight font-extrabold tracking-[-0.02em] outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="font-heading text-lg leading-tight font-extrabold tracking-[-0.02em] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {brandedDeviceName(device)}
       </Link>
@@ -541,9 +538,11 @@ function PairOption({
       <Link
         to={pairPath(option.vendor, option.codename, option.romId)}
         prefetch="intent"
-        aria-label={`Support and sources for ${option.romName} on ${brandedDeviceName(option)}`}
         className="-mx-2 flex gap-3 rounded-lg px-2 py-1 outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
+        <span className="sr-only">
+          Support and sources for {brandedDeviceName(option)}:{" "}
+        </span>
         <span
           aria-hidden="true"
           className="flex size-5 shrink-0 items-start justify-center pt-0.5"
@@ -559,8 +558,22 @@ function PairOption({
             />
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            {showRelock && !option.hardened && <Fact>relock</Fact>}
-            {build?.date && <span>newest build {formatDate(build.date)}</span>}
+            {showRelock && !option.hardened && (
+              <Fact
+                icon={<LockKeyhole className="size-3.5" aria-hidden="true" />}
+              >
+                relocking
+              </Fact>
+            )}
+            {build?.date ? (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5" aria-hidden="true" />
+                <span className="sr-only">Updated </span>
+                <time dateTime={build.date}>{formatDate(build.date)}</time>
+              </span>
+            ) : (
+              <span>build date not published</span>
+            )}
           </span>
         </span>
       </Link>
@@ -568,9 +581,10 @@ function PairOption({
   );
 }
 
-function Fact({ children }: { children: ReactNode }) {
+function Fact({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
   return (
-    <span className="rounded-full bg-secondary px-2 py-0.5 text-sm text-muted-foreground">
+    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+      {icon}
       {children}
     </span>
   );
@@ -639,7 +653,7 @@ function RankingView({
             >
               <SectionHeading
                 id="relock-support"
-                title="Relock support"
+                title="Bootloader relocking"
                 description="No current project documents the full hardening claim; at least one documents relocking."
                 icon={<LockKeyhole className="size-5" aria-hidden="true" />}
               />
@@ -658,7 +672,7 @@ function RankingView({
               <SectionHeading
                 id="other-support"
                 title="Other current support"
-                description="No current project documents hardening or relocking in our data. Ordered by builds in the last 30 and 90 days."
+                description="No current project documents hardening or bootloader relocking in our data. Ordered by builds in the last 30 and 90 days."
               />
               <RankingTable
                 devices={rest}

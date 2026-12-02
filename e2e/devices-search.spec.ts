@@ -52,7 +52,7 @@ test("a group page carries its property as one removable chip", async ({
   ).toHaveAttribute("href", "/devices");
   // The duplicate switcher between groups is gone.
   await expect(
-    page.getByRole("link", { name: "Relock supported", exact: true }),
+    page.getByRole("link", { name: "Bootloader relocking", exact: true }),
   ).toHaveCount(0);
 });
 

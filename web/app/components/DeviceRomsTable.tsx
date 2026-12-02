@@ -45,7 +45,7 @@ const SUPPORT_FILTERS: Array<{
   title?: string;
 }> = [
   { value: "all", label: "All" },
-  { value: "relock", label: "Relock" },
+  { value: "relock", label: "Relocking" },
   { value: "hardened", label: "Hardened" },
   {
     value: "recent",
@@ -404,10 +404,10 @@ function SupportCell({ rom }: { rom: RomSupport }) {
           target="_blank"
           rel="noopener"
           title={`${relock.summary}${scope}`}
-          aria-label={`Relock source for ${rom.name}`}
+          aria-label={`Bootloader relocking source for ${rom.name}`}
           className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          relock
+          relocking
         </a>
       )}
       {rom.verifiedBoot?.status === "supported" && (
@@ -431,7 +431,7 @@ function SupportCell({ rom }: { rom: RomSupport }) {
           title={`${relock.summary}${scope}`}
           className="text-xs text-muted-foreground"
         >
-          no relock
+          no relocking
         </span>
       )}
       {relock?.status === "unknown" && (
@@ -439,7 +439,7 @@ function SupportCell({ rom }: { rom: RomSupport }) {
           title={`${relock.summary}${scope}`}
           className="text-xs text-muted-foreground"
         >
-          relock unknown
+          relocking unknown
         </span>
       )}
       {!rom.hardened &&

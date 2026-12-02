@@ -91,7 +91,7 @@ export function BootloaderPolicyCard({
 
       {relock.length > 0 && (
         <p className="mt-3 border-t border-border pt-3 text-sm">
-          Relock after a custom ROM:{" "}
+          Relocking after a custom ROM:{" "}
           {relock.map((rom, index) => (
             <span key={rom.id}>
               {index > 0 && ", "}

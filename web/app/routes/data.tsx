@@ -335,7 +335,7 @@ export default function DataRoute() {
           A match says a project reports a build for a device. Where the source
           publishes them, the match also carries the newest build's date and the
           security patch level that build reports. Most sources publish neither:
-          empty means not published, not unpatched. Relock statements are the
+          empty means not published, not unpatched. Relocking statements are the
           projects' own wording, quoted with a source; a missing one means no
           project statement covers that device and ROM, not that relocking
           fails. Still no check that a build is reproducible and no signing-key

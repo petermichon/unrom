@@ -146,7 +146,7 @@ export default function DevicePairRoute() {
           )}
         </Fact>
 
-        <Fact title="Relock support">
+        <Fact title="Bootloader relocking">
           {rom.relock ? (
             <div className="flex flex-col gap-2">
               <p className="font-medium text-foreground">

@@ -152,7 +152,7 @@ test("device pages name the ROMs that document relocking", async ({ page }) => {
   await page.goto("/devices/google/tokay");
 
   const policy = page.getByRole("region", { name: "Bootloader unlock" });
-  await expect(policy.getByText(/Relock after a custom ROM/)).toBeVisible();
+  await expect(policy.getByText(/Relocking after a custom ROM/)).toBeVisible();
   await expect(
     policy.getByRole("link", { name: "GrapheneOS" }),
   ).toHaveAttribute("href", "/roms/grapheneos");

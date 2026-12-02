@@ -23,7 +23,9 @@ test("an indexable pair page states its facts and sources", async ({
     "datetime",
     /^\d{4}-\d{2}-\d{2}$/,
   );
-  const relock = page.locator("section").filter({ hasText: "Relock support" });
+  const relock = page
+    .locator("section")
+    .filter({ hasText: "Bootloader relocking" });
   await expect(
     relock.getByRole("link", { name: "Project statement" }),
   ).toHaveAttribute("href", /grapheneos\.org/);

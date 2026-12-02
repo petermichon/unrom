@@ -46,7 +46,7 @@ export const DEVICE_GROUPS: readonly DeviceGroup[] = [
     description:
       "Android devices with a ROM that documents its security updates, exploit protections and bootloader relocking.",
     summary:
-      "A ROM documents security updates, exploit protections and relocking.",
+      "A ROM documents security updates, exploit protections and locking the bootloader again.",
     romSummary:
       "{rom} documents security updates, exploit protections and bootloader relocking.",
     filters: { hardened: true },
@@ -54,9 +54,9 @@ export const DEVICE_GROUPS: readonly DeviceGroup[] = [
   {
     id: "relock-supported",
     path: "/device-groups/relock-supported",
-    name: "Relock supported",
-    heading: "Relock supported devices",
-    title: "Android devices with relock support | unrom",
+    name: "Bootloader relocking",
+    heading: "Devices with bootloader relocking",
+    title: "Android devices with bootloader relocking | unrom",
     description:
       "Android devices with a ROM that documents locking the bootloader again after installation.",
     summary: "A ROM documents locking the bootloader again.",
@@ -88,7 +88,7 @@ export const DEVICE_GROUPS: readonly DeviceGroup[] = [
 
 export const GROUPS_TITLE = "Android device groups | unrom";
 export const GROUPS_DESCRIPTION =
-  "Browse Android devices by a property of their ROM support: hardening, relock support, recent builds and ROM coverage. Groups describe coverage, not quality.";
+  "Browse Android devices by a property of their ROM support: hardening, bootloader relocking, recent builds and ROM coverage. Groups describe coverage, not quality.";
 
 export function deviceGroup(id: string): DeviceGroup | undefined {
   return DEVICE_GROUPS.find((group) => group.id === id);

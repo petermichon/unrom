@@ -56,7 +56,7 @@ export function BrowseMenuCards({ onNavigate, className }: MenuCardsProps) {
       <PanelCard
         to="/device-groups"
         title="Device groups"
-        subtitle="Hardened, relock and recent"
+        subtitle="Hardened, relocking and recent"
         icon={<Layers className="size-5" strokeWidth={DEVICE_ICON_STROKE} />}
         onNavigate={onNavigate}
       />
