@@ -427,11 +427,6 @@ function PairListView({
           <DeviceGrid groups={relockGroups} />
         </section>
       )}
-
-      <p className="max-w-[80ch] text-sm leading-relaxed text-muted-foreground">
-        Not listed means no documented claim, not a verdict. No price, hardware
-        or availability.
-      </p>
     </div>
   );
 }

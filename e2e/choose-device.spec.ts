@@ -121,7 +121,6 @@ test("choose a device opens with the best-supported combinations", async ({
 
   // No device table on the default view: the pair lines are the answer.
   await expect(page.locator("main table")).toHaveCount(0);
-  await expect(page.getByText(/not a verdict/i)).toBeVisible();
 });
 
 test("the full comparison keeps the three documented-support tiers", async ({
