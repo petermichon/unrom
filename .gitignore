@@ -1,4 +1,5 @@
 node_modules/
+.agents/
 web/build/
 server/dist/
 .react-router/
