@@ -69,6 +69,14 @@ Two consequences, because they are the ones that come up:
   secondary, are in [PRODUCT.md](./PRODUCT.md). Primary navigation, ranking and
   promotion decisions follow it.
 
+## Browser support
+
+Target **Baseline Widely available**, with no polyfills. A feature that is only
+Newly available may be used behind a feature check with a fallback of roughly 20
+lines or fewer; if the fallback would be larger, design around the feature
+instead. Single-engine and Origin Trial features are used only when explicitly
+asked for, never as the basis of a layout or interaction.
+
 ## Beta policy
 
 **While in beta, nothing public is a compatibility promise.** Routes, URLs, query
