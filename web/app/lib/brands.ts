@@ -9,7 +9,7 @@ export type Brand = BrandSummary;
  * catalogues, with the A–Z comparator as a stable, hidden tiebreaker.
  */
 export function brandRanking(brands: readonly BrandSummary[]): Brand[] {
-  return [...brands].sort(
+  return brands.toSorted(
     (a, b) =>
       b.withRoms - a.withRoms ||
       b.deviceCount - a.deviceCount ||

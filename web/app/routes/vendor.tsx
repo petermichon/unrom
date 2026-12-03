@@ -126,7 +126,7 @@ async function load(vendorParam: string, request: URL) {
   return {
     vendor: brand.vendor,
     vendorName: brand.vendorName,
-    brands: [...brands].sort(
+    brands: brands.toSorted(
       (a, b) => bySortKey(a.vendorName, b.vendorName) || 0,
     ),
     q,
