@@ -73,7 +73,9 @@ export async function fetchSource(
     return await response.text();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return new Error(`Failed to fetch ${label} devices: ${message}`);
+    return new Error(`Failed to fetch ${label} devices: ${message}`, {
+      cause: error,
+    });
   }
 }
 
@@ -140,6 +142,8 @@ export async function fetchTreeSnapshot(options: {
     return JSON.stringify({ files });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return new Error(`Failed to fetch ${options.label} devices: ${message}`);
+    return new Error(`Failed to fetch ${options.label} devices: ${message}`, {
+      cause: error,
+    });
   }
 }

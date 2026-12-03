@@ -53,6 +53,7 @@ export async function listDevices(): Promise<string | Error> {
       `Failed to fetch Lunaris AOSP devices: ${
         error instanceof Error ? error.message : error
       }`,
+      { cause: error },
     );
   }
 }

@@ -68,6 +68,7 @@ export async function listDevices(): Promise<string | Error> {
       `Failed to fetch GrapheneOS devices: ${
         error instanceof Error ? error.message : error
       }`,
+      { cause: error },
     );
   }
 }

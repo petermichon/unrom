@@ -128,6 +128,7 @@ export async function listDevices(): Promise<string | Error> {
       `Failed to fetch Evolution X devices: ${
         error instanceof Error ? error.message : error
       }`,
+      { cause: error },
     );
   }
 }

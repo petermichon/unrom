@@ -51,6 +51,7 @@ export async function listDevices(): Promise<string | Error> {
       `Failed to fetch PixelExtended devices: ${
         error instanceof Error ? error.message : error
       }`,
+      { cause: error },
     );
   }
 }

@@ -45,6 +45,8 @@ export async function listDevices(): Promise<string | Error> {
     return JSON.stringify({ devices });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return new Error(`Failed to fetch PixelOS devices: ${message}`);
+    return new Error(`Failed to fetch PixelOS devices: ${message}`, {
+      cause: error,
+    });
   }
 }
