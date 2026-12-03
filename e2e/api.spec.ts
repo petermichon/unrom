@@ -62,7 +62,7 @@ test("sort=name overrides coverage-first on directory pages", async ({
   const devices = (await response.json()) as Device[];
   const key = (device: Device) =>
     (device.name ?? device.codename).toLowerCase();
-  const expected = [...devices].sort((a, b) =>
+  const expected = devices.toSorted((a, b) =>
     key(a) < key(b)
       ? -1
       : key(a) > key(b)
@@ -92,7 +92,7 @@ test("sort=roms orders devices by ROM count", async ({ request }) => {
     await request.get("/api/devices?sort=roms&limit=10")
   ).json()) as Device[];
   const counts = devices.map((device) => device.roms.length);
-  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  expect(counts).toEqual(counts.toSorted((a, b) => b - a));
 });
 
 test("recent builds are one per device, newest first", async ({ request }) => {
@@ -111,7 +111,7 @@ test("recent builds are one per device, newest first", async ({ request }) => {
   expect(new Set(devices).size).toBe(devices.length);
 
   const dates = builds.map((build) => build.buildDate);
-  expect(dates).toEqual([...dates].sort().reverse());
+  expect(dates).toEqual(dates.toSorted().reverse());
   for (const build of builds) {
     expect(build.romId).toBeTruthy();
     expect(build.buildDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
@@ -128,7 +128,7 @@ test("current support counts active recent builds", async ({ request }) => {
   expect(devices.length).toBeGreaterThan(0);
 
   const counts = devices.map((device) => device.romCount);
-  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  expect(counts).toEqual(counts.toSorted((a, b) => b - a));
   for (const device of devices) expect(device.romCount).toBeGreaterThan(0);
 
   const keys = devices.map((device) => `${device.vendor}/${device.codename}`);

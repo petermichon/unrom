@@ -165,6 +165,6 @@ export async function writeSourceHealth(
   entries: readonly SourceHealthEntry[],
   path = SOURCE_HEALTH_PATH,
 ): Promise<void> {
-  const health: SourceHealth = { sources: [...entries].sort(byFile) };
+  const health: SourceHealth = { sources: entries.toSorted(byFile) };
   await writeFile(path, `${JSON.stringify(health, null, 2)}\n`, "utf8");
 }

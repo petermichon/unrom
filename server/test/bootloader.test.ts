@@ -54,6 +54,6 @@ test("bootloader policy list is sorted by display name", () => {
   const names = listBootloaderPolicies().map((policy) => policy.vendorName);
   assert.deepEqual(
     names,
-    [...names].sort((a, b) => a.localeCompare(b)),
+    names.toSorted((a, b) => a.localeCompare(b)),
   );
 });

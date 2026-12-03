@@ -1115,8 +1115,8 @@ export function createApi(dbPath: string) {
       matches(`${brand.vendor} ${brand.vendorName}`),
     );
     const brandTotal = vendorCounts.length;
-    const brands: BrandSummary[] = [...vendorCounts]
-      .sort(
+    const brands: BrandSummary[] = vendorCounts
+      .toSorted(
         (a, b) =>
           b.withRoms - a.withRoms ||
           b.deviceCount - a.deviceCount ||
@@ -1165,8 +1165,8 @@ export function createApi(dbPath: string) {
         deviceCount: deviceCountByRom.get(rom.id) ?? 0,
       }));
     const romTotal = romMatches.length;
-    const matchedRoms = [...romMatches]
-      .sort(
+    const matchedRoms = romMatches
+      .toSorted(
         (a, b) => b.deviceCount - a.deviceCount || bySortKey(a.name, b.name),
       )
       .slice(0, 20);
@@ -1747,7 +1747,7 @@ export function createApi(dbPath: string) {
     options: DeviceOption[],
     sort: OptionsQuery["sort"] = "build",
   ): DeviceOption[] {
-    return [...options].sort((a, b) => {
+    return options.toSorted((a, b) => {
       if (sort === "device") {
         return (
           bySortKey(a.name ?? a.codename, b.name ?? b.codename) ||
