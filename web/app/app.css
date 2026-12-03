@@ -339,6 +339,15 @@ input[type="search"]::-webkit-search-decoration {
   }
   body {
     @apply bg-background text-foreground;
+    /* Scale the fallback stack to Manrope's x-height while the web font loads,
+       so the swap does not change how much room the line takes. */
+    font-size-adjust: from-font;
+  }
+  /* Body copy wraps for the paragraph, not just the line: this keeps a single
+     word from being left alone on the last line. Headings opt into `balance`
+     where they are short enough for it. */
+  p {
+    text-wrap: pretty;
   }
   html {
     @apply font-sans;

@@ -38,6 +38,8 @@ import { useInitialDocument } from "@/lib/use-initial-document";
 interface Props<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  /** Accessible name for the table and its horizontal scroll region. */
+  label: string;
   toolbar?: (table: TanStackTable<TData>) => ReactNode;
   columnClassName?: (columnId: string) => string | undefined;
   /** Width classes per column, applied in place of the equal-share default. */
@@ -105,6 +107,7 @@ function useControllableState<T>(
 export function DataTable<TData, TValue>({
   columns,
   data,
+  label,
   toolbar,
   columnClassName,
   columnWidths,
@@ -217,8 +220,12 @@ export function DataTable<TData, TValue>({
     <div className="flex flex-col gap-4">
       {toolbar?.(table)}
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
-        <Table className={cn("table-fixed", tableClassName)}>
+      <div className="rounded-2xl border border-border bg-card">
+        <Table
+          aria-label={label}
+          containerProps={{ role: "region", "aria-label": label, tabIndex: 0 }}
+          className={cn("table-fixed", tableClassName)}
+        >
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>

@@ -247,6 +247,7 @@ export default function DeviceRomsTable({
 
   return (
     <DataTable
+      label="Custom ROMs for this device"
       columns={columns}
       data={filteredRoms}
       columnClassName={columnClassName}

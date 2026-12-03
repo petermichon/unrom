@@ -128,6 +128,7 @@ export default function RomDevicesTable({ devices }: Props) {
 
   return (
     <DataTable
+      label="Devices supported by this ROM"
       columns={columns}
       data={devices}
       columnClassName={columnClassName}

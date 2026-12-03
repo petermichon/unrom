@@ -113,6 +113,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           // stay above it. Safari ignores it and still overlays.
           content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
         />
+        {/* Let the browser theme the canvas and native UI from the system
+            preference before CSS and the theme script resolve. The `.dark`
+            class still decides the page's own colours. */}
+        <meta name="color-scheme" content="light dark" />
         <Meta />
         <script
           // Apply the stored theme before first paint so a dark preference does
