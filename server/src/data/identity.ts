@@ -142,6 +142,7 @@ const VENDOR_BY_CODENAME: Record<string, string> = {
   "2e": "teracube",
   "6781": "advan",
   a12nseea: "samsung",
+  ansuz: "volla",
   beyond0qlte: "samsung",
   beyond1qlte: "samsung",
   beyond2qlte: "samsung",

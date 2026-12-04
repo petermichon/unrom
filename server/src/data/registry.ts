@@ -820,6 +820,7 @@ export const DEVICE_NAMES: Record<string, string[]> = {
 
   "ulefone\0armor34plus": ["Ulefone Armor 34+"],
 
+  "volla\0ansuz": ["Volla Phone Plinius"],
   "volla\0mimir": ["Volla Tablet"],
 
   "vsmart\0casuarina": ["Vsmart Joy 3"],
