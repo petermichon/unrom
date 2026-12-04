@@ -5,6 +5,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 export const SERVER_ROOT = resolve(here, "..");
 
+// The workspace manifest: `repository.url` is the canonical repository URL.
+export const PACKAGE_JSON_PATH = resolve(SERVER_ROOT, "../package.json");
+
 export const DATA_DIR = process.env.DATA_DIR
   ? resolve(process.env.DATA_DIR)
   : resolve(SERVER_ROOT, "../data");

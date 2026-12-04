@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { PageHeader } from "@/components/PageHeader";
 import { modifiedMeta, pageMeta } from "@/lib/seo";
+import { REPO_ISSUES_URL as GITHUB_ISSUES } from "@/lib/repo";
 import type { Route } from "./+types/methodology";
 
 const LAST_UPDATED = "2026-11-23";
@@ -15,8 +16,6 @@ export const meta: Route.MetaFunction = () => [
   }),
   ...modifiedMeta(LAST_UPDATED),
 ];
-
-const GITHUB_ISSUES = "https://github.com/petermichon/unrom/issues";
 
 export default function MethodologyRoute() {
   return (

@@ -7,6 +7,8 @@
  * endpoints from the README.
  */
 
+import { REPO_URL } from "../repo.ts";
+
 const nullableString = { type: ["string", "null"] };
 
 const errorSchema = {
@@ -990,7 +992,7 @@ export const openapi = {
   },
   externalDocs: {
     description: "Source repository",
-    url: "https://github.com/petermichon/unrom",
+    url: REPO_URL,
   },
   servers: [{ url: "/", description: "This host" }],
   tags: [

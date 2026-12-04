@@ -129,7 +129,7 @@ npm run registry:suggest -- asus    # paste-ready entries for one vendor
 Server bootstrap:
 
 ```sh
-git clone https://github.com/petermichon/unrom.git /srv/unrom
+git clone <repository-url> /srv/unrom
 cd /srv/unrom
 docker compose -f deploy/compose.yaml --profile proxy --profile deploy up -d --build
 ```

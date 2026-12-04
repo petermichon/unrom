@@ -14,6 +14,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { REPO_URL as GITHUB_URL } from "@/lib/repo";
 import { useScrollFade } from "@/lib/use-scroll-fade";
 
 interface Props {
@@ -22,7 +23,6 @@ interface Props {
   children: ReactNode;
 }
 
-const GITHUB_URL = "https://github.com/petermichon/unrom";
 const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
 
 function MobileMenu() {

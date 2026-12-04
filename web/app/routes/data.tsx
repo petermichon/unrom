@@ -22,10 +22,10 @@ import {
   pageMeta,
   updatedAtFromMatches,
 } from "@/lib/seo";
+import { REPO_URL } from "@/lib/repo";
 import { formatNumber } from "@/lib/utils";
 import type { Route } from "./+types/data";
 
-const REPO_URL = "https://github.com/petermichon/unrom";
 const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
 
 async function load() {

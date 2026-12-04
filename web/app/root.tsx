@@ -20,6 +20,7 @@ import AppShell from "@/components/AppShell";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
 import { fetchMeta, syncContentHash } from "@/lib/data";
+import { REPO_ISSUES_URL as ISSUES_URL } from "@/lib/repo";
 import { keepLoaderDataOnSearchChange } from "@/lib/revalidate";
 
 export async function loader() {
@@ -175,8 +176,6 @@ export default function App() {
     </AppShell>
   );
 }
-
-const ISSUES_URL = "https://github.com/petermichon/unrom/issues";
 
 /** Live online status; the server has no opinion and assumes online. */
 function useOnline(): boolean {
