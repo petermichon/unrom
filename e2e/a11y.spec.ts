@@ -55,6 +55,18 @@ test("open mega menu has no accessibility violations", async ({ page }) => {
     await expect(page.locator("#mega-menu")).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 10_000 });
 
+  // Axe must sample the settled panel: the 150 ms fade-in blends the text
+  // colour with the background, which trips the contrast rule mid-animation.
+  await page
+    .locator("#mega-menu .mega-panel")
+    .evaluate((panel) =>
+      Promise.all(
+        panel
+          .getAnimations({ subtree: true })
+          .map((animation) => animation.finished),
+      ),
+    );
+
   const { violations } = await analyze(page);
   expect(violations).toEqual([]);
 });
