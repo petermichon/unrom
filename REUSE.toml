@@ -1,0 +1,49 @@
+version = 1
+
+# Default: everything in the repository is AGPL code, config or documentation.
+# The tables below only override the paths whose terms differ. Last match wins.
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 The unrom Authors"
+SPDX-License-Identifier = "AGPL-3.0-only"
+
+# Curated dataset and exports.
+[[annotations]]
+path = "data/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 The unrom Authors"
+SPDX-License-Identifier = "ODbL-1.0"
+
+# The data licence pointer itself.
+[[annotations]]
+path = "DATA_LICENSE"
+precedence = "override"
+SPDX-FileCopyrightText = "2009 Open Data Commons"
+SPDX-License-Identifier = "ODbL-1.0"
+
+# Bundled fonts (Fontsource copies).
+[[annotations]]
+path = ["web/public/fonts/manrope-*", "web/public/fonts/OFL-manrope.txt"]
+precedence = "override"
+SPDX-FileCopyrightText = "The Manrope Project Authors"
+SPDX-License-Identifier = "OFL-1.1"
+
+[[annotations]]
+path = "web/public/fonts/roboto-mono-*"
+precedence = "override"
+SPDX-FileCopyrightText = "Google Inc."
+SPDX-License-Identifier = "Apache-2.0"
+
+# Brand marks: nominative use, not covered by the project licence.
+[[annotations]]
+path = "web/public/brand/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Their respective owners"
+SPDX-License-Identifier = "LicenseRef-ThirdParty-Trademarks"
+
+# Captured third-party API responses used for internal SEO analysis.
+[[annotations]]
+path = "seo-audit/data/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Exa, Parallel, Tavily, Tinyfish"
+SPDX-License-Identifier = "LicenseRef-ThirdParty-API-Output"

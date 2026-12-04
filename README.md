@@ -23,9 +23,12 @@ covers the sign-off and the licence terms.
 
 ## License
 
-- **Code**: AGPL-3.0-only ([`LICENSE`](./LICENSE)).
+- **Code**: AGPL-3.0-only ([`LICENSE`](./LICENSE)); per-path licensing is
+  declared in [`REUSE.toml`](./REUSE.toml) and checked in CI.
 - **Data & exports**: ODbL-1.0 ([`DATA_LICENSE`](./DATA_LICENSE)); upstream ROM
   data keeps its own terms. See [`ATTRIBUTION.md`](./ATTRIBUTION.md).
+- **Fonts & marks**: bundled fonts keep their OFL-1.1/Apache-2.0 licences; brand
+  logos remain their owners' trademarks. Details in [`LICENSES/`](./LICENSES).
 - **Trademarks**: Android is a trademark of Google LLC. All other product names,
   logos, and brands are property of their respective owners and are used for
   identification purposes only. unrom is not affiliated with or endorsed by any

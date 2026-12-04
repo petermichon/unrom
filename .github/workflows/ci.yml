@@ -55,3 +55,10 @@ jobs:
             test-results
             playwright-report
           retention-days: 7
+
+  compliance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx run reuse lint

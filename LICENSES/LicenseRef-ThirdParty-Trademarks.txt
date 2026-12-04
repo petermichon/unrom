@@ -1,0 +1,11 @@
+Third-party brand marks
+=======================
+
+The files under web/public/brand/ are the logos and word marks of their
+respective projects (LineageOS, GrapheneOS, CalyxOS, /e/OS, crDroid, alt:V,
+and others).
+
+They are included for identification and nominative reference only. No licence
+is granted to use them as trademarks, and they are not covered by the AGPL
+grant that applies to the rest of this repository. All rights remain with their
+owners.
