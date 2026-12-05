@@ -250,6 +250,14 @@ input[type="search"]::-webkit-search-decoration {
     @apply divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card;
   }
 
+  /* The ranking list is long; let the browser skip layout and paint for cards
+     that are off-screen. Browsers without `content-visibility` render them
+     normally, so this is purely an enhancement. */
+  .device-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 190px;
+  }
+
   /* Vendor cards keep each brand's hue but take the palette's lightness and
      chroma, so eight brands in a grid still read as one warm surface system.
      The hue is set per vendor below; the fallback is the unrom green. */
@@ -317,10 +325,8 @@ input[type="search"]::-webkit-search-decoration {
     --brand-hue: 150;
   }
 
-  /* A ROM card follows the brand card's rule: the project's hue at the card
-     surface's lightness, so five projects still read as one system. The border
-     picks up the project's accent on hover, and the mark sits on a plain card
-     surface so the logo keeps its own colours. */
+  /* A ROM card is a single flat field: the project's hue fills the surface and
+     the mark sits cropped at the top corner. No fade, no gradient, no seam. */
   .rom-card {
     --rom-tint: oklch(0.955 calc(var(--rom-chroma) * 0.75) var(--rom-hue));
     background: var(--rom-tint);
@@ -328,7 +334,47 @@ input[type="search"]::-webkit-search-decoration {
   .dark .rom-card {
     --rom-tint: oklch(0.265 calc(var(--rom-chroma) * 0.5) var(--rom-hue));
   }
+  .rom-card-all {
+    --rom-hue: 152;
+    --rom-chroma: 0.03;
+  }
+  .rom-card-watermark {
+    position: absolute;
+    top: -26px;
+    right: -16px;
+    z-index: 0;
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    pointer-events: none;
+    opacity: 0.14;
+    filter: grayscale(1) brightness(0);
+    transform: rotate(-8deg);
+  }
+  .dark .rom-card-watermark {
+    opacity: 0.18;
+    filter: grayscale(1) brightness(0) invert(1);
+  }
+  .rom-card-status {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 2;
+  }
+  .rom-card-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding: 0 18px 16px;
+  }
   .rom-card .rom-card-mark {
+    position: relative;
+    z-index: 2;
     background-color: var(--card);
   }
 }

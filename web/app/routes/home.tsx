@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, LayoutGrid, ShieldCheck } from "lucide-react";
 import { Link, useLoaderData } from "react-router";
 import BrandGrid from "@/components/BrandGrid";
 import DeviceSearch from "@/components/DeviceSearch";
@@ -284,20 +284,30 @@ export default function Home() {
                   to={`/roms/${rom.id}`}
                   prefetch="intent"
                   data-rom={rom.id}
-                  className="rom-card group flex h-full min-h-0 flex-col gap-3.5 rounded-2xl border border-border p-[18px] outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[124px]"
+                  className="rom-card group relative flex h-full min-h-[178px] flex-col overflow-hidden rounded-2xl border border-border outline-none transition-colors hover:border-brand/40 focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
-                  <span className="flex items-start justify-between gap-2">
-                    <RomIcon rom={rom} />
-                    {rom.status !== "active" && (
+                  {ROM_LOGOS[rom.id] && (
+                    <img
+                      src={ROM_LOGOS[rom.id]}
+                      alt=""
+                      aria-hidden="true"
+                      className="rom-card-watermark"
+                    />
+                  )}
+                  {rom.status !== "active" && (
+                    <span className="rom-card-status">
                       <StatusPill status={rom.status} />
-                    )}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="line-clamp-2 text-base leading-[1.3] font-[650]">
-                      {rom.name}
                     </span>
-                    <span className="mt-0.5 block text-[14px] text-muted-foreground tabular-nums">
-                      {formatNumber(rom.deviceCount)} devices
+                  )}
+                  <span className="rom-card-body">
+                    <RomIcon rom={rom} />
+                    <span className="min-w-0">
+                      <span className="line-clamp-2 text-base leading-[1.3] font-[650]">
+                        {rom.name}
+                      </span>
+                      <span className="mt-0.5 block text-[14px] text-muted-foreground tabular-nums">
+                        {formatNumber(rom.deviceCount)} devices
+                      </span>
                     </span>
                   </span>
                 </Link>
@@ -309,20 +319,22 @@ export default function Home() {
               <Link
                 to="/roms"
                 prefetch="intent"
-                className="group flex h-full min-h-0 flex-col justify-between gap-3.5 rounded-2xl border border-border bg-card p-[18px] outline-none transition-colors hover:border-foreground/25 focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[124px]"
+                className="rom-card rom-card-all group relative flex h-full min-h-[178px] flex-col overflow-hidden rounded-2xl border border-border outline-none transition-colors hover:border-brand/40 focus-visible:ring-3 focus-visible:ring-ring/50"
               >
-                <span
-                  aria-hidden="true"
-                  className="flex size-[42px] items-center justify-center rounded-full bg-accent text-accent-foreground"
-                >
-                  <ArrowRight className="size-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-base leading-[1.3] font-[650]">
-                    All {formatNumber(counts.roms)} ROMs
+                <span className="rom-card-body">
+                  <span
+                    aria-hidden="true"
+                    className="rom-card-mark flex size-[42px] shrink-0 items-center justify-center rounded-full bg-card text-foreground ring-1 ring-border ring-inset"
+                  >
+                    <LayoutGrid className="size-4" />
                   </span>
-                  <span className="mt-0.5 block text-[14px] text-muted-foreground">
-                    Every project in the index
+                  <span className="min-w-0">
+                    <span className="block text-base leading-[1.3] font-[650]">
+                      All {formatNumber(counts.roms)} ROMs
+                    </span>
+                    <span className="mt-0.5 block text-[14px] text-muted-foreground">
+                      Every project in the index
+                    </span>
                   </span>
                 </span>
               </Link>

@@ -66,61 +66,80 @@ test("choose a device opens with the best-supported combinations", async ({
     page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Hardened support", level: 2 }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Bootloader relocking", level: 2 }),
+    page.getByText(
+      "Devices with a current build, ordered by documented hardening, then bootloader relocking and recent builds.",
+    ),
   ).toBeVisible();
 
   const key = (option: Option) => `${option.vendor}/${option.codename}`;
-  const hardenedKeys = new Set(hardened.map(key));
-  const hardenedDevices = hardenedKeys.size;
-  const hardenedDevicePairs = [...hardened, ...relock].filter((option) =>
-    hardenedKeys.has(key(option)),
-  ).length;
-  const relockOnly = relock.filter((option) => !hardenedKeys.has(key(option)));
-  const relockDevices = new Set(relockOnly.map(key)).size;
+  const allOptions = [...hardened, ...relock];
+  const deviceCount = new Set(allOptions.map(key)).size;
 
-  const hardenedCards = page.locator(
-    'section[aria-labelledby="hardened-pairs"] > ul > li',
-  );
-  await expect(hardenedCards).toHaveCount(hardenedDevices);
-  const hardenedPairs = page.locator(
-    'section[aria-labelledby="hardened-pairs"] > ul > li ul > li',
-  );
-  await expect(hardenedPairs).toHaveCount(hardenedDevicePairs);
-  const relockCards = page.locator(
-    'section[aria-labelledby="relock-pairs"] > ul > li',
-  );
-  await expect(relockCards).toHaveCount(relockDevices);
-  const relockPairs = page.locator(
-    'section[aria-labelledby="relock-pairs"] > ul > li ul > li',
-  );
-  await expect(relockPairs).toHaveCount(relockOnly.length);
+  const list = page.getByRole("list", {
+    name: "Devices with documented support",
+  });
+  await expect(list.locator("> li")).toHaveCount(deviceCount);
+  await expect(list.locator("> li ul > li")).toHaveCount(allOptions.length);
 
-  const first = hardenedCards.first();
+  const first = list.locator("> li").first();
   await expect(first).toContainText(top.name ?? "");
   await expect(
     first.locator(`a[href="/devices/${top.vendor}/${top.codename}"]`),
-  ).toBeVisible();
-  await expect(
-    page.getByText(
-      /A project documents patches, mitigations.*locking the bootloader again/i,
-    ),
   ).toBeVisible();
   await expect(
     first.locator(
       `a[href="/devices/${top.vendor}/${top.codename}/${top.romId}"]`,
     ),
   ).toBeVisible();
-  // The visible tier marker and date must be in the link's accessible name,
-  // not hidden by a short aria-label.
+  // The visible facts and date must be in the link's accessible name, not
+  // hidden by a short aria-label.
   await expect(
     page.getByRole("link", { name: /relocking.*updated/i }).first(),
   ).toBeVisible();
 
-  // No device table on the default view: the pair lines are the answer.
+  // No device table on the default view: the card list is the answer.
   await expect(page.locator("main table")).toHaveCount(0);
+});
+
+test("property pills toggle independently and filter the rows in place", async ({
+  page,
+  request,
+}) => {
+  const hardened = (await options(request, "hardened=true")).sort(byQuality);
+  const key = (option: Option) => `${option.vendor}/${option.codename}`;
+  const hardenedDevices = new Set(hardened.map(key));
+
+  await page.goto("/choose-device");
+
+  const relocking = page.getByRole("button", { name: "Relocking" });
+  await expect(relocking).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByRole("button", {
+      name: /^(Relocking|Verified boot|Patches|Mitigations)$/,
+    }),
+  ).toHaveCount(4);
+
+  const list = page.getByRole("list", {
+    name: "Devices with documented support",
+  });
+  await relocking.click();
+
+  // In-place state: no URL parameter, no reset control.
+  await expect(page).toHaveURL(/\/choose-device$/);
+  await expect(relocking).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Show all" })).toHaveCount(0);
+
+  // Only the hardened options still match one of the selected properties.
+  await expect(list.locator("> li:visible")).toHaveCount(hardenedDevices.size);
+  await expect(list.locator("> li ul > li:visible")).toHaveCount(
+    hardened.length,
+  );
+  await expect(page.getByRole("status")).toHaveText(
+    `${hardenedDevices.size} devices.`,
+  );
+
+  await relocking.click();
+  await expect(relocking).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the full comparison keeps the three documented-support tiers", async ({
@@ -137,6 +156,9 @@ test("the full comparison keeps the three documented-support tiers", async ({
 
   await page.goto("/choose-device?view=all");
 
+  await expect(
+    page.getByRole("group", { name: "Filter by documented property" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", { name: "Hardened support", level: 2 }),
   ).toBeVisible();

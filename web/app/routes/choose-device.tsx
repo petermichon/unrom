@@ -1,10 +1,11 @@
-import { type ReactNode } from "react";
+import { memo, useCallback, useMemo, useState, type ReactNode } from "react";
 import {
-  ArrowRight,
   CalendarClock,
   CalendarRange,
+  Check,
   Clock,
   FileCheck2,
+  FilterX,
   LockKeyhole,
   ShieldCheck,
 } from "lucide-react";
@@ -30,6 +31,39 @@ import type { Route } from "./+types/choose-device";
 /** The device table is a comparison too; the directory has the rest. */
 const OTHERS_SIZE = 50;
 
+type PropertyFilter = "relocking" | "verified-boot" | "patches" | "mitigations";
+
+const PROPERTY_LABELS: Record<PropertyFilter, string> = {
+  relocking: "Relocking",
+  "verified-boot": "Verified boot",
+  patches: "Patches",
+  mitigations: "Mitigations",
+};
+
+const PROPERTY_FILTERS = Object.keys(PROPERTY_LABELS) as PropertyFilter[];
+
+const PROPERTY_BITS = {
+  relocking: 1 << 0,
+  "verified-boot": 1 << 1,
+  patches: 1 << 2,
+  mitigations: 1 << 3,
+} satisfies Record<PropertyFilter, number>;
+
+const ALL_PROPERTIES = (1 << PROPERTY_FILTERS.length) - 1;
+
+/** The properties one option documents, as a bitmask. */
+function optionMask(option: DeviceOption): number {
+  let mask = 0;
+  if (option.relock?.status === "supported") mask |= PROPERTY_BITS.relocking;
+  if (option.verifiedBoot?.status === "supported") {
+    mask |= PROPERTY_BITS["verified-boot"];
+  }
+  if (option.hardening !== null) {
+    mask |= PROPERTY_BITS.patches | PROPERTY_BITS.mitigations;
+  }
+  return mask;
+}
+
 async function load(request: URL) {
   const view = request.searchParams.get("view") === "all" ? "all" : "pairs";
   // The old page paginated and filtered; both are now columns in the table.
@@ -42,6 +76,7 @@ async function load(request: URL) {
 
   if (view === "pairs") {
     const pairs = await fetchQualityPairs();
+    const total = pairs.hardened.length + pairs.relock.length;
     return {
       view,
       pairs,
@@ -49,7 +84,7 @@ async function load(request: URL) {
       relockOnly: [] as SupportRankingDevice[],
       rest: [] as SupportRankingDevice[],
       restTotal: 0,
-      total: pairs.hardened.length + pairs.relock.length,
+      total,
     };
   }
 
@@ -350,7 +385,11 @@ export default function ChooseDeviceRoute() {
     useLoaderData<typeof loader>();
 
   return (
-    <div className="flex flex-col gap-8">
+    <div
+      className={`flex flex-col gap-8 ${
+        view === "all" ? "" : "mx-auto w-full max-w-4xl"
+      }`}
+    >
       <Breadcrumbs
         items={[
           { label: "Home", to: "/" },
@@ -363,7 +402,7 @@ export default function ChooseDeviceRoute() {
         description={
           view === "all"
             ? "Every device with a current build, ordered by documented support. This is the comparison behind the best-supported combinations."
-            : undefined
+            : "Devices with a current build, ordered by documented hardening, then bootloader relocking and recent builds."
         }
       />
 
@@ -387,47 +426,115 @@ function PairListView({
 }: {
   pairs: { hardened: DeviceOption[]; relock: DeviceOption[] };
 }) {
-  const groups = buildDeviceGroups(pairs);
-  const hardenedGroups = groups.filter(
-    (group) => group.bestTier === "hardened",
-  );
-  const relockGroups = groups.filter((group) => group.bestTier === "relock");
-  const allVerifiedBoot =
-    pairs.hardened.length > 0 &&
-    pairs.hardened.every(
-      (option) => option.verifiedBoot?.status === "supported",
-    );
-  const hardenedDescription = `A project documents patches, mitigations${
-    allVerifiedBoot ? ", verified boot" : ""
-  } and locking the bootloader again.`;
+  const [selectedMask, setSelectedMask] = useState(ALL_PROPERTIES);
+
+  // The data is immutable per load: group it and mask each option once.
+  const masks = useMemo(() => {
+    const value = new Map<DeviceOption, number>();
+    for (const option of [...pairs.hardened, ...pairs.relock]) {
+      value.set(option, optionMask(option));
+    }
+    return value;
+  }, [pairs]);
+  const groups = useMemo(() => buildDeviceGroups(pairs), [pairs]);
+
+  // The list stays mounted; only visibility changes. A card whose own mask
+  // did not change is skipped by memo, so a toggle is a class update, not a
+  // remount and image decode.
+  const visibleCount = useMemo(() => {
+    let count = 0;
+    for (const group of groups) {
+      if ((group.mask & selectedMask) !== 0) count++;
+    }
+    return count;
+  }, [groups, selectedMask]);
+
+  const toggle = useCallback((bit: number) => {
+    setSelectedMask((mask) => mask ^ bit);
+  }, []);
 
   return (
-    <div className="flex flex-col gap-8">
-      {hardenedGroups.length > 0 && (
-        <section
-          aria-labelledby="hardened-pairs"
-          className="flex flex-col gap-3"
-        >
-          <SectionHeading
-            id="hardened-pairs"
-            title="Hardened support"
-            description={hardenedDescription}
-          />
-          <DeviceGrid groups={hardenedGroups} />
-        </section>
-      )}
-
-      {relockGroups.length > 0 && (
-        <section aria-labelledby="relock-pairs" className="flex flex-col gap-3">
-          <SectionHeading
-            id="relock-pairs"
-            title="Bootloader relocking"
-            description="A project documents locking the bootloader again after installation, without the full hardening claim."
-          />
-          <DeviceGrid groups={relockGroups} />
-        </section>
-      )}
+    <div className="flex flex-col gap-4">
+      <FilterRow selectedMask={selectedMask} onToggle={toggle} />
+      <div className="flex flex-col gap-3">
+        {visibleCount === 0 ? (
+          <div className="flex flex-col items-center gap-2 py-14 text-center">
+            <FilterX
+              className="size-6 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <p role="status" className="text-sm text-muted-foreground">
+              No devices match the selected properties.
+            </p>
+          </div>
+        ) : (
+          <p role="status" className="text-sm text-muted-foreground">
+            {formatNumber(visibleCount)}{" "}
+            {visibleCount === 1 ? "device" : "devices"}.
+          </p>
+        )}
+        <DeviceGrid groups={groups} selectedMask={selectedMask} masks={masks} />
+      </div>
     </div>
+  );
+}
+
+/** Independent property toggles for the pair-card view. */
+function FilterRow({
+  selectedMask,
+  onToggle,
+}: {
+  selectedMask: number;
+  onToggle: (bit: number) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="Filter by documented property"
+      className="flex flex-wrap items-center gap-2"
+    >
+      {PROPERTY_FILTERS.map((property) => (
+        <FilterPill
+          key={property}
+          label={PROPERTY_LABELS[property]}
+          selected={(selectedMask & PROPERTY_BITS[property]) !== 0}
+          onClick={() => onToggle(PROPERTY_BITS[property])}
+        />
+      ))}
+    </div>
+  );
+}
+
+function FilterPill({
+  label,
+  selected,
+  onClick,
+}: {
+  label: string;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      onClick={onClick}
+      className={
+        selected
+          ? "inline-flex h-8 items-center gap-1.5 rounded-full border border-transparent bg-brand px-3 text-sm font-semibold text-brand-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          : "inline-flex h-8 items-center gap-1.5 rounded-full border border-dashed border-border bg-transparent px-3 text-sm font-semibold text-muted-foreground outline-none transition-colors hover:border-foreground/30 hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      }
+    >
+      {selected ? (
+        <Check aria-hidden="true" className="size-3.5" />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="size-3.5 rounded-full border border-current opacity-40"
+        />
+      )}
+      {label}
+    </button>
   );
 }
 
@@ -436,6 +543,8 @@ interface DeviceGroup {
   options: DeviceOption[];
   /** The device's best documented tier; the section it belongs to. */
   bestTier: "hardened" | "relock";
+  /** Union of the properties its options document. */
+  mask: number;
 }
 
 /**
@@ -455,8 +564,14 @@ function buildDeviceGroups(pairs: {
     if (group) {
       if (tier === "hardened") group.bestTier = "hardened";
       group.options.push(option);
+      group.mask |= optionMask(option);
     } else {
-      groups.set(key, { device: option, options: [option], bestTier: tier });
+      groups.set(key, {
+        device: option,
+        options: [option],
+        bestTier: tier,
+        mask: optionMask(option),
+      });
       order.push(key);
     }
   };
@@ -483,23 +598,53 @@ function buildDeviceGroups(pairs: {
   ];
 }
 
-function DeviceGrid({ groups }: { groups: DeviceGroup[] }) {
+function DeviceGrid({
+  groups,
+  selectedMask,
+  masks,
+}: {
+  groups: DeviceGroup[];
+  selectedMask: number;
+  masks: Map<DeviceOption, number>;
+}) {
   return (
-    <ul className="grid items-start gap-3 sm:grid-cols-2">
-      {groups.map((group) => (
-        <DeviceGroupCard
-          key={`${group.device.vendor}/${group.device.codename}`}
-          group={group}
-        />
-      ))}
+    <ul
+      className="grid items-start gap-3"
+      aria-label="Devices with documented support"
+    >
+      {groups.map((group) => {
+        const visibleRows = group.options.reduce((bits, option, index) => {
+          const visible = ((masks.get(option) ?? 0) & selectedMask) !== 0;
+          return visible ? bits | (1 << index) : bits;
+        }, 0);
+        return (
+          <DeviceGroupCard
+            key={`${group.device.vendor}/${group.device.codename}`}
+            group={group}
+            visibleRows={visibleRows}
+          />
+        );
+      })}
     </ul>
   );
 }
 
-function DeviceGroupCard({ group }: { group: DeviceGroup }) {
+const DeviceGroupCard = memo(function DeviceGroupCard({
+  group,
+  visibleRows,
+}: {
+  group: DeviceGroup;
+  visibleRows: number;
+}) {
   const { device, options } = group;
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-5">
+    <li
+      className={
+        visibleRows === 0
+          ? "hidden"
+          : "device-card flex flex-col gap-3 rounded-2xl border border-border bg-card p-5"
+      }
+    >
       <Link
         to={`/devices/${device.vendor}/${device.codename}`}
         prefetch="intent"
@@ -508,28 +653,38 @@ function DeviceGroupCard({ group }: { group: DeviceGroup }) {
         {brandedDeviceName(device)}
       </Link>
       <ul className="flex flex-col gap-3">
-        {options.map((option) => (
+        {options.map((option, index) => (
           <PairOption
             key={option.romId}
             option={option}
-            showRelock={group.bestTier === "hardened"}
+            visible={((visibleRows >> index) & 1) !== 0}
           />
         ))}
       </ul>
     </li>
   );
-}
+});
 
-function PairOption({
+const PairOption = memo(function PairOption({
   option,
-  showRelock,
+  visible,
 }: {
   option: DeviceOption;
-  showRelock: boolean;
+  visible: boolean;
 }) {
   const build = option.build;
+  const relock = option.relock;
+  const hardening = option.hardening;
+  const relockScope =
+    relock?.scope === "rom"
+      ? " (the statement covers every device it builds)"
+      : "";
+  const verifiedScope =
+    option.verifiedBoot?.scope === "rom"
+      ? " (the statement covers every device it builds)"
+      : "";
   return (
-    <li>
+    <li className={visible ? undefined : "hidden"}>
       <Link
         to={pairPath(option.vendor, option.codename, option.romId)}
         prefetch="intent"
@@ -545,20 +700,46 @@ function PairOption({
           <RomLogo id={option.romId} className="max-h-5 max-w-5" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="flex items-center justify-between gap-2">
-            <span className="text-[14.5px] font-[650]">{option.romName}</span>
-            <ArrowRight
-              className="size-3.5 shrink-0 text-muted-foreground"
-              aria-hidden="true"
-            />
-          </span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            {showRelock && !option.hardened && (
-              <Fact
-                icon={<LockKeyhole className="size-3.5" aria-hidden="true" />}
-              >
-                relocking
-              </Fact>
+          <span className="text-[14.5px] font-[650]">{option.romName}</span>
+          {/* Each row states its own documented facts, the same way the device
+              table does; the card's tier is not a substitute for them. */}
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            {option.buildKind === "unofficial" && (
+              <OptionFact
+                label="unofficial"
+                title="The source lists this as an unofficial build"
+              />
+            )}
+            {option.hardened && hardening && (
+              <>
+                <OptionFact label="patches" title={hardening.patches.summary} />
+                <OptionFact
+                  label="mitigations"
+                  title={hardening.mitigations.summary}
+                />
+              </>
+            )}
+            {relock?.status === "supported" && (
+              <OptionFact
+                label="relocking"
+                title={`${relock.summary}${relockScope}`}
+              />
+            )}
+            {option.verifiedBoot?.status === "supported" && (
+              <OptionFact
+                label="verified boot"
+                title={`${option.verifiedBoot.summary}${verifiedScope}`}
+              />
+            )}
+            {relock?.status === "unsupported" && (
+              <span title={`${relock.summary}${relockScope}`}>
+                no relocking
+              </span>
+            )}
+            {relock?.status === "unknown" && (
+              <span title={`${relock.summary}${relockScope}`}>
+                relocking unknown
+              </span>
             )}
             {build?.date ? (
               <span className="inline-flex items-center gap-1">
@@ -574,13 +755,16 @@ function PairOption({
       </Link>
     </li>
   );
-}
+});
 
-function Fact({ children, icon }: { children: ReactNode; icon?: ReactNode }) {
+/** A compact fact pill; the title carries the source's own wording. */
+function OptionFact({ label, title }: { label: string; title: string }) {
   return (
-    <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
-      {icon}
-      {children}
+    <span
+      title={title}
+      className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-medium text-muted-foreground"
+    >
+      {label}
     </span>
   );
 }
