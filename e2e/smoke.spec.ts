@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+
+// The two product jobs on every engine. The full suite stays on Chromium; this
+// catches an engine-specific rendering or script failure before release.
+test("the home page opens both jobs", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(
+    page.getByRole("button", { name: "Search devices, brands, and ROMs" }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Most supported devices" }),
+  ).toHaveAttribute("href", "/choose-device");
+});
+
+test("a device page renders its support table", async ({ page }) => {
+  await page.goto("/devices/google/cheetah");
+
+  await expect(
+    page.getByRole("heading", { name: "Pixel 7 Pro", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.locator("tbody tr").filter({ hasText: "GrapheneOS" }).first(),
+  ).toBeVisible();
+});
+
+test("the support ranking lists combinations", async ({ page }) => {
+  await page.goto("/choose-device");
+
+  await expect(
+    page.getByRole("heading", { name: "Most supported devices", level: 1 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Hardened support", level: 2 }),
+  ).toBeVisible();
+});
