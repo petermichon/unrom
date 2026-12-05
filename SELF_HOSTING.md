@@ -45,7 +45,7 @@ commit and push turned off, so there is one refresh implementation.
 ```sh
 npm run refresh        # ingest → checks → build → verify → prints changed files
 git diff --stat data/  # review what the sources changed
-git add data/ server/reference-overrides.json server/source-health.json
+git add data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
 git commit -s -m "chore(data): refresh source snapshots"
 git push               # images.yml builds and freshdock deploys
 ```
@@ -73,10 +73,18 @@ bash scripts/refresh-data.sh --no-commit # refresh and report, touch no git stat
 ```
 
 It refuses a dirty tracked tree unless `--no-commit` is given, tolerates partial
-source failures, and commits only `data/`, `server/reference-overrides.json` and
-`server/source-health.json`. Partial ingest still has to pass the build and
-`npm run verify` before anything is committed. Pushes must come from `main`, and
-git identity must be configured because commits are signed off.
+source failures, and commits only `data/`, `server/reference-overrides.json`,
+`server/source-health.json` and `server/vendor-support.json`. Partial ingest
+still has to pass the build and `npm run verify` before anything is committed.
+Pushes must come from `main`, and git identity must be configured because
+commits are signed off.
+
+Every completed run writes `server/dist/refresh-report.json`: ingest counts,
+each check's exit code, the changed snapshot files, the publish reason
+(`unchanged`, `no-commit` or `committed`), whether the commit was pushed, and
+the aggregate status. The decisions behind it — which paths are publishable,
+whether a diff is snapshot-only, and how check failures aggregate — live in
+`scripts/refresh-decisions.ts` and are unit tested with fixtures.
 
 `check:sources` runs after `verify` and compares `server/source-health.json` with
 the registry: a source whose last attempt failed, or whose last success is older

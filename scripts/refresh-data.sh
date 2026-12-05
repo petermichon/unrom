@@ -12,7 +12,9 @@
 # Requires a clean tracked working tree unless --no-commit, and a git identity
 # configured when it commits (the commit is signed off). Partial source failures
 # are expected; snapshots that did refresh are still built, tested and published.
-# Nothing is committed if the build or tests fail.
+# Nothing is committed if the build or tests fail. A completed run writes
+# server/dist/refresh-report.json with the ingest result, check exit codes,
+# changed files and publish decision.
 set -euo pipefail
 
 usage() {
@@ -24,6 +26,9 @@ Usage: bash scripts/refresh-data.sh [--no-pull] [--no-push] [--no-commit]
   --no-commit   Refresh, build, validate and report without touching git
                 (implies --no-push; `npm run refresh` uses this).
   -h, --help    Show this message.
+
+Every completed run writes server/dist/refresh-report.json with the ingest
+result, check exit codes, changed files and publish decision.
 EOF
 }
 
@@ -56,6 +61,18 @@ log() {
 
 cd "$(git rev-parse --show-toplevel)"
 
+started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+# The published-path list lives in TypeScript next to the decisions that use
+# it, so the diff classifier and the git commands below cannot drift apart.
+mapfile -t snapshot_paths < <(
+  node --disable-warning=ExperimentalWarning scripts/refresh-cli.ts snapshot-paths
+)
+if [ "${#snapshot_paths[@]}" -eq 0 ]; then
+  log "could not read the snapshot path list; aborting"
+  exit 1
+fi
+
 # One refresh at a time, even if the scheduler fires again before this finishes.
 if command -v flock >/dev/null 2>&1; then
   exec 9>"${TMPDIR:-/tmp}/unrom-refresh.lock"
@@ -82,17 +99,6 @@ fi
 # sides rewrite the same snapshot lines. When the local side is only that
 # snapshot commit, origin's snapshots are the newer record, so take them and
 # refresh again. Anything else is a real conflict for a human.
-only_snapshots() {
-  local upstream="$1" touched
-  touched="$(git diff --name-only "${upstream}...HEAD")"
-  [ -n "$touched" ] || return 1
-  if printf '%s\n' "$touched" | grep -Ev \
-    '^(data/|server/reference-overrides\.json$|server/source-health\.json$|server/vendor-support\.json$)' >/dev/null; then
-    return 1
-  fi
-  return 0
-}
-
 if [ "$do_pull" = 1 ]; then
   log "pulling $branch"
   if ! git pull --rebase; then
@@ -104,7 +110,9 @@ if [ "$do_pull" = 1 ]; then
     log "pull conflicted; checking whether the local commits are snapshots only"
     git rebase --abort
     upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
-    if [ -n "$upstream" ] && only_snapshots "$upstream"; then
+    if [ -n "$upstream" ] &&
+      git diff --name-only "${upstream}...HEAD" |
+      node --disable-warning=ExperimentalWarning scripts/refresh-cli.ts snapshot-only; then
       log "taking origin's snapshots and discarding the superseded local refresh"
       git reset --hard "$upstream"
     else
@@ -128,7 +136,7 @@ failed="$(grep -c '^✗' "$ingest_log" || true)"
 log "ingest finished: ${refreshed} refreshed, ${failed} failed"
 
 if [ "$ingest_status" -ne 0 ]; then
-  if [ -z "$(git status --porcelain -- data/)" ]; then
+  if [ -z "$(git status --porcelain -- "${snapshot_paths[@]}")" ]; then
     log "ingest failed and no snapshots changed; aborting"
     exit 1
   fi
@@ -210,40 +218,57 @@ fi
 
 # A dead citation, a quiet source, a stale vendor snapshot and a dead install
 # guide are all failures worth a non-zero exit, so the scheduler can tell a
-# complete refresh from one that published bad claims.
-refresh_status=$health_status
-if [ "$observed_status" -ne 0 ]; then
-  refresh_status=$observed_status
-fi
-if [ "$vendor_status" -ne 0 ]; then
-  refresh_status=$vendor_status
-fi
-if [ "$guides_status" -ne 0 ]; then
-  refresh_status=$guides_status
-fi
+# complete refresh from one that published bad claims. The order matters: the
+# last failing check decides the reported status (scripts/refresh-decisions.ts).
+write_report() {
+  local committed="$1" pushed="$2" status=0 commit_allowed=false
+  if [ "$do_commit" = 1 ]; then
+    commit_allowed=true
+  fi
+  node --disable-warning=ExperimentalWarning scripts/refresh-cli.ts report <<EOF || status=$?
+{
+  "startedAt": "$started_at",
+  "ingest": { "refreshed": $refreshed, "failed": $failed, "code": $ingest_status },
+  "checks": [
+    { "name": "sources", "code": $health_status },
+    { "name": "observed", "code": $observed_status },
+    { "name": "vendor", "code": $vendor_status },
+    { "name": "guides", "code": $guides_status }
+  ],
+  "commitAllowed": $commit_allowed,
+  "committed": $committed,
+  "pushed": $pushed
+}
+EOF
+  return "$status"
+}
 
-if [ -z "$(git status --porcelain -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json)" ]; then
+if [ -z "$(git status --porcelain -- "${snapshot_paths[@]}")" ]; then
   log "no snapshot changes; nothing to commit"
-  exit "$refresh_status"
+  write_report false false
+  exit $?
 fi
 
 if [ "$do_commit" = 0 ]; then
   log "changed files"
-  git status --short -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
+  git status --short -- "${snapshot_paths[@]}"
   log "refresh complete; nothing committed (--no-commit)"
-  exit "$refresh_status"
+  write_report false false
+  exit $?
 fi
 
 log "committing data changes"
-git add -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
-git commit -s -m "chore(data): refresh source snapshots" -- data/ server/reference-overrides.json server/source-health.json server/vendor-support.json
+git add -- "${snapshot_paths[@]}"
+git commit -s -m "chore(data): refresh source snapshots" -- "${snapshot_paths[@]}"
 
 if [ "$do_push" = 1 ]; then
   log "pushing"
   git push
   log "published; the images workflow will build and freshdock will deploy"
+  pushed=true
 else
   log "commit created; push skipped (--no-push)"
+  pushed=false
 fi
 
 if [ "$health_status" -ne 0 ]; then
@@ -258,4 +283,5 @@ fi
 if [ "$guides_status" -ne 0 ]; then
   log "published, but a linked install guide no longer resolves (see above)"
 fi
-exit "$refresh_status"
+write_report true "$pushed"
+exit $?
