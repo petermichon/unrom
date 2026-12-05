@@ -9,6 +9,7 @@ import {
   writeSourceHealth,
   type SourceAttempt,
 } from "./health.ts";
+import { snapshotProblem } from "./snapshot.ts";
 import { sources } from "./sources.ts";
 
 const only = process.argv.slice(2);
@@ -35,6 +36,12 @@ await mapLimit(selected, 4, async ({ id, file, fetch }, index) => {
     if (result instanceof Error) {
       attempts[index] = { id, file, ok: false, error: result.message };
       console.error(`✗ ${id}: ${result.message}`);
+      return;
+    }
+    const problem = snapshotProblem(file, result);
+    if (problem) {
+      attempts[index] = { id, file, ok: false, error: problem };
+      console.error(`✗ ${id}: ${problem}; keeping the previous snapshot`);
       return;
     }
     await writeFile(join(DATA_DIR, file), result, "utf8");
