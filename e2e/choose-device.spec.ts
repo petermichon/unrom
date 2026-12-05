@@ -101,6 +101,18 @@ test("choose a device opens with the best-supported combinations", async ({
   await expect(page.locator("main table")).toHaveCount(0);
 });
 
+test("a device name that already carries its brand is not branded twice", async ({
+  page,
+}) => {
+  await page.goto("/choose-device");
+
+  // The source name is "The Fairphone (Gen. 6)"; the card must not prepend
+  // the vendor and read "Fairphone The Fairphone (Gen. 6)".
+  await expect(
+    page.getByRole("link", { name: "The Fairphone (Gen. 6)", exact: true }),
+  ).toBeVisible();
+});
+
 test("property pills toggle independently and filter the rows in place", async ({
   page,
   request,
