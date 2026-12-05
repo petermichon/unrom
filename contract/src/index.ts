@@ -5,13 +5,19 @@ import { z } from "zod";
 const strict = <Shape extends z.ZodRawShape>(shape: Shape) =>
   z.object(shape).strict();
 
+// Formats are part of the contract: a date is not any string, and a citation
+// is a URL. The OpenAPI document carries these as JSON Schema `format` too.
+const isoDate = z.iso.date();
+const isoDateTime = z.iso.datetime();
+const uri = z.url();
+
 // The contract is the single source of truth for the API and export shapes.
 // Every interface below is an inferred schema, so a field addition updates the
 // TypeScript type, the runtime validator and the OpenAPI document together.
 // `.describe()` is where a field's meaning survives into the OpenAPI document.
 
 export const metaSchema = strict({
-  generatedAt: z.string().describe("When the dataset was built (ISO 8601)."),
+  generatedAt: isoDateTime.describe("When the dataset was built (ISO 8601)."),
   contentHash: z
     .string()
     .describe("Changes whenever the baked dataset changes."),
@@ -26,7 +32,7 @@ export const deviceMatchSourceSchema = strict({
   label: z
     .string()
     .describe("The fact the link checks, e.g. `relock`, `patches`, `builds`."),
-  url: z.string(),
+  url: uri,
 });
 export type DeviceMatchSource = z.infer<typeof deviceMatchSourceSchema>;
 
@@ -72,12 +78,10 @@ export type BuildKind = z.infer<typeof buildKindSchema>;
  * it is missing upstream.
  */
 export const buildInfoSchema = strict({
-  date: z
-    .string()
+  date: isoDate
     .nullable()
     .describe("Date of the newest build the source lists for this device."),
-  securityPatch: z
-    .string()
+  securityPatch: isoDate
     .nullable()
     .describe("Security patch level that build reports."),
 });
@@ -95,8 +99,8 @@ export const relockInfoSchema = strict({
     .describe(
       "The source's wording, so the claim is not collapsed to a boolean.",
     ),
-  sourceUrl: z.string(),
-  verifiedAt: z.string(),
+  sourceUrl: uri,
+  verifiedAt: isoDate,
   scope: z.enum(["rom", "device"]),
 });
 export type RelockInfo = z.infer<typeof relockInfoSchema>;
@@ -114,8 +118,8 @@ export const verifiedBootInfoSchema = strict({
     .describe(
       "The project's wording, so the claim is not collapsed to a boolean.",
     ),
-  sourceUrl: z.string(),
-  verifiedAt: z.string(),
+  sourceUrl: uri,
+  verifiedAt: isoDate,
   scope: z.enum(["rom", "device"]),
 });
 export type VerifiedBootInfo = z.infer<typeof verifiedBootInfoSchema>;
@@ -123,8 +127,8 @@ export type VerifiedBootInfo = z.infer<typeof verifiedBootInfoSchema>;
 /** A project-level statement about its builds, with the page that states it. */
 export const hardeningStatementSchema = strict({
   summary: z.string(),
-  sourceUrl: z.string(),
-  verifiedAt: z.string(),
+  sourceUrl: uri,
+  verifiedAt: isoDate,
 });
 export type HardeningStatement = z.infer<typeof hardeningStatementSchema>;
 
@@ -146,7 +150,7 @@ export type RomStatus = z.infer<typeof romStatusSchema>;
 export const romSupportSchema = strict({
   id: z.string(),
   name: z.string(),
-  referenceUrl: z.string().nullable(),
+  referenceUrl: uri.nullable(),
   referenceKind: referenceKindSchema,
   inheritedFrom: z
     .string()
@@ -179,14 +183,12 @@ export const romSupportSchema = strict({
       "The project's own hardening statements, when it publishes them.",
     ),
   status: romStatusSchema,
-  installUrl: z
-    .string()
+  installUrl: uri
     .nullable()
     .describe(
       "The install guide the project publishes for this device; null when the project has none. unrom links it and never reproduces the steps.",
     ),
-  projectInstallUrl: z
-    .string()
+  projectInstallUrl: uri
     .nullable()
     .describe(
       "The project-wide install guide, for projects that publish one guide for every device instead of a page per codename. Null when none is recorded.",
@@ -216,15 +218,11 @@ export type BootloaderPolicyStatus = z.infer<
 
 /** The vendor's stated end of support for one device model. */
 export const vendorSupportSchema = strict({
-  endsAt: z
-    .string()
-    .describe(
-      "`YYYY-MM-DD`, the last date the vendor states security support.",
-    ),
-  sourceUrl: z.string().describe("The vendor page that states the date."),
-  checkedAt: z
-    .string()
-    .describe("When the vendor-support snapshot was fetched."),
+  endsAt: isoDate.describe(
+    "`YYYY-MM-DD`, the last date the vendor states security support.",
+  ),
+  sourceUrl: uri.describe("The vendor page that states the date."),
+  checkedAt: isoDate.describe("When the vendor-support snapshot was fetched."),
 });
 export type VendorSupport = z.infer<typeof vendorSupportSchema>;
 
@@ -296,8 +294,7 @@ export const deviceOptionSchema = strict({
     .string()
     .nullable()
     .describe("Set when the build is inherited from a sibling codename."),
-  referenceUrl: z
-    .string()
+  referenceUrl: uri
     .nullable()
     .describe("The page that reports this option, when one is recorded."),
   hardened: z
@@ -324,10 +321,10 @@ export const bootloaderPolicySchema = strict({
   scope: bootloaderPolicyScopeSchema,
   summary: z.string(),
   conditions: z.array(z.string()),
-  sourceUrl: z.string(),
-  verifiedAt: z
-    .string()
-    .describe("Date the vendor source was last checked, ISO `YYYY-MM-DD`."),
+  sourceUrl: uri,
+  verifiedAt: isoDate.describe(
+    "Date the vendor source was last checked, ISO `YYYY-MM-DD`.",
+  ),
 });
 export type BootloaderPolicy = z.infer<typeof bootloaderPolicySchema>;
 
@@ -446,14 +443,12 @@ export const supportRankingDeviceSchema = strict({
     .number()
     .describe("Current projects that document hardening and relocking."),
   relock: z.number().describe("Current projects that document relocking."),
-  latestPatch: z
-    .string()
+  latestPatch: isoDate
     .nullable()
     .describe(
       "Newest security patch level the current projects report, if any.",
     ),
-  newestBuild: z
-    .string()
+  newestBuild: isoDate
     .nullable()
     .describe("Newest build date the current projects report."),
 });
@@ -471,13 +466,10 @@ export const recentBuildSchema = strict({
   vendorName: z.string(),
   codename: z.string(),
   deviceName: z.string().nullable(),
-  buildDate: z
-    .string()
-    .describe(
-      "`YYYY-MM-DD`; the newest build the source lists for the device.",
-    ),
-  securityPatch: z
-    .string()
+  buildDate: isoDate.describe(
+    "`YYYY-MM-DD`; the newest build the source lists for the device.",
+  ),
+  securityPatch: isoDate
     .nullable()
     .describe("Security patch level that build reports, `YYYY-MM-DD`."),
 });
@@ -530,8 +522,7 @@ export const romSourceHealthSchema = strict({
     .describe(
       "Snapshot file the fetcher reads; the pipeline's name for the source.",
     ),
-  lastSuccessAt: z
-    .string()
+  lastSuccessAt: isoDateTime
     .nullable()
     .describe(
       "When the source last returned data, ISO 8601; null when it never has.",
@@ -545,16 +536,15 @@ export type RomSourceHealth = z.infer<typeof romSourceHealthSchema>;
 
 /** How current this ROM's builds are, across the devices it supports. */
 export const romBuildSummarySchema = strict({
-  newest: z
-    .string()
-    .describe("Newest build date any of its devices reports, `YYYY-MM-DD`."),
+  newest: isoDate.describe(
+    "Newest build date any of its devices reports, `YYYY-MM-DD`.",
+  ),
   devicesWithBuild: z
     .number()
     .describe(
       "How many of its devices report a build date, out of `deviceCount`.",
     ),
-  sourceUrl: z
-    .string()
+  sourceUrl: uri
     .nullable()
     .describe(
       "Where the claim can be checked; null when the ROM publishes no feed.",
@@ -569,8 +559,7 @@ export const romDetailSchema = romSummarySchema.extend({
     .describe(
       "A static description of the project; null when none is curated.",
     ),
-  sourceUrl: z
-    .string()
+  sourceUrl: uri
     .nullable()
     .describe(
       "The project's source host (its GitHub/GitLab page); null when none is recorded.",
@@ -603,7 +592,7 @@ export const mappingSchema = strict({
   deviceName: z.string().nullable(),
   romId: z.string(),
   romName: z.string(),
-  referenceUrl: z.string().nullable(),
+  referenceUrl: uri.nullable(),
   referenceKind: referenceKindSchema,
   reportedCodename: z.string().nullable(),
   build: buildInfoSchema
