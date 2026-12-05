@@ -24,6 +24,8 @@ export function RomLogo({ id, className }: { id: string; className?: string }) {
       src={src}
       alt=""
       aria-hidden="true"
+      loading="lazy"
+      decoding="async"
       className={cn(
         "object-contain",
         WHITE_ARTWORK.has(id) &&

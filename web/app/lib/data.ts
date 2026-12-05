@@ -35,12 +35,12 @@ async function fetchJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-// The browser keeps the responses it has already seen so a navigation back to
-// a page is instant instead of waiting on another round trip. In-flight
-// requests are shared too. A new deploy changes the dataset hash, which clears
-// the cache; the server never caches across requests.
+// The responses are immutable for one dataset hash. Cache them in the browser
+// and in the SSR process, so a navigation or a repeat server render does not
+// wait on another API round trip. A new deploy changes the hash, which clears
+// the cache.
 const CACHE_LIMIT = 40;
-const clientCache = new Map<string, Promise<unknown>>();
+const responseCache = new Map<string, Promise<unknown>>();
 let contentHash: string | null = null;
 
 /** Called with the root meta hash; a new dataset invalidates every page. */
@@ -51,33 +51,30 @@ export function syncContentHash(hash: string): void {
   }
   if (contentHash === hash) return;
   contentHash = hash;
-  clientCache.clear();
+  responseCache.clear();
 }
 
 /**
- * Cache a browser-side load by key. In-flight promises are shared, and the
- * least recently used entry is evicted past the limit. The server never
- * caches.
+ * Cache a load by key. In-flight promises are shared, and the least recently
+ * used entry is evicted past the limit. `syncContentHash` clears it on deploy.
  */
 function cached<T>(key: string, load: () => Promise<T>): Promise<T> {
-  if (typeof window === "undefined") return load();
-
-  const hit = clientCache.get(key);
+  const hit = responseCache.get(key);
   if (hit) {
     // Refresh insertion order so the limit evicts the least recently used.
-    clientCache.delete(key);
-    clientCache.set(key, hit);
+    responseCache.delete(key);
+    responseCache.set(key, hit);
     return hit as Promise<T>;
   }
 
   const pending = load().catch((error: unknown) => {
-    clientCache.delete(key);
+    responseCache.delete(key);
     throw error;
   });
-  clientCache.set(key, pending);
-  if (clientCache.size > CACHE_LIMIT) {
-    const oldest = clientCache.keys().next().value;
-    if (oldest !== undefined) clientCache.delete(oldest);
+  responseCache.set(key, pending);
+  if (responseCache.size > CACHE_LIMIT) {
+    const oldest = responseCache.keys().next().value;
+    if (oldest !== undefined) responseCache.delete(oldest);
   }
   return pending;
 }
