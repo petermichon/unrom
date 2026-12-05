@@ -33,6 +33,6 @@ test("the support ranking lists combinations", async ({ page }) => {
     page.getByRole("heading", { name: "Most supported devices", level: 1 }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Hardened support", level: 2 }),
+    page.getByRole("list", { name: "Devices with documented support" }),
   ).toBeVisible();
 });
