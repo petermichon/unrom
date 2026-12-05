@@ -76,6 +76,8 @@ const VENDOR_BY_BRAND: Record<string, string> = {
   nothing: "nothing",
   nubia: "nubia",
   nvidia: "nvidia",
+  "onn.": "walmart",
+  onn: "walmart",
   oneplus: "oneplus",
   oppo: "oppo",
   osom: "osom",

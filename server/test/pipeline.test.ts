@@ -270,6 +270,7 @@ test("brands map to manufacturers", () => {
   assert.equal(vendorForBrand("SDMC"), "sdmc");
   assert.equal(vendorForBrand("Ulefone"), "ulefone");
   assert.equal(vendorForBrand("Daylight"), "daylight");
+  assert.equal(vendorForBrand("onn."), "walmart");
   assert.equal(vendorForBrand(null), null);
 });
 
