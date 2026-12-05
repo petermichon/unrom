@@ -41,7 +41,10 @@ have the right to submit the contribution under the project's licenses.
 3. Keep `data/` immutable: never hand-edit it; change the fetcher instead.
 4. Add the source to `ATTRIBUTION.md`.
 5. Unit tests live in `server/test/`, one file named after its subject; they
-   import the code under test from `../src/`.
+   import the code under test from `../src/`. A parser test passes a fixture
+   through `parseSource(file, fixture)` (`server/test/support/source.ts`) and
+   asserts the fields it maps, so an upstream rename fails without a network
+   call.
 
 ## Contract and OpenAPI
 

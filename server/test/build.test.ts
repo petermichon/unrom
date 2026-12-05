@@ -1,0 +1,271 @@
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import Database from "better-sqlite3";
+import { buildDatabase } from "../src/build/database.ts";
+import { createApi } from "../src/data/queries.ts";
+import {
+  canonicalCodename,
+  expandCodename,
+  isValidCodename,
+  vendorForBrand,
+} from "../src/data/identity.ts";
+import {
+  buildRecord,
+  createParser,
+  normalizeDate,
+  selectors,
+} from "../src/sources/adapter.ts";
+import { parseKaliNetHunter } from "../src/sources/kali-nethunter.ts";
+import { parseAllSources } from "../src/validate.ts";
+
+test("build produces a consistent dataset", async () => {
+  const records = await parseAllSources();
+  assert.ok(records.length > 0, "no records parsed");
+
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    const result = buildDatabase(records, dbPath);
+    assert.ok(result.romCount > 0, "no roms");
+    assert.ok(result.deviceCount > 0, "no devices");
+    assert.ok(result.edgeCount > 0, "no edges");
+
+    const db = new Database(dbPath, { readonly: true });
+    const count = (sql: string) => (db.prepare(sql).get() as { c: number }).c;
+
+    assert.equal(
+      count(
+        "select count(*) c from (select rom_id, vendor, codename from rom_devices group by 1,2,3 having count(*) > 1)",
+      ),
+      0,
+      "duplicate edges",
+    );
+    assert.equal(
+      count("select count(*) c from devices where codename like '%/%'"),
+      0,
+      "combined codenames became devices",
+    );
+
+    // The registry owns casing. A source spelling (`fp3`) and the curated one
+    // (`FP3`) must resolve to one device, or the empty row shadows the coverage.
+    assert.deepEqual(
+      db
+        .prepare(
+          "select vendor, lower(codename) as codename, count(*) as n from devices group by vendor, lower(codename) having n > 1",
+        )
+        .all(),
+      [],
+      "case-only duplicate devices",
+    );
+    const fp3 = db
+      .prepare(
+        "select codename, name, covered from devices where vendor = 'fairphone' and lower(codename) = 'fp3'",
+      )
+      .all() as Array<{ codename: string; name: string; covered: number }>;
+    assert.equal(fp3.length, 1, "one Fairphone 3 device");
+    assert.equal(fp3[0].codename, "FP3");
+    assert.equal(fp3[0].name, "Fairphone 3");
+    assert.equal(fp3[0].covered, 1, "Fairphone 3 keeps its ROM builds");
+
+    // A variant's stored count includes the covering build's ROMs, so search
+    // can rank on it.
+    const variantCounts = db
+      .prepare(
+        "select codename, rom_count from devices where vendor = 'xiaomi' and codename in ('sweet', 'sweetin')",
+      )
+      .all() as Array<{ codename: string; rom_count: number }>;
+    assert.equal(variantCounts.length, 2);
+    assert.ok(variantCounts.every((row) => row.rom_count > 0));
+    assert.equal(variantCounts[0].rom_count, variantCounts[1].rom_count);
+
+    // Alias resolution is emitted as an artifact; every alias must resolve to a
+    // device that actually exists.
+    for (const alias of result.aliases) {
+      const found = db
+        .prepare("select 1 from devices where vendor = ? and codename = ?")
+        .get(alias.vendor, alias.codename);
+      assert.ok(found, `alias ${alias.alias} points at a missing device`);
+    }
+    db.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the build timestamp comes from the snapshot", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+  const dbPath = join(dir, "unrom.sqlite");
+
+  try {
+    const iso = "2020-01-02T03:04:05.000Z";
+    const built = buildDatabase([], dbPath, [], new Set(), iso);
+    assert.equal(built.generatedAt, iso);
+
+    const api = createApi(dbPath);
+    assert.equal(api.getMeta().generatedAt, iso);
+    api.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("aliases are part of the content hash", () => {
+  const dir = mkdtempSync(join(tmpdir(), "unrom-test-"));
+
+  try {
+    const plainPath = join(dir, "plain.sqlite");
+    const aliasPath = join(dir, "alias.sqlite");
+    const base = {
+      romId: "test-rom",
+      romName: "Test ROM",
+      brand: "Huawei",
+    };
+    const plain = buildRecord({ ...base, codename: "madrid" });
+    const withAlias = buildRecord({ ...base, codename: "HWMRD-M1" });
+
+    const plainBuild = buildDatabase([plain], plainPath);
+    const aliasBuild = buildDatabase([withAlias], aliasPath);
+    assert.deepEqual(plainBuild.aliases, []);
+    assert.deepEqual(
+      aliasBuild.aliases.map((alias) => alias.alias),
+      ["HWMRD-M1"],
+    );
+
+    const hashOf = (path: string) => {
+      const api = createApi(path);
+      const hash = api.getMeta().contentHash;
+      api.close();
+      return hash;
+    };
+    assert.notEqual(hashOf(plainPath), hashOf(aliasPath));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("combined codenames expand to real devices", () => {
+  assert.deepEqual(expandCodename("vayu/bhima"), ["vayu", "bhima"]);
+  assert.deepEqual(expandCodename("haydnin/haydn"), ["haydnin", "haydn"]);
+  assert.deepEqual(expandCodename("raphael/in"), ["raphael"]);
+  assert.deepEqual(expandCodename("sapphire/sapphiren"), [
+    "sapphire",
+    "sapphiren",
+  ]);
+  assert.deepEqual(expandCodename("ginkgo/willow"), ["ginkgo", "willow"]);
+  assert.deepEqual(expandCodename("mojito/sunny"), ["mojito", "sunny"]);
+  assert.deepEqual(expandCodename("single"), ["single"]);
+  assert.deepEqual(expandCodename("a/b/c"), ["a", "b", "c"]);
+});
+
+test("Kali variant keys resolve to real codenames", () => {
+  const records = parseKaliNetHunter(`
+- surya-16:
+    model: Xiaomi Poco X3 NFC (PixelOS)
+- oneplus-nord:
+    model: OnePlus Nord
+- oneplus6:
+    model: OnePlus 6 / 6T
+- stone-crdroid12:
+    model: POCO X5 5G
+`);
+  assert.deepEqual(records.map((record) => record.codename).sort(), [
+    "avicii",
+    "enchilada",
+    "fajita",
+    "stone",
+    "surya",
+  ]);
+});
+
+test("Teracube 2e batch codenames resolve", () => {
+  // iodéOS `2e` and /e/OS `zirconia` are the same 2020 hardware; `emerald` is
+  // the distinct 2021 batch.
+  assert.equal(canonicalCodename("teracube", "2e"), "zirconia");
+  assert.equal(canonicalCodename("teracube", "emerald"), "emerald");
+});
+
+test("brands map to manufacturers", () => {
+  assert.equal(vendorForBrand("Poco"), "xiaomi");
+  assert.equal(vendorForBrand("POCO"), "xiaomi");
+  assert.equal(vendorForBrand("Redmi"), "xiaomi");
+  assert.equal(vendorForBrand("Xiaomi"), "xiaomi");
+  assert.equal(vendorForBrand("realme"), "realme");
+  assert.equal(vendorForBrand("ZUK"), "lenovo");
+  assert.equal(vendorForBrand("LGE"), "lg");
+  assert.equal(vendorForBrand("Amazon"), "amazon");
+  assert.equal(vendorForBrand("SDMC"), "sdmc");
+  assert.equal(vendorForBrand("Ulefone"), "ulefone");
+  assert.equal(vendorForBrand("Daylight"), "daylight");
+  assert.equal(vendorForBrand("onn."), "walmart");
+  assert.equal(vendorForBrand(null), null);
+});
+
+test("retired roster entries are dropped", () => {
+  const parse = createParser({
+    id: "test",
+    romName: "Test",
+    file: "test.json",
+    select: selectors.devices("devices", { enabledKey: "enabled" }),
+  });
+
+  const records = parse(
+    JSON.stringify({
+      devices: [
+        { codename: "live", enabled: true },
+        { codename: "retired", enabled: false },
+        { codename: "unstated" },
+      ],
+    }),
+  );
+
+  assert.deepEqual(
+    records.map((record) => record.codename),
+    ["live", "unstated"],
+  );
+});
+
+test("dates are normalized or dropped, never passed through", () => {
+  assert.equal(normalizeDate(1794674758), "2026-11-14");
+  assert.equal(normalizeDate("2026-11-14"), "2026-11-14");
+  assert.equal(normalizeDate("2026-11-14T10:00:00Z"), "2026-11-14");
+  assert.equal(normalizeDate("not a date"), null);
+  assert.equal(normalizeDate(123), null);
+  assert.equal(normalizeDate(null), null);
+});
+
+test("source corrections fix upstream mislabels", () => {
+  const parse = createParser({
+    id: "test",
+    romName: "Test",
+    file: "test.json",
+    select: selectors.array,
+    brand: ["brand"],
+    codenameCorrections: { davinci: "AI2202_QLC" },
+    brandCorrections: { payton: "Motorola" },
+  });
+
+  const records = parse(
+    JSON.stringify([
+      { codename: "davinci", brand: "Asus", name: "Zenfone 9" },
+      { codename: "payton", brand: "Xiaomi", name: "Moto X4" },
+    ]),
+  );
+
+  assert.deepEqual(
+    records.map((record) => [record.codename, record.brand]),
+    [
+      ["AI2202_QLC", "Asus"],
+      ["payton", "Motorola"],
+    ],
+  );
+});
+
+test("malformed codenames are rejected", () => {
+  assert.equal(isValidCodename("X1 - (6781)"), false);
+  assert.equal(isValidCodename("AI2202_QLC"), true);
+  assert.equal(isValidCodename("davinci"), true);
+});

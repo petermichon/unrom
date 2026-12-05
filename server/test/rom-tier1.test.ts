@@ -1,27 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { sources } from "../src/sources/registry.ts";
-
-function parserFor(file: string) {
-  const source = sources.find((candidate) => candidate.file === file);
-  assert.ok(source, `no source registered for ${file}`);
-  return source.parse;
-}
+import { parseSource } from "./support/source.ts";
 
 test("2by2 keeps the branch rosters apart but names the brand", () => {
-  const parse = parserFor("2by2.json");
-  const records = parse(
-    JSON.stringify({
-      devices: [
-        {
-          codename: "M06",
-          manufacturer: "FCNT",
-          name: "arrows We2 Plus",
-        },
-      ],
-    }),
-  );
+  const records = parseSource("2by2.json", {
+    devices: [
+      {
+        codename: "M06",
+        manufacturer: "FCNT",
+        name: "arrows We2 Plus",
+      },
+    ],
+  });
 
   assert.equal(records.length, 1);
   assert.equal(records[0]?.romId, "2by2-project");
@@ -34,13 +25,10 @@ test("2by2 keeps the branch rosters apart but names the brand", () => {
 });
 
 test("Project Sakura drops retired entries", () => {
-  const parse = parserFor("sakura.json");
-  const records = parse(
-    JSON.stringify([
-      { codename: "zorn", name: "Poco F7 Pro", brand: "Poco", active: true },
-      { codename: "old", name: "Retired", brand: "Poco", active: false },
-    ]),
-  );
+  const records = parseSource("sakura.json", [
+    { codename: "zorn", name: "Poco F7 Pro", brand: "Poco", active: true },
+    { codename: "old", name: "Retired", brand: "Poco", active: false },
+  ]);
 
   assert.deepEqual(
     records.map((record) => record.codename),
@@ -49,15 +37,12 @@ test("Project Sakura drops retired entries", () => {
 });
 
 test("GenesisOS skips devices marked unmaintained", () => {
-  const parse = parserFor("genesisos.json");
-  const records = parse(
-    JSON.stringify({
-      devices: [
-        { name: "Poco F5", codename: "marble" },
-        { name: "Poco F4", codename: "munch", isMaintained: false },
-      ],
-    }),
-  );
+  const records = parseSource("genesisos.json", {
+    devices: [
+      { name: "Poco F5", codename: "marble" },
+      { name: "Poco F4", codename: "munch", isMaintained: false },
+    ],
+  });
 
   assert.deepEqual(
     records.map((record) => record.codename),
@@ -67,25 +52,19 @@ test("GenesisOS skips devices marked unmaintained", () => {
 });
 
 test("WitAqua reads the devices wrapper and brand", () => {
-  const parse = parserFor("witaqua.json");
-  const records = parse(
-    JSON.stringify({
-      devices: [{ name: "Pixel 6a", codename: "bluejay", brand: "Google" }],
-    }),
-  );
+  const records = parseSource("witaqua.json", {
+    devices: [{ name: "Pixel 6a", codename: "bluejay", brand: "Google" }],
+  });
 
   assert.equal(records[0]?.codename, "bluejay");
   assert.equal(records[0]?.brand, "Google");
 });
 
 test("EtherealOS reads the A14 device array", () => {
-  const parse = parserFor("etherealos.json");
-  const records = parse(
-    JSON.stringify([
-      { codename: "onclite", brand: "Xiaomi", name: "Redmi 7" },
-      { codename: "RMX2020", brand: "Realme", name: "C3" },
-    ]),
-  );
+  const records = parseSource("etherealos.json", [
+    { codename: "onclite", brand: "Xiaomi", name: "Redmi 7" },
+    { codename: "RMX2020", brand: "Realme", name: "C3" },
+  ]);
 
   assert.deepEqual(
     records.map((record) => record.codename),
@@ -98,13 +77,10 @@ test("EtherealOS reads the A14 device array", () => {
 });
 
 test("Clover builds the site's lowercase route for Asteroids", () => {
-  const parse = parserFor("clover.json");
-  const records = parse(
-    JSON.stringify([
-      { codename: "Asteroids", name: "Nothing Phone 3a/Pro", brand: "Nothing" },
-      { codename: "pong", name: "Nothing Phone 2", brand: "Nothing" },
-    ]),
-  );
+  const records = parseSource("clover.json", [
+    { codename: "Asteroids", name: "Nothing Phone 3a/Pro", brand: "Nothing" },
+    { codename: "pong", name: "Nothing Phone 2", brand: "Nothing" },
+  ]);
 
   assert.deepEqual(records.map((record) => record.codename).sort(), [
     "asteroids",
