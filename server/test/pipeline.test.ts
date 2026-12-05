@@ -2022,11 +2022,9 @@ test("cross-vendor collisions resolve to distinct devices", async () => {
     assert.deepEqual(vendors("tulip"), ["xiaomi", "zte"]);
     assert.deepEqual(vendors("oscar"), ["oneplus", "realme"]);
 
-    // No record is left unattributed: every codename resolves to a vendor.
-    const unknown = db
-      .prepare("select codename from devices where vendor = 'unknown'")
-      .all() as Array<{ codename: string }>;
-    assert.deepEqual(unknown, [], "unattributed devices remain");
+    // A record that leaves a device unattributed is a build failure, not a
+    // test assertion: `server/src/build/audit.ts` runs once per build and
+    // names the roster to fix. Its rules are covered in `audit.test.ts`.
 
     // Emulator images and unified build targets never become devices.
     for (const codename of EXCLUDED_CODENAMES) {

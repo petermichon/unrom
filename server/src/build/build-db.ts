@@ -2,12 +2,16 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
+import Database from "better-sqlite3";
+
+import { auditBuild } from "./audit.ts";
 import { buildDatabase } from "./database.ts";
 import { generateDdl } from "../db/ddl.ts";
 import { normalizedRomDeviceSchema } from "../normalized.ts";
 import type { NormalizedRomDevice } from "../normalized.ts";
 import {
   ALIASES_PATH,
+  AUDIT_REPORT_PATH,
   DATA_DIR,
   DB_PATH,
   DIST_DIR,
@@ -22,6 +26,7 @@ import { readBlockedHosts } from "../data/reference-blocklist.ts";
 import { readDeadReferences } from "../data/reference-overrides.ts";
 import type { VendorSupportSnapshot } from "../data/vendor-support.ts";
 import { readSourceHealth } from "../ingest/health.ts";
+import { sources } from "../sources/registry.ts";
 import { selectCatalog } from "../sources/catalog.ts";
 import {
   PLAY_DEVICES_FILE,
@@ -108,3 +113,42 @@ console.log(
     `${report.unnamed} unnamed, ${report.conflicts} conflict(s), ` +
     `${report.suspicious} suspicious → ${REGISTRY_REPORT_PATH}`,
 );
+
+// Global invariants run once, here, not inside every test: the build fails
+// before export when a record cannot be attributed, a non-device leaked in, or
+// a key repeats. The report keeps the provenance for the failing refresh.
+const sqlite = new Database(DB_PATH, { readonly: true });
+const devices = sqlite
+  .prepare("select vendor, codename from devices")
+  .all() as Array<{ vendor: string; codename: string }>;
+sqlite.close();
+
+const audit = auditBuild({
+  records,
+  devices,
+  unattributed: result.unattributed,
+  sources,
+  generatedAt,
+});
+await writeFile(
+  AUDIT_REPORT_PATH,
+  JSON.stringify(audit, null, 2) + "\n",
+  "utf8",
+);
+
+if (audit.issues.length > 0) {
+  console.error(
+    `\nAudit failed: ${audit.issues.length} issue(s) → ${AUDIT_REPORT_PATH}`,
+  );
+  for (const issue of audit.issues) {
+    const where = [issue.romId, issue.file].filter(Boolean).join(" / ");
+    console.error(
+      `  [${issue.code}] ${where ? `${where}: ` : ""}${issue.message}`,
+    );
+  }
+  process.exitCode = 1;
+} else {
+  console.log(
+    `  Audit: ${audit.checked.records} record(s) → ${audit.checked.devices} device(s), no issues`,
+  );
+}

@@ -43,6 +43,17 @@ have the right to submit the contribution under the project's licenses.
 5. Unit tests live in `server/test/`, one file named after its subject; they
    import the code under test from `../src/`.
 
+## Build invariants
+
+`npm run build:data` audits the built dataset before exporting
+(`server/src/build/audit.ts`). It fails when a source record resolves to no
+vendor, a non-device codename reaches the device table, or a device key
+repeats, and writes `server/dist/audit-report.json` naming the roster. An
+attribution failure is fixed by adding the brand to `VENDOR_BY_BRAND` or
+seeding the codename in `VENDOR_BY_CODENAME` (`server/src/data/identity.ts`).
+The rules are unit-tested in `server/test/audit.test.ts`, so the live dataset
+is not rebuilt for every assertion.
+
 ## Device names and variants
 
 - A `codename` identifies a build target, not necessarily one model. When a

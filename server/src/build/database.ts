@@ -59,6 +59,15 @@ export interface DeviceSeed {
   names: string[];
 }
 
+/** A source record that produced a device with no vendor. Provenance for the
+ * build audit, so a failure names the roster and the brand to map. */
+export interface UnattributedRecord {
+  romId: string;
+  codename: string;
+  brand: string | null;
+  name: string | null;
+}
+
 export interface BuildResult {
   romCount: number;
   deviceCount: number;
@@ -67,6 +76,7 @@ export interface BuildResult {
   registryCount: number;
   registryReport: RegistryReport;
   aliases: Alias[];
+  unattributed: UnattributedRecord[];
   generatedAt: string;
 }
 
@@ -739,6 +749,11 @@ export function buildDatabase(
     groupMeta.set(rootA, merged);
   };
 
+  // Records that end on an `unknown` device. The build still completes so the
+  // audit can name every one with its roster; the audit then fails the build.
+  const unattributed: UnattributedRecord[] = [];
+  const unattributedKeys = new Set<string>();
+
   for (const { record, part, canonical, vendor: reported } of prepared) {
     romMap.set(
       record.romId,
@@ -753,6 +768,18 @@ export function buildDatabase(
       vendorForCodename(canonical);
     const vendor = reported ?? inherited ?? UNKNOWN_VENDOR;
     const resolved = canonicalCodename(vendor, canonical);
+    if (vendor === UNKNOWN_VENDOR) {
+      const key = `${record.romId}\0${resolved}\0${record.brand ?? ""}`;
+      if (!unattributedKeys.has(key)) {
+        unattributedKeys.add(key);
+        unattributed.push({
+          romId: record.romId,
+          codename: resolved,
+          brand: record.brand,
+          name: record.name,
+        });
+      }
+    }
     const deviceKey = `${vendor}\0${resolved}`;
 
     const device = deviceMap.get(deviceKey) ?? {
@@ -1144,6 +1171,7 @@ export function buildDatabase(
     registryCount: registryRows.length,
     registryReport,
     aliases: aliasRows,
+    unattributed,
     generatedAt: builtAt,
   };
 }
