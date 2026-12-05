@@ -43,6 +43,16 @@ have the right to submit the contribution under the project's licenses.
 5. Unit tests live in `server/test/`, one file named after its subject; they
    import the code under test from `../src/`.
 
+## Contract and OpenAPI
+
+`contract/src/index.ts` defines every API and export shape as a Zod schema. The
+TypeScript types are inferred from the schema and the OpenAPI components are
+generated from it, so a field is added once. Response objects are strict: an
+undeclared field is a contract change, not noise. `export-json.ts` validates
+the bulk export and `e2e/contract.spec.ts` validates the API responses with the
+same schemas, so a shape change that skips the contract fails the build or the
+browser suite.
+
 ## Build invariants
 
 `npm run build:data` audits the built dataset before exporting

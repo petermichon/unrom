@@ -1,19 +1,37 @@
 import { writeFile } from "node:fs/promises";
 
+import {
+  bootloaderPolicySchema,
+  browseDeviceSchema,
+  deviceVariantSchema,
+  mappingSchema,
+  metaSchema,
+  registryEntrySchema,
+  romDetailSchema,
+  vendorSupportRecordSchema,
+} from "@unrom/contract";
+
 import { createApi } from "../data/queries.ts";
 import { DB_PATH, JSON_PATH } from "../paths.ts";
 
 const api = createApi(DB_PATH);
 
+// Validate the export against the contract before writing it. A response field
+// that is missing, mistyped or newly added fails the build here rather than
+// silently reaching a consumer through the bulk download.
 const payload = {
-  meta: api.getMeta(),
-  devices: api.listDevices(),
-  vendorSupport: api.listVendorSupport(),
-  bootloaderPolicies: api.listBootloaderPolicies(),
-  registry: api.listRegistry(),
-  roms: api.listRoms(),
-  mappings: api.listMappings(),
-  variants: api.listVariants(),
+  meta: metaSchema.parse(api.getMeta()),
+  devices: browseDeviceSchema.array().parse(api.listDevices()),
+  vendorSupport: vendorSupportRecordSchema
+    .array()
+    .parse(api.listVendorSupport()),
+  bootloaderPolicies: bootloaderPolicySchema
+    .array()
+    .parse(api.listBootloaderPolicies()),
+  registry: registryEntrySchema.array().parse(api.listRegistry()),
+  roms: romDetailSchema.array().parse(api.listRoms()),
+  mappings: mappingSchema.array().parse(api.listMappings()),
+  variants: deviceVariantSchema.array().parse(api.listVariants()),
 };
 
 api.close();

@@ -1,72 +1,105 @@
-export interface Meta {
-  generatedAt: string;
-  contentHash: string;
-}
+import { z } from "zod";
+
+// Response shapes are frozen: an extra field is a contract change, not noise.
+// `.strict()` makes the runtime validator say so instead of stripping it.
+const strict = <Shape extends z.ZodRawShape>(shape: Shape) =>
+  z.object(shape).strict();
+
+// The contract is the single source of truth for the API and export shapes.
+// Every interface below is an inferred schema, so a field addition updates the
+// TypeScript type, the runtime validator and the OpenAPI document together.
+// `.describe()` is where a field's meaning survives into the OpenAPI document.
+
+export const metaSchema = strict({
+  generatedAt: z.string().describe("When the dataset was built (ISO 8601)."),
+  contentHash: z
+    .string()
+    .describe("Changes whenever the baked dataset changes."),
+});
+export type Meta = z.infer<typeof metaSchema>;
 
 /** Which property filter a browse row satisfied, and the facts behind it. */
-export type DeviceFilterKind = "relock" | "updated" | "hardened";
+export const deviceFilterKindSchema = z.enum(["relock", "updated", "hardened"]);
+export type DeviceFilterKind = z.infer<typeof deviceFilterKindSchema>;
 
-export interface DeviceMatchSource {
-  /** The fact the link checks, e.g. `relock`, `patches`, `builds`. */
-  label: string;
-  url: string;
-}
+export const deviceMatchSourceSchema = strict({
+  label: z
+    .string()
+    .describe("The fact the link checks, e.g. `relock`, `patches`, `builds`."),
+  url: z.string(),
+});
+export type DeviceMatchSource = z.infer<typeof deviceMatchSourceSchema>;
 
-export interface DeviceMatch {
-  filter: DeviceFilterKind;
-  romId: string;
-  romName: string;
-  /** The facts that qualified the pair, in the source's terms. */
-  facts: string[];
-  /** Empty when the fact has no single page to check. */
-  sources: DeviceMatchSource[];
-}
+export const deviceMatchSchema = strict({
+  filter: deviceFilterKindSchema,
+  romId: z.string(),
+  romName: z.string(),
+  facts: z
+    .array(z.string())
+    .describe("The facts that qualified the pair, in the source's terms."),
+  sources: z
+    .array(deviceMatchSourceSchema)
+    .describe("Empty when the fact has no single page to check."),
+});
+export type DeviceMatch = z.infer<typeof deviceMatchSchema>;
 
-export interface DeviceSummary {
-  vendor: string;
-  codename: string;
-  name: string | null;
-  romCount: number;
-}
+export const deviceSummarySchema = strict({
+  vendor: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  romCount: z.number(),
+});
+export type DeviceSummary = z.infer<typeof deviceSummarySchema>;
 
 /**
  * How a citation was obtained. `observed` means the source itself named the
  * URL; `derived` means it was built from the codename and is not evidence of
  * the page existing.
  */
-export type ReferenceKind = "observed" | "derived";
+export const referenceKindSchema = z.enum(["observed", "derived"]);
+export type ReferenceKind = z.infer<typeof referenceKindSchema>;
 
 /**
  * Whether the source states that this build is the project's own. `unknown`
  * means the source publishes no such statement, not that it is unofficial.
  */
-export type BuildKind = "official" | "unofficial" | "unknown";
+export const buildKindSchema = z.enum(["official", "unofficial", "unknown"]);
+export type BuildKind = z.infer<typeof buildKindSchema>;
 
 /**
  * What the newest published build for a device reports. Both dates are
  * `YYYY-MM-DD`; `null` means the source does not publish that fact, never that
  * it is missing upstream.
  */
-export interface BuildInfo {
-  /** Date of the newest build the source lists for this device. */
-  date: string | null;
-  /** Security patch level that build reports. */
-  securityPatch: string | null;
-}
+export const buildInfoSchema = strict({
+  date: z
+    .string()
+    .nullable()
+    .describe("Date of the newest build the source lists for this device."),
+  securityPatch: z
+    .string()
+    .nullable()
+    .describe("Security patch level that build reports."),
+});
+export type BuildInfo = z.infer<typeof buildInfoSchema>;
 
 /**
  * Whether the bootloader can be locked again after this ROM is installed, in
  * the project's own words. `scope` says whether the statement is about this
  * device (`device`) or about every device the ROM supports (`rom`).
  */
-export interface RelockInfo {
-  status: "supported" | "unsupported" | "unknown";
-  /** The source's wording, so the claim is not collapsed into a boolean. */
-  summary: string;
-  sourceUrl: string;
-  verifiedAt: string;
-  scope: "rom" | "device";
-}
+export const relockInfoSchema = strict({
+  status: z.enum(["supported", "unsupported", "unknown"]),
+  summary: z
+    .string()
+    .describe(
+      "The source's wording, so the claim is not collapsed to a boolean.",
+    ),
+  sourceUrl: z.string(),
+  verifiedAt: z.string(),
+  scope: z.enum(["rom", "device"]),
+});
+export type RelockInfo = z.infer<typeof relockInfoSchema>;
 
 /**
  * Whether the project documents verified boot for its builds. A pair fact with
@@ -74,234 +107,323 @@ export interface RelockInfo {
  * bootloader accepting the ROM's keys, verified boot about the firmware and OS
  * images being checked before use.
  */
-export interface VerifiedBootInfo {
-  status: "supported" | "unsupported" | "unknown";
-  /** The project's wording, so the claim is not collapsed into a boolean. */
-  summary: string;
-  sourceUrl: string;
-  verifiedAt: string;
-  scope: "rom" | "device";
-}
+export const verifiedBootInfoSchema = strict({
+  status: z.enum(["supported", "unsupported", "unknown"]),
+  summary: z
+    .string()
+    .describe(
+      "The project's wording, so the claim is not collapsed to a boolean.",
+    ),
+  sourceUrl: z.string(),
+  verifiedAt: z.string(),
+  scope: z.enum(["rom", "device"]),
+});
+export type VerifiedBootInfo = z.infer<typeof verifiedBootInfoSchema>;
 
 /** A project-level statement about its builds, with the page that states it. */
-export interface HardeningStatement {
-  summary: string;
-  sourceUrl: string;
-  verifiedAt: string;
-}
+export const hardeningStatementSchema = strict({
+  summary: z.string(),
+  sourceUrl: z.string(),
+  verifiedAt: z.string(),
+});
+export type HardeningStatement = z.infer<typeof hardeningStatementSchema>;
 
 /**
  * What a project documents about its own builds: the security updates they
  * include and the exploit protections they ship. Project-level facts, applied
  * to a pair only when the pair also documents relocking.
  */
-export interface HardeningInfo {
-  patches: HardeningStatement;
-  mitigations: HardeningStatement;
-}
+export const hardeningInfoSchema = strict({
+  patches: hardeningStatementSchema,
+  mitigations: hardeningStatementSchema,
+});
+export type HardeningInfo = z.infer<typeof hardeningInfoSchema>;
 
-export interface RomSupport {
-  id: string;
-  name: string;
-  referenceUrl: string | null;
-  referenceKind: ReferenceKind;
-  /** Set when the ROM supports this device via a covering build target. */
-  inheritedFrom: string | null;
-  /** Null when the source publishes no build metadata for this device. */
-  build: BuildInfo | null;
-  /**
-   * Whether the source states this is the project's own build. `unknown` when
-   * it publishes no statement, so an unofficial port is never implied.
-   */
-  buildKind: BuildKind;
-  /** Null when no project statement covers this ROM on this device. */
-  relock: RelockInfo | null;
-  /** Null when no project statement covers verified boot for this pair. */
-  verifiedBoot: VerifiedBootInfo | null;
-  /**
-   * The project documents security updates and exploit protections, and the
-   * pair documents relocking. A project-level fact applied to this pair.
-   */
-  hardened: boolean;
-  /** The project's own hardening statements, when it publishes them. */
-  hardening: HardeningInfo | null;
-  /** Whether the project still ships builds. */
-  status: RomStatus;
-  /**
-   * The install guide the project publishes for this device; null when the
-   * project has none. unrom links it and never reproduces the steps.
-   */
-  installUrl: string | null;
-  /**
-   * The project-wide install guide, for projects that publish one guide for
-   * every device instead of a page per codename. Null when none is recorded.
-   */
-  projectInstallUrl: string | null;
-}
+/** Whether the project still ships builds. */
+export const romStatusSchema = z.enum(["active", "discontinued", "unknown"]);
+export type RomStatus = z.infer<typeof romStatusSchema>;
 
-export interface DeviceDetail {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  name: string | null;
-  /** Every canonical model name for this codename. */
-  names: string[];
-  aliases: string[];
-  /** Every codename a single build is valid for, including this one. */
-  group: string[];
-  roms: RomSupport[];
-  /** The vendor's stated support end; null when no vendor page states one. */
-  vendorSupport: VendorSupport | null;
-  /** How well source data backs the curated names; null when uncurated. */
-  confidence: RegistryConfidence | null;
-  /** ROM ids whose reported names match the curated names. */
-  sources: string[];
-}
+export const romSupportSchema = strict({
+  id: z.string(),
+  name: z.string(),
+  referenceUrl: z.string().nullable(),
+  referenceKind: referenceKindSchema,
+  inheritedFrom: z
+    .string()
+    .nullable()
+    .describe(
+      "Set when the ROM supports this device via a covering build target.",
+    ),
+  build: buildInfoSchema
+    .nullable()
+    .describe(
+      "Null when the source publishes no build metadata for this device.",
+    ),
+  buildKind: buildKindSchema,
+  relock: relockInfoSchema
+    .nullable()
+    .describe("Null when no project statement covers this ROM on this device."),
+  verifiedBoot: verifiedBootInfoSchema
+    .nullable()
+    .describe(
+      "Null when no project statement covers verified boot for this pair.",
+    ),
+  hardened: z
+    .boolean()
+    .describe(
+      "The project documents security updates and exploit protections, and the pair documents relocking.",
+    ),
+  hardening: hardeningInfoSchema
+    .nullable()
+    .describe(
+      "The project's own hardening statements, when it publishes them.",
+    ),
+  status: romStatusSchema,
+  installUrl: z
+    .string()
+    .nullable()
+    .describe(
+      "The install guide the project publishes for this device; null when the project has none. unrom links it and never reproduces the steps.",
+    ),
+  projectInstallUrl: z
+    .string()
+    .nullable()
+    .describe(
+      "The project-wide install guide, for projects that publish one guide for every device instead of a page per codename. Null when none is recorded.",
+    ),
+});
+export type RomSupport = z.infer<typeof romSupportSchema>;
+
+/** How much of a vendor's current lineup a policy is meant to cover. */
+export const bootloaderPolicyScopeSchema = z.enum([
+  "all",
+  "most",
+  "some",
+  "unknown",
+]);
+export type BootloaderPolicyScope = z.infer<typeof bootloaderPolicyScopeSchema>;
+
+/** A vendor's official position on unlocking its devices' bootloaders. */
+export const bootloaderPolicyStatusSchema = z.enum([
+  "supported",
+  "conditional",
+  "unsupported",
+  "unknown",
+]);
+export type BootloaderPolicyStatus = z.infer<
+  typeof bootloaderPolicyStatusSchema
+>;
+
+/** The vendor's stated end of support for one device model. */
+export const vendorSupportSchema = strict({
+  endsAt: z
+    .string()
+    .describe(
+      "`YYYY-MM-DD`, the last date the vendor states security support.",
+    ),
+  sourceUrl: z.string().describe("The vendor page that states the date."),
+  checkedAt: z
+    .string()
+    .describe("When the vendor-support snapshot was fetched."),
+});
+export type VendorSupport = z.infer<typeof vendorSupportSchema>;
+
+/** A vendor support date keyed to the device it belongs to, for the export. */
+export const vendorSupportRecordSchema = vendorSupportSchema.extend({
+  vendor: z.string(),
+  codename: z.string(),
+});
+export type VendorSupportRecord = z.infer<typeof vendorSupportRecordSchema>;
+
+export const deviceDetailSchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  names: z
+    .array(z.string())
+    .describe("Every canonical model name for this codename."),
+  aliases: z.array(z.string()),
+  group: z
+    .array(z.string())
+    .describe(
+      "Every codename a single build is valid for, including this one.",
+    ),
+  roms: z.array(romSupportSchema),
+  vendorSupport: vendorSupportSchema
+    .nullable()
+    .describe(
+      "The vendor's stated support end; null when no vendor page states one.",
+    ),
+  confidence: z
+    .enum(["verified", "inferred", "manual", "unverified"])
+    .nullable()
+    .describe(
+      "How well source data backs the curated names; null when uncurated.",
+    ),
+  sources: z
+    .array(z.string())
+    .describe("ROM ids whose reported names match the curated names."),
+});
+export type DeviceDetail = z.infer<typeof deviceDetailSchema>;
 
 /**
  * One device–ROM option: the atomic fact the compatibility index lists. The
  * same facts as a `RomSupport`, with the device and ROM names attached so the
  * option can stand alone in a list.
  */
-export interface DeviceOption {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  name: string | null;
-  romId: string;
-  romName: string;
-  romStatus: RomStatus;
-  /** Null when the source publishes no build metadata. */
-  build: BuildInfo | null;
-  /** Whether the source states this is the project's own build. */
-  buildKind: BuildKind;
-  /** Null when no project statement covers this ROM on this device. */
-  relock: RelockInfo | null;
-  /** Null when no project statement covers verified boot for this pair. */
-  verifiedBoot: VerifiedBootInfo | null;
-  /** Set when the build is inherited from a sibling codename. */
-  inheritedFrom: string | null;
-  /** The page that reports this option, when one is recorded. */
-  referenceUrl: string | null;
-  /** Documented security updates and exploit protections, on a relockable pair. */
-  hardened: boolean;
-  /** The project's own hardening statements, when it publishes them. */
-  hardening: HardeningInfo | null;
-}
-
-/** The vendor's stated end of support for one device model. */
-export interface VendorSupport {
-  /** `YYYY-MM-DD`, the last date the vendor states security support. */
-  endsAt: string;
-  /** The vendor page that states the date. */
-  sourceUrl: string;
-  /** When the vendor-support snapshot was fetched. */
-  checkedAt: string;
-}
-
-/** A vendor support date keyed to the device it belongs to, for the export. */
-export interface VendorSupportRecord extends VendorSupport {
-  vendor: string;
-  codename: string;
-}
-
-/** A vendor's official position on unlocking its devices' bootloaders. */
-export type BootloaderPolicyStatus =
-  "supported" | "conditional" | "unsupported" | "unknown";
-
-/** How much of a vendor's current lineup a policy is meant to cover. */
-export type BootloaderPolicyScope = "all" | "most" | "some" | "unknown";
+export const deviceOptionSchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  romId: z.string(),
+  romName: z.string(),
+  romStatus: romStatusSchema,
+  build: buildInfoSchema
+    .nullable()
+    .describe("Null when the source publishes no build metadata."),
+  buildKind: buildKindSchema,
+  relock: relockInfoSchema
+    .nullable()
+    .describe("Null when no project statement covers this ROM on this device."),
+  verifiedBoot: verifiedBootInfoSchema
+    .nullable()
+    .describe(
+      "Null when no project statement covers verified boot for this pair.",
+    ),
+  inheritedFrom: z
+    .string()
+    .nullable()
+    .describe("Set when the build is inherited from a sibling codename."),
+  referenceUrl: z
+    .string()
+    .nullable()
+    .describe("The page that reports this option, when one is recorded."),
+  hardened: z
+    .boolean()
+    .describe(
+      "Documented security updates and exploit protections, on a relockable pair.",
+    ),
+  hardening: hardeningInfoSchema
+    .nullable()
+    .describe(
+      "The project's own hardening statements, when it publishes them.",
+    ),
+});
+export type DeviceOption = z.infer<typeof deviceOptionSchema>;
 
 /**
  * Vendor-level only. A device can still differ by carrier, region, model
  * variant, or firmware; the conditions carry those caveats.
  */
-export interface BootloaderPolicy {
-  vendor: string;
-  vendorName: string;
-  status: BootloaderPolicyStatus;
-  scope: BootloaderPolicyScope;
-  summary: string;
-  conditions: string[];
-  sourceUrl: string;
-  /** Date the vendor source was last checked, ISO `YYYY-MM-DD`. */
-  verifiedAt: string;
-}
+export const bootloaderPolicySchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  status: bootloaderPolicyStatusSchema,
+  scope: bootloaderPolicyScopeSchema,
+  summary: z.string(),
+  conditions: z.array(z.string()),
+  sourceUrl: z.string(),
+  verifiedAt: z
+    .string()
+    .describe("Date the vendor source was last checked, ISO `YYYY-MM-DD`."),
+});
+export type BootloaderPolicy = z.infer<typeof bootloaderPolicySchema>;
 
 /** A curated `(vendor, codename)` → model name mapping. */
-export type RegistryConfidence =
-  "verified" | "inferred" | "manual" | "unverified";
+export const registryConfidenceSchema = z.enum([
+  "verified",
+  "inferred",
+  "manual",
+  "unverified",
+]);
+export type RegistryConfidence = z.infer<typeof registryConfidenceSchema>;
 
-export interface RegistryEntry {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  name: string | null;
-  /** Every curated model name for this codename. */
-  names: string[];
-  /** Whether the device appears in the current ROM coverage data. */
-  supported: boolean;
-  /** How well source data backs the curated names. */
-  confidence: RegistryConfidence;
-  /** ROM ids whose reported names match the curated names. */
-  sources: string[];
-}
+export const registryEntrySchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  names: z
+    .array(z.string())
+    .describe("Every curated model name for this codename."),
+  supported: z
+    .boolean()
+    .describe("Whether the device appears in the current ROM coverage data."),
+  confidence: registryConfidenceSchema,
+  sources: z
+    .array(z.string())
+    .describe("ROM ids whose reported names match the curated names."),
+});
+export type RegistryEntry = z.infer<typeof registryEntrySchema>;
 
-export interface RomChip {
-  id: string;
-  name: string;
-}
+export const romChipSchema = strict({
+  id: z.string(),
+  name: z.string(),
+});
+export type RomChip = z.infer<typeof romChipSchema>;
 
-/** Whether the project still ships builds. */
-export type RomStatus = "active" | "discontinued" | "unknown";
+export const browseDeviceSchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  names: z
+    .array(z.string())
+    .describe("Every canonical model name for this codename."),
+  aliases: z.array(z.string()),
+  group: z
+    .array(z.string())
+    .describe("Every codename one build is valid for, including this one."),
+  roms: z.array(romChipSchema),
+  match: z
+    .array(deviceMatchSchema)
+    .describe(
+      "Why this row matched the active property filter; empty otherwise.",
+    ),
+  confidence: registryConfidenceSchema
+    .nullable()
+    .describe(
+      "How well source data backs the curated names; null when uncurated.",
+    ),
+});
+export type BrowseDevice = z.infer<typeof browseDeviceSchema>;
 
-export interface BrowseDevice {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  name: string | null;
-  /** Every canonical model name for this codename. */
-  names: string[];
-  aliases: string[];
-  /** Every codename one build is valid for, including this one. */
-  group: string[];
-  roms: RomChip[];
-  /** Why this row matched the active property filter; empty otherwise. */
-  match: DeviceMatch[];
-  /** How well source data backs the curated names; null when uncurated. */
-  confidence: RegistryConfidence | null;
-}
-
-export interface RomSummary {
-  id: string;
-  name: string;
-  status: RomStatus;
-  deviceCount: number;
-}
+export const romSummarySchema = strict({
+  id: z.string(),
+  name: z.string(),
+  status: romStatusSchema,
+  deviceCount: z.number(),
+});
+export type RomSummary = z.infer<typeof romSummarySchema>;
 
 /** Counts and top devices for the home page, without the full catalogue. */
-export interface Summary {
-  deviceCount: number;
-  brandCount: number;
-  romCount: number;
-  /** ROMs with at least one device build. */
-  coveredRomCount: number;
-  /** Highest ROM-count devices, already sorted. */
-  topDevices: BrowseDevice[];
-}
+export const summarySchema = strict({
+  deviceCount: z.number(),
+  brandCount: z.number(),
+  romCount: z.number(),
+  coveredRomCount: z.number().describe("ROMs with at least one device build."),
+  topDevices: z
+    .array(browseDeviceSchema)
+    .describe("Highest ROM-count devices, already sorted."),
+});
+export type Summary = z.infer<typeof summarySchema>;
 
 /**
  * A device ranked by how many projects still build for it, rather than by the
  * full support count (which includes dormant ports). One row per device.
  */
-export interface CurrentSupportDevice {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  name: string | null;
-  /** Distinct active projects with a build in the last 90 days. */
-  romCount: number;
-}
+export const currentSupportDeviceSchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  romCount: z
+    .number()
+    .describe("Distinct active projects with a build in the last 90 days."),
+});
+export type CurrentSupportDevice = z.infer<typeof currentSupportDeviceSchema>;
 
 /**
  * A device ordered by the support each project documents for itself, not by
@@ -309,134 +431,231 @@ export interface CurrentSupportDevice {
  * in the last 90 days; `updated30` narrows that to the last 30 days.
  * `latestPatch` is the newest security patch level any current project reports.
  */
-export interface SupportRankingDevice {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  name: string | null;
-  /** Distinct active projects with a build in the last 30 days. */
-  updated30: number;
-  /** Distinct active projects with a build in the last 90 days. */
-  updated90: number;
-  /** Current projects that document hardening and relocking. */
-  hardened: number;
-  /** Current projects that document relocking. */
-  relock: number;
-  /** Newest security patch level the current projects report, if any. */
-  latestPatch: string | null;
-  /** Newest build date the current projects report. */
-  newestBuild: string | null;
-}
+export const supportRankingDeviceSchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  name: z.string().nullable(),
+  updated30: z
+    .number()
+    .describe("Distinct active projects with a build in the last 30 days."),
+  updated90: z
+    .number()
+    .describe("Distinct active projects with a build in the last 90 days."),
+  hardened: z
+    .number()
+    .describe("Current projects that document hardening and relocking."),
+  relock: z.number().describe("Current projects that document relocking."),
+  latestPatch: z
+    .string()
+    .nullable()
+    .describe(
+      "Newest security patch level the current projects report, if any.",
+    ),
+  newestBuild: z
+    .string()
+    .nullable()
+    .describe("Newest build date the current projects report."),
+});
+export type SupportRankingDevice = z.infer<typeof supportRankingDeviceSchema>;
 
 /**
  * One device's newest build, for the home page's freshness list. One row per
  * device: when several projects report the same newest date, the first ROM by
  * name carries it.
  */
-export interface RecentBuild {
-  romId: string;
-  romName: string;
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  deviceName: string | null;
-  /** `YYYY-MM-DD`; the newest build the source lists for the device. */
-  buildDate: string;
-  /** Security patch level that build reports, `YYYY-MM-DD`. */
-  securityPatch: string | null;
-}
+export const recentBuildSchema = strict({
+  romId: z.string(),
+  romName: z.string(),
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  deviceName: z.string().nullable(),
+  buildDate: z
+    .string()
+    .describe(
+      "`YYYY-MM-DD`; the newest build the source lists for the device.",
+    ),
+  securityPatch: z
+    .string()
+    .nullable()
+    .describe("Security patch level that build reports, `YYYY-MM-DD`."),
+});
+export type RecentBuild = z.infer<typeof recentBuildSchema>;
 
-export interface BrandSummary {
-  vendor: string;
-  vendorName: string;
-  deviceCount: number;
-  /** Devices with at least one ROM build, directly or via a covered variant. */
-  withRoms: number;
-}
+export const brandSummarySchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  deviceCount: z.number(),
+  withRoms: z
+    .number()
+    .describe(
+      "Devices with at least one ROM build, directly or via a covered variant.",
+    ),
+});
+export type BrandSummary = z.infer<typeof brandSummarySchema>;
 
 /** Grouped, capped results for the home and command-palette searches. */
-export interface LetterSummary {
-  /**
-   * Uppercase letter, `#` for names starting with a digit, or `other` for
-   * non-Latin and punctuation names.
-   */
-  letter: string;
-  deviceCount: number;
-  /** Devices with at least one ROM build, directly or via a covered variant. */
-  withRoms: number;
-}
+export const letterSummarySchema = strict({
+  letter: z
+    .string()
+    .describe(
+      "Uppercase letter, `#` for names starting with a digit, or `other` for non-Latin and punctuation names.",
+    ),
+  deviceCount: z.number(),
+  withRoms: z
+    .number()
+    .describe(
+      "Devices with at least one ROM build, directly or via a covered variant.",
+    ),
+});
+export type LetterSummary = z.infer<typeof letterSummarySchema>;
 
-export interface SearchResponse {
-  devices: BrowseDevice[];
-  brands: BrandSummary[];
-  roms: RomSummary[];
-  totals: {
-    devices: number;
-    brands: number;
-    roms: number;
-  };
-}
-
-export interface RomDetail extends RomSummary {
-  /** A static description of the project; null when none is curated. */
-  tagline: string | null;
-  /** The project's source host (its GitHub/GitLab page); null when none is recorded. */
-  sourceUrl: string | null;
-  devices: DeviceSummary[];
-  /** Null when no device of this ROM reports build metadata. */
-  build: RomBuildSummary | null;
-  /**
-   * When the pipeline last reached each source behind this ROM. Empty for a
-   * tracked project with no fetchable source. A successful fetch says the
-   * roster was read, not that it changed.
-   */
-  sourceHealth: RomSourceHealth[];
-}
+export const searchResponseSchema = strict({
+  devices: z.array(browseDeviceSchema),
+  brands: z.array(brandSummarySchema),
+  roms: z.array(romSummarySchema),
+  totals: strict({
+    devices: z.number(),
+    brands: z.number(),
+    roms: z.number(),
+  }),
+});
+export type SearchResponse = z.infer<typeof searchResponseSchema>;
 
 /** The pipeline's record of one source behind a ROM. */
-export interface RomSourceHealth {
-  /** Snapshot file the fetcher reads; the pipeline's name for the source. */
-  file: string;
-  /** When the source last returned data, ISO 8601; null when it never has. */
-  lastSuccessAt: string | null;
-  /** The most recent failed attempt, cleared by a successful one. */
-  lastError: string | null;
-}
+export const romSourceHealthSchema = strict({
+  file: z
+    .string()
+    .describe(
+      "Snapshot file the fetcher reads; the pipeline's name for the source.",
+    ),
+  lastSuccessAt: z
+    .string()
+    .nullable()
+    .describe(
+      "When the source last returned data, ISO 8601; null when it never has.",
+    ),
+  lastError: z
+    .string()
+    .nullable()
+    .describe("The most recent failed attempt, cleared by a successful one."),
+});
+export type RomSourceHealth = z.infer<typeof romSourceHealthSchema>;
 
 /** How current this ROM's builds are, across the devices it supports. */
-export interface RomBuildSummary {
-  /** Newest build date any of its devices reports, `YYYY-MM-DD`. */
-  newest: string;
-  /** How many of its devices report a build date, out of `deviceCount`. */
-  devicesWithBuild: number;
-  /** Where the claim can be checked; null when the ROM publishes no feed. */
-  sourceUrl: string | null;
+export const romBuildSummarySchema = strict({
+  newest: z
+    .string()
+    .describe("Newest build date any of its devices reports, `YYYY-MM-DD`."),
+  devicesWithBuild: z
+    .number()
+    .describe(
+      "How many of its devices report a build date, out of `deviceCount`.",
+    ),
+  sourceUrl: z
+    .string()
+    .nullable()
+    .describe(
+      "Where the claim can be checked; null when the ROM publishes no feed.",
+    ),
+});
+export type RomBuildSummary = z.infer<typeof romBuildSummarySchema>;
+
+export const romDetailSchema = romSummarySchema.extend({
+  tagline: z
+    .string()
+    .nullable()
+    .describe(
+      "A static description of the project; null when none is curated.",
+    ),
+  sourceUrl: z
+    .string()
+    .nullable()
+    .describe(
+      "The project's source host (its GitHub/GitLab page); null when none is recorded.",
+    ),
+  devices: z.array(deviceSummarySchema),
+  build: romBuildSummarySchema
+    .nullable()
+    .describe("Null when no device of this ROM reports build metadata."),
+  sourceHealth: z
+    .array(romSourceHealthSchema)
+    .describe(
+      "When the pipeline last reached each source behind this ROM. Empty for a tracked project with no fetchable source. A successful fetch says the roster was read, not that it changed.",
+    ),
+});
+export type RomDetail = z.infer<typeof romDetailSchema>;
+
+export const deviceVariantSchema = strict({
+  vendor: z.string(),
+  codename: z.string(),
+  variantCodename: z.string(),
+  source: z.string(),
+  evidence: z.string(),
+});
+export type DeviceVariant = z.infer<typeof deviceVariantSchema>;
+
+export const mappingSchema = strict({
+  vendor: z.string(),
+  vendorName: z.string(),
+  codename: z.string(),
+  deviceName: z.string().nullable(),
+  romId: z.string(),
+  romName: z.string(),
+  referenceUrl: z.string().nullable(),
+  referenceKind: referenceKindSchema,
+  reportedCodename: z.string().nullable(),
+  build: buildInfoSchema
+    .nullable()
+    .describe(
+      "Null when the source publishes no build metadata for this device.",
+    ),
+  buildKind: buildKindSchema,
+  relock: relockInfoSchema
+    .nullable()
+    .describe("Null when no project statement covers this ROM on this device."),
+  verifiedBoot: verifiedBootInfoSchema
+    .nullable()
+    .describe(
+      "Null when no project statement covers verified boot for this pair.",
+    ),
+});
+export type Mapping = z.infer<typeof mappingSchema>;
+
+// The OpenAPI document is generated from these, so a component cannot drift
+// from the shape its TypeScript type promises. `$schema` is a draft marker, not
+// part of a component; OpenAPI 3.1 already fixes the dialect.
+function component(schema: z.ZodType): Record<string, unknown> {
+  const { $schema: _dialect, ...rest } = z.toJSONSchema(schema, {
+    target: "draft-2020-12",
+  });
+  return rest;
 }
 
-export interface DeviceVariant {
-  vendor: string;
-  codename: string;
-  variantCodename: string;
-  source: string;
-  evidence: string;
-}
-
-export interface Mapping {
-  vendor: string;
-  vendorName: string;
-  codename: string;
-  deviceName: string | null;
-  romId: string;
-  romName: string;
-  referenceUrl: string | null;
-  referenceKind: ReferenceKind;
-  reportedCodename: string | null;
-  /** Null when the source publishes no build metadata for this device. */
-  build: BuildInfo | null;
-  /** Whether the source states this is the project's own build. */
-  buildKind: BuildKind;
-  /** Null when no project statement covers this ROM on this device. */
-  relock: RelockInfo | null;
-  /** Null when no project statement covers verified boot for this pair. */
-  verifiedBoot: VerifiedBootInfo | null;
-}
+export const componentSchemas = {
+  Meta: component(metaSchema),
+  RomChip: component(romChipSchema),
+  RomSupport: component(romSupportSchema),
+  HardeningStatement: component(hardeningStatementSchema),
+  HardeningInfo: component(hardeningInfoSchema),
+  BuildKind: component(buildKindSchema),
+  DeviceOption: component(deviceOptionSchema),
+  DeviceSummary: component(deviceSummarySchema),
+  BrowseDevice: component(browseDeviceSchema),
+  LetterSummary: component(letterSummarySchema),
+  BrandSummary: component(brandSummarySchema),
+  RomSummary: component(romSummarySchema),
+  Summary: component(summarySchema),
+  RecentBuild: component(recentBuildSchema),
+  CurrentSupportDevice: component(currentSupportDeviceSchema),
+  SupportRankingDevice: component(supportRankingDeviceSchema),
+  SearchResponse: component(searchResponseSchema),
+  DeviceDetail: component(deviceDetailSchema),
+  BootloaderPolicy: component(bootloaderPolicySchema),
+  RegistryEntry: component(registryEntrySchema),
+  RomDetail: component(romDetailSchema),
+  RomSourceHealth: component(romSourceHealthSchema),
+  VendorSupport: component(vendorSupportSchema),
+  Mapping: component(mappingSchema),
+} as const;
